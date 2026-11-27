@@ -462,6 +462,45 @@ def score_3c(path=None):
     return out
 
 
+def c64():
+    """C64 (information only): R per phase and stub (a) without the 5 stay-home situations, (b) with
+    them weighted by the stub's stay-home share of deciders in the phase."""
+    import reuse_rule as rr
+    import step16_reuse_groups as s16
+    from step14_pilot_inputs import PHASES
+    d = json.load(open(os.path.join(step_dir("3c"), "run.json")))
+    sits = {s_["id"]: s_ for s_ in load_situations(REP_FILE, REP_SHA)}
+    A = {sid: [] for sid in sits}
+    for r in d["results"]:
+        if r.get("final"):
+            A[r["key"].split("|")[0]].append(r["final"]["stay_home"])
+    groups, _, acts = s16.load_groups(with_act=True)
+    out = {}
+    print("stub | phase | w_f (stay-home share of deciders) | R(1) all 4 equal (C62) | (a) R(1) without | (a) R(3) | "
+          "(b) R(1) weighted | (b) R(3)")
+    for stub in groups:
+        for p in PHASES:
+            k, act = groups[stub][p], acts[stub][p]
+            sums = rr.group_sums(k)
+            w = float(k[act == 2].sum() / k.sum())                  # 2 = stay_home (shared_world codes)
+            home = [sid for sid, x in sits.items() if x["phase"] == p and x["set_to_stay_home"]]
+            others = [sid for sid, x in sits.items() if x["phase"] == p and not x["set_to_stay_home"]]
+            assert len(home) == 1 and len(others) == 3
+            st_h = rr.situation_stats(A[home[0]])
+            st_o = [rr.situation_stats(A[sid]) for sid in others]
+            ms2_o, mb_o = float(np.mean([x[1] for x in st_o])), float(np.mean([x[2] for x in st_o]))
+            ra1, ra3 = rr.ratio(ms2_o, mb_o, *sums, 1), rr.ratio(ms2_o, mb_o, *sums, 3)
+            ms2_w, mb_w = w * st_h[1] + (1 - w) * ms2_o, w * st_h[2] + (1 - w) * mb_o
+            rb1, rb3 = rr.ratio(ms2_w, mb_w, *sums, 1), rr.ratio(ms2_w, mb_w, *sums, 3)
+            r_eq = rr.phase_ratio([A[sid] for sid in home + others], sums, 1)
+            out[f"{stub}|{p}"] = dict(w=w, R1_equal=r_eq, a_R1=ra1, a_R3=ra3, b_R1=rb1, b_R3=rb3)
+            print(f"{stub} | {p} | {w:.4f} | {r_eq:.3f} | {ra1:.3f} | {ra3:.3f} | {rb1:.3f} | {rb3:.3f}")
+    for tag in ("a", "b"):
+        print(f"({tag}) m = 1 would pass in every phase and stub: {all(v[tag + '_R1'] < 1 for v in out.values())}; "
+              f"m = 3: {all(v[tag + '_R3'] < 1 for v in out.values())}")
+    json.dump(out, open(os.path.join(step_dir("3c"), "c64.json"), "w"), indent=1)
+
+
 # ---------------------------------------------------------------- offline checks
 class _FakeLLM:
     """Offline stand-in for openai.OpenAI: thread-safe; reply chosen by a function of the prompt."""
@@ -577,7 +616,7 @@ if __name__ == "__main__":
              "--run3a": run_3a, "--score3a": score_3a, "--freeze-v2": freeze_v2, "--run3b": run_3b,
              "--plan3a-rescore": lambda: plan("3a_rescore", len(tasks_3a(load_situations(A62_FILE, A62_SHA), REPEATS_3A_RESCORE))),
              "--run3a-rescore": run_3a_rescore, "--score3a-rescore": score_3a_rescore,
-             "--freeze-v2-c63": lambda: freeze_v2(c63=True),
+             "--freeze-v2-c63": lambda: freeze_v2(c63=True), "--c64": c64,
              "--plan3c": lambda: plan("3c", len(tasks_3c(load_situations(REP_FILE, REP_SHA)))),
              "--run3c": run_3c, "--score3c": score_3c}
     if "--plan3b" in sys.argv:

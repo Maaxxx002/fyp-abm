@@ -3871,6 +3871,87 @@ stay_home (early1 24.50 pp, late2 26.50 pp).
 (m = 3). Console Credits for step 3: not available; requested from the key owner.
 
 
+**C64 — Stay-home sensitivity of the reuse result. PRE-REGISTRATION, written 27 Nov 2026 before
+computing. Information only: m = 3 stands (A78 was fixed in advance).** [Design: Max, 27 Nov 2026.]
+Inputs: C62 step 3c's repeat-pilot answers (A, after A64 rescaling) and C61's group sizes (both
+stubs, 10 runs each). R(1) per phase and stub, formula as A78, recomputed two ways:
+- (a) the 5 situations switched to stay home (early1, rising3, peak1, falling0, late2) left out:
+  mean σ² and mean b over each phase's other 3 situations.
+- (b) those 5 situations weighted, within their phase, by the stub's actual stay-home share of
+  deciders in that phase, w_f = Σk over (day, prompt) groups whose current action is stay_home /
+  Σk over all groups of the phase (the 10 runs of the stub, C61's runs, re-run to read the action
+  in each group key; group sizes are checked equal to C61's); the other 3 share 1 − w_f equally.
+  So mean σ² = w_f σ²_home + (1 − w_f) × (mean of the other 3), and the same for mean b.
+- Also reported: w_f per stub and phase, and R(3) for (a) and (b).
+- *Predictions:* none. The repeat-pilot inputs (C62) were already seen, and this is deterministic
+  arithmetic on them.
+
+**C64 results. [Measured facts only; information only — m = 3 stands.]** Run 27 Nov 2026,
+`py -3.14 experiments/step16_reuse_groups.py --sim` (re-run storing each group's action; `--score`
+output byte-identical to C61's), then `py -3.14 experiments/step17_pilot3.py --c64`; log
+`results/pilot/c64.log`, `results/pilot/step3c/c64.json`.
+
+| stub | phase | w_f | R(1), all 4 equal (C62) | (a) R(1) without | (a) R(3) | (b) R(1) weighted | (b) R(3) |
+|---|---|---|---|---|---|---|---|
+| 10/60/30 | early | 0.0891 | 2.346 | 0.284 | 0.095 | **1.334** | 0.445 |
+| 10/60/30 | rising | 0.1019 | 0.492 | 0.529 | 0.176 | 0.514 | 0.171 |
+| 10/60/30 | peak | 0.1043 | 0.175 | 0.196 | 0.065 | 0.186 | 0.062 |
+| 10/60/30 | falling | 0.1031 | 0.255 | 0.205 | 0.068 | 0.228 | 0.076 |
+| 10/60/30 | late | 0.1003 | 0.489 | 0.065 | 0.022 | 0.263 | 0.088 |
+| 40/50/10 | early | 0.3322 | 2.252 | 0.272 | 0.091 | **2.552** | 0.851 |
+| 40/50/10 | rising | 0.3902 | 0.505 | 0.543 | 0.181 | 0.486 | 0.162 |
+| 40/50/10 | peak | 0.3746 | 0.260 | 0.292 | 0.097 | 0.249 | 0.083 |
+| 40/50/10 | falling | 0.4001 | 0.554 | 0.444 | 0.148 | 0.605 | 0.202 |
+| 40/50/10 | late | 0.4000 | 1.303 | 0.173 | 0.058 | **1.755** | 0.585 |
+
+- (a) Without the stay-home situations every R(1) < 1 (largest 0.543): m = 1 would pass.
+- (b) Weighted by the actual stay-home share, R(1) ≥ 1 in early under both stubs and in late under
+  40/50/10: m = 1 would fail; every R(3) < 1 (largest 0.851): m = 3 passes.
+- The m = 1 failure in C62 comes from the stay-home situations: in early, the 10/60/30 stub's
+  stay-home share is 0.089, yet weighting by it still gives R(1) = 1.334.
+
+
+**C65 — Pilot step 4 built offline (C59 Step 4). [Measured facts only; no API call.]** 27 Nov 2026.
+Script `experiments/step18_arm2_run.py` (`--offline`, `--plan`, `--run`, `--summary`,
+`--check-ledger`); logs `results/pilot/step4_plan.log`, `step4_offline.log`. Client
+`src/qwen_client.py` unchanged.
+- *Run:* S1, N = 1,000 (`build_population(N=1000, seed=0)`), seed 0, 10 initial infected, 7-day
+  window, p = 0.3, A55 stop, 600-day cap, frozen v2 template (hash checked and equal to the
+  renderer's), A79 settings; days in order; the day's missing answers requested at concurrency 8.
+- *Reuse m = 3 (A78/A81), keys per A80:* the asked agents are grouped by the SHA-256 of their exact
+  v2 prompt; a group of k gets min(3, k) answers, key "S1|1000|0|<sha>|<answer index>". After all
+  of the day's answers are stored, each asked agent (ascending agent index) draws its answer index
+  and then one uniform for its action from the decision stream (A52/A56). An answer still invalid
+  after A61's attempts is stored as a fallback; every agent assigned to it keeps its current action.
+- *Store and ledger:* `results/pilot/step4/answers.jsonl` (one line per answer key, appended,
+  flushed and fsynced as each reply arrives); ledger `results/pilot/step4/requests.jsonl`, cap
+  50,000. *Pauses (resumable):* the cap; a transport error that survives the client's retries
+  (`transport_error` checked by the runner; not an A61 fallback); Ctrl+C (in-flight requests are
+  finished and stored first). *Resume:* the same command replays from day 0 with stored answers and
+  sends only answers not yet stored. *Outputs:* `outputs.npz` (world series + per-day arm-2 counts,
+  identical across restarts) and `summary.json` / `summary_paused.json` (session-dependent counts).
+- *Offline test (fake client; reply a fixed function of the key; random delays 0–3 ms; N = 1,000):*
+  (A) uninterrupted: 10,524 requests, 11,120 decisions, last asking day 91, every key requested
+  once. (B) one key given 503 on all 3 attempts (1 + 2 client retries): paused; resumed and
+  completed; outputs bit-identical to A; every key answered exactly once (the failing key sent 4
+  times in all: 3 × 503, then once on resume). (C) cap 5,262: paused; a restart under the same cap
+  sent 0 requests; a raised cap completed; bit-identical; every key requested exactly once. (D) stop
+  flag set mid-run (the Ctrl+C path without the signal): paused, in-flight replies stored; resume
+  completed; bit-identical; every key exactly once. `--check-ledger` found 0 keys re-sent after a
+  valid answer in B, C and D. The Ctrl+C signal itself is not exercised offline (C59's live check).
+  A first offline attempt failed the bit-identity check only because the per-day count of answers
+  *sent* (which depends on what was already stored) was saved in `outputs.npz`; it now goes to the
+  summary instead.
+- *Note for the live check:* a key can legitimately appear more than once in the ledger (A61
+  retries of an invalid reply, transport retries); `--check-ledger` separates these from keys
+  re-sent after a valid answer, which is what "no repeated key" must mean.
+- *Plan (`--plan`, stub dry runs, no API):* stub 10/60/30: 18,063 decisions, 110 asking days, 14,365
+  distinct (day, prompt), calls at m = 3 **17,625**; stub 40/50/10: 23,692 decisions, 84 asking
+  days, 17,945 distinct, calls at m = 3 **23,028**. At 7.44 requests/s (C60, measured):
+  **39.5 and 51.6 min**. Pay-as-you-go equivalent (C57): **$0.93 and $1.22**. Assumed: Qwen's
+  answers give a similar epidemic length to the stubs (they will not exactly; C59's prediction was
+  17,000–48,000 requests); A61 retries add requests. Credits: not available.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

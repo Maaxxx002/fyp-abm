@@ -105,6 +105,7 @@ def run_one(task, full_render=False):
     prev, exp_ = np.asarray(o["prevalence"]), np.asarray(o["exposed"])
     start_EI = np.concatenate([[10], (prev + exp_)[:-1]])            # start of day t = end of day t - 1
     return dict(task=task, decisions=int(len(keys)), group_day=day_of_group, group_k=k.astype(np.int64),
+                group_act=(uniq % 3).astype(np.int8),                 # current action code (C64)
                 prevalence=prev, start_EI=start_EI, keys=keys if full_render else None,
                 hashes=d.hashes, dt=time.time() - t0)
 
@@ -134,21 +135,23 @@ def simulate():
     print(f"{len(tasks)} runs {(time.time() - t0) / 60:.1f} min")
     arr = {}
     for (stub, s), r in res.items():
-        for f in ("group_day", "group_k", "prevalence", "start_EI"):
+        for f in ("group_day", "group_k", "group_act", "prevalence", "start_EI"):
             arr[f"{stub}|{s}#{f}"] = r[f]
         arr[f"{stub}|{s}#decisions"] = np.array([r["decisions"]])
     os.makedirs(OUT, exist_ok=True)
     np.savez_compressed(NPZ, **arr)
 
 
-def load_groups():
-    """{stub: {phase: k array}} summed over seeds, plus per-seed checks."""
+def load_groups(with_act=False):
+    """{stub: {phase: k array}} summed over seeds, plus per-seed checks. with_act: also
+    {stub: {phase: action-code array}} aligned with the k arrays (C64)."""
     z = np.load(NPZ)
     c53 = json.load(open(os.path.join(ROOT, "results", "step7", "step11_counts.json")))
-    out, info = {}, {}
+    out, info, acts = {}, {}, {}
     for stub in STUBS:
         ref = c53[f"{stub}|{SC}|{N}"]
         per_phase = {p: [] for p in PHASES}
+        per_phase_act = {p: [] for p in PHASES}
         all_k, dec = [], []
         for s in SEEDS:
             gd, gk = z[f"{stub}|{s}#group_day"], z[f"{stub}|{s}#group_k"]
@@ -161,14 +164,18 @@ def load_groups():
             assert (gl >= 0).all(), f"{stub} seed {s}: a decision day outside every phase"
             for j, p in enumerate(PHASES):
                 per_phase[p].append(gk[gl == j])
+                if with_act:
+                    per_phase_act[p].append(z[f"{stub}|{s}#group_act"][gl == j])
             all_k.append(gk)
             dec.append(int(z[f"{stub}|{s}#decisions"][0]))
             assert dec[-1] == gk.sum()
         assert dec == ref["decisions_per_run"], f"{stub}: decisions differ from C53"
         out[stub] = {p: np.concatenate(v) for p, v in per_phase.items()}
         out[stub]["all"] = np.concatenate(all_k)
+        if with_act:
+            acts[stub] = {p: np.concatenate(v) for p, v in per_phase_act.items()}
         info[stub] = dict(decisions=dec, c53_b=ref["distinct_per_run_total"], c53_distinct_per_run=ref["distinct_per_run"])
-    return out, info
+    return (out, info, acts) if with_act else (out, info)
 
 
 def score():
