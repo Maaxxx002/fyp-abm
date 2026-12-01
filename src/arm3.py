@@ -31,10 +31,11 @@ import os
 
 import numpy as np
 
-from perception import Perception
+from perception import Perception, PerceptionV2
 from shared_world import DecisionFunction, NORMAL, PRECAUTIONS, STAY_HOME
 
 RULE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arm3_rules", "v1")
+RULE_DIR_QWEN_V2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "arm3_rules", "qwen_v2")   # C62
 ACTION_STR = {NORMAL: "normal", PRECAUTIONS: "precautions", STAY_HOME: "stay_home"}
 _SAFE = ("abs", "min", "max", "sum", "round", "float", "int", "bool", "len", "range",
          "enumerate", "zip", "sorted", "dict", "list", "tuple", "str", "isinstance", "pow",
@@ -48,11 +49,13 @@ def _safe_import(name, *args, **kw):
     return math
 
 
-def load_rule(k):
-    """Return the frozen rule k's decide(p), after checking its hash against the manifest."""
-    man = json.load(open(os.path.join(RULE_DIR, "manifest.json"), encoding="utf-8"))
+def load_rule(k, rule_dir=None):
+    """Return the frozen rule k's decide(p), after checking its hash against the manifest.
+    rule_dir defaults to RULE_DIR (the Haiku v1 rules), looked up at call time."""
+    rule_dir = rule_dir or RULE_DIR
+    man = json.load(open(os.path.join(rule_dir, "manifest.json"), encoding="utf-8"))
     entry = next(r for r in man["rules"] if r["rule"] == k)
-    code = open(os.path.join(RULE_DIR, f"rule_{k}.py"), encoding="utf-8", newline="").read()
+    code = open(os.path.join(rule_dir, f"rule_{k}.py"), encoding="utf-8", newline="").read()
     if hashlib.sha256(code.encode("utf-8")).hexdigest() != entry["code_sha256"]:
         raise RuntimeError(f"rule {k}: code does not match its frozen hash")
     import builtins
@@ -92,6 +95,41 @@ class Arm3Rule(DecisionFunction):
                 response_efficacy=float(pop.response_efficacy[i]), **common))
             probs[j] = (0.0 if self.merge_stay_home else o["stay_home"],
                         o["stay_home"] + o["precautions"])
+        u = rng.random(len(agents))
+        return np.where(u < probs[:, 0], STAY_HOME,
+                        np.where(u < probs[:, 1], PRECAUTIONS, NORMAL)).astype(np.int8)
+
+
+class Arm3RuleV2(DecisionFunction):
+    """Arm 3 on the v2 Perception (A71, A74): a frozen rule written from the v2 instruction
+    (default: the Qwen rules, C62). Identical to Arm3Rule except for the two death fields, which
+    come from the world's 7-day window: run_shared_world must be called with window=7, so that
+    awareness_signal is the 7-day mean; deaths_7day_mean_7d_ago is the same mean 7 days earlier
+    (0 before day 7)."""
+    mode = "discrete"
+    redecides = True
+
+    def __init__(self, k, population, rule_dir=RULE_DIR_QWEN_V2):
+        self.k = k
+        self.rule = load_rule(k, rule_dir)
+        self.pop = population
+
+    def decide(self, day, agents, view, rng):
+        rep = view["reported_deaths"]                      # reported deaths, days 0..day-1
+        t7 = day - 7
+        d7a = float(rep[max(0, t7 - 7):t7].mean()) if t7 > 0 else 0.0
+        common = dict(deaths_7day_mean=float(view["awareness_signal"]), deaths_cumulative=float(rep.sum()),
+                      deaths_7day_mean_7d_ago=d7a, social_norm=float(view["social_norm"]),
+                      population=int(view["N"]), day=int(day))
+        pop, act = self.pop, view["action"]
+        probs = np.empty((len(agents), 2))
+        for j, i in enumerate(agents):
+            o = self.rule(PerceptionV2(
+                current_action=ACTION_STR[int(act[i])], age_band=int(pop.age_band[i]),
+                vulnerability=float(pop.vulnerability[i]),
+                occupation_flex=float(pop.occupation_flex[i]),
+                response_efficacy=float(pop.response_efficacy[i]), **common))
+            probs[j] = (o["stay_home"], o["stay_home"] + o["precautions"])
         u = rng.random(len(agents))
         return np.where(u < probs[:, 0], STAY_HOME,
                         np.where(u < probs[:, 1], PRECAUTIONS, NORMAL)).astype(np.int8)

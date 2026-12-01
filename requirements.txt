@@ -2,6 +2,15 @@ numpy
 scipy
 pandas
 pytest
+matplotlib
+epidemickabu      # wave counts (experiments/step3_shape_metrics.py)
+openai            # Qwen client (src/qwen_client.py), A72
+httpx2            # imported directly by the offline fake clients (steps 13, 15, 17, 18); an openai dependency
+anthropic         # Haiku pilots and arm-3 v1 generation only (steps 4-5)
+
+# Exact versions used: requirements-lock.txt (`py -3.14 -m pip freeze`, Python 3.14.7).
+# experiments/step12_qwen_tokens.py runs in a SEPARATE environment with `tokenizers` and `jinja2`
+# (offline Qwen token count, C57); they are not needed for anything else.
 
 # mesa is intentionally left out: nothing in experiments/abm.py or CLAUDE.md's
 # repo layout uses Mesa's Agent/Model/scheduler classes — the pilot is a flat,

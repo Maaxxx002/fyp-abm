@@ -95,6 +95,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A79 | **Sampling settings:** every arm-2 and arm-3 request sends temperature 0.7, top_p 0.8, top_k 20 and presence_penalty 1.5 (Alibaba's documented non-thinking defaults, C58 Part B) together with enable_thinking false. top_k is sent as Alibaba's Chat Completions reference says the OpenAI-compatible endpoint accepts it: "This parameter is not an OpenAI standard parameter. When calling through the Python SDK, put it in the extra_body object." … "The configuration method is: extra_body={"top_k":xxx}." (https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions, `top_k` entry, last updated 24 Nov 2026, read 27 Nov 2026). Hence `extra_body={"enable_thinking": False, "top_k": 20}`; temperature, top_p and presence_penalty are top-level SDK arguments. **Amends C58 Part B ("sampling not sent") before any call; C58 Part C's predictions stand** | [Decision, Max, 27 Nov 2026] Noted from the same page, not acted on: the temperature and top_p entries say "We recommend setting only one of them"; the 0.7 temperature line names "Qwen3.8 (non-thinking mode)", not qwen3.8-flash, and the top_k default line is "All other models: 20." |
 | A80 | **Reuse scope:** stored answers are keyed by (scenario, N, seed, SHA-256 of the exact prompt, answer index); runs never share answers. Since the day is in every prompt (C53), reuse happens only among agents asked on the same day of the same run. Call estimates therefore use C53 column (b): S1, N = 15,000, 10 runs = 1,514,381–2,679,531 calls with one answer per prompt (column (c), 1.32M–2.38M, assumed sharing between runs) | [Decision, Max, 27 Nov 2026] Numbers checked against `results/step7/step11_counts.json`: (b) 1,514,381 (10/60/30) and 2,679,531 (40/50/10); (c) 1,321,724 and 2,375,170 |
 | A81 | **If m = 3 fails A78:** use the smallest m that passes, with min(m, k) calls for a prompt shared by k agents (never more calls than agents). Report Σ min(m, k) over C53's runs for m = 1, m = 3 and the chosen m | [Decision, Max, 27 Nov 2026] |
+| A82 | **Arm-2 reuse stays at m = 3 everywhere.** The variant with m = 3 for stay-home groups only and m = 1 for all others (C66 Part C: ×1.088 / ×1.442 of one answer per prompt) is **not adopted** | [Decision, Max, 1 Dec 2026] A78/A81 decided m = 3 on the repeat pilot (C62); C64 and C66 Part C were information only |
 
 ## B. Sources — extraction status
 
@@ -4023,6 +4024,166 @@ before- or after-run reading; to be matched from Usage Analysis with the ledger 
 - Step 4's own call count is not used in this estimate (C59 clarification 3); only its speed and
   tokens per call are.
 
+
+**C66 — Step 15: arm 3 with the Qwen rules at N = 15,000, the run-count check, the mixed-reuse
+count. PRE-REGISTRATION, written 1 Dec 2026 before any step-15 run. No API calls.** [Design: Max,
+1 Dec 2026.] Script `experiments/step19_arm3_qwen.py`.
+
+*Part A — arm 3, real runs.* Rules: the 5 frozen Qwen v2 rules (`src/arm3_rules/qwen_v2/`, each
+code hash checked against the manifest before use; the Haiku rules untouched), run through an
+arm-3 decision function that builds the PerceptionV2 vector (7-day fields, as the v2 prompt and
+the step-4 runner) and draws actions from the decision stream exactly as `Arm3Rule` (A52).
+Setup identical to what arm 2 will use: shared world, S1/S2/S3, N = 15,000 frozen quota
+population, seeds 0–9 (as C55), 7-day signal of 70%-reported deaths, per-agent f_D, p = 0.3, A55
+stop, 600 days. Arm 1 and the no-behaviour controls: C55's cached runs (`step12_runs.npz`) are
+reused only if every setting matches exactly; checked by comparing settings and by re-running
+seed 0 of arm 1 and of the control in each scenario and requiring bit-identical outputs;
+otherwise they are re-run. Scoring as C55/C39 (`step12_n15k_checks.summ`): stretch (mean ratio
+of T10–90 with bootstrap CI, median, runs > ×1.5), peak reduction, final S, attack size, death
+responsiveness (E24, lag-0, vs the 28-day signal as in C55; also vs the world's 7-day signal,
+information), runs active at day 600, EpidemicKabu waves, the E26 check (information only);
+denominators printed. Caution for arm 3 = (precautions + stay home) / deciders (C39); arm 1's =
+precautions / deciders (C55). Arm-3 mean and spread (SD, min–max) over the 5 rules (A51).
+*Timing:* seed 0 of every kind first; projected total printed; stop and report if over 60 min.
+
+*Part B — how many runs does arm 2 need? (information for Max's decision.)* For S1, S2, S3 and
+each of peak reduction (per run, 1 − peak I / same-seed control peak I), final S and stretch (per
+run, T10–90 / same-seed control T10–90): between-run SD for arm 1 and each Qwen rule; for every
+pair of the 6 arms (arm 1 + 5 rules, 15 pairs) the paired difference over the same seeds, its SE
+(SD of the paired differences / √n) and whether it is separated (|mean difference| > 2 SE), with
+all 10 seeds and with seeds 0–4 only. **Max's rule, fixed now: arm 2 uses 5 runs per scenario if
+every pair separated with 10 seeds is also separated with seeds 0–4, on all three metrics in S1;
+otherwise 10.** The same check is reported for S2 and S3 (information only). Caveat: arm 2's own
+gaps are unknown, so arm 1 and arm 3 stand in for them.
+
+*Part C — mixed reuse count (information only, no rule change).* From C61's group data (both
+stubs, 10 runs each, groups with their current action): total calls for m = 1 everywhere; m = 3
+everywhere; m = 3 only for groups whose current action is stay_home and m = 1 for all others.
+Beside them, C64(a)'s R(1) values for the non-stay-home situations.
+
+*Predictions (Claude Code) [Speculation]:* (1) Part A seed-0 timing projects under 60 min
+(medium). (2) C55's cache passes the bit-identity check (high; `src/shared_world.py`,
+`population.py` and `model.py` are unchanged since before step 12). (3) In S1 at least 3 of the 5
+Qwen rules give a larger peak reduction than arm 1's 41.2% (low). (4) The 5 rules spread widely:
+S1 peak-reduction range across rules > 20 percentage points (medium). (5) No rule meets the C42
+pass mark in any scenario (medium-high). (6) Death responsiveness (E24) ≥ 0.3 for at least 4 of
+the 5 rules in S1 (medium). (7) Part B verdict: 10 runs (medium-low; some pairs will be close).
+(8) Part C: the mixed count lies between the m = 1 and m = 3 counts and is nearer m = 1 under the
+10/60/30 stub than under 40/50/10 (high).
+
+**C66 results. [Measured facts only.]** Run 1 Dec 2026, `py -3.14 experiments/step19_arm3_qwen.py
+--timing`, `--sim`, `--score`; logs `results/step19/timing.log`, `sim.log`, `score.log`; runs
+`results/step19/arm3_qwen_runs.npz`, scores `scores.json`. New: `Arm3RuleV2` in `src/arm3.py`
+(v2 Perception; `load_rule` takes the rule folder; `tests/test_arm3.py` 11 passed). No API calls.
+- *Checks:* the 5 Qwen rules' code hashes match the manifest. C55's cache was reused: arm 1 and the
+  controls use the same calls as `step12.run_arm1` (N = 15,000, seeds 0–9, window 7, detection
+  0.7, per-agent f_D, 600 days; `src/shared_world.py`, `population.py`, `model.py` unchanged since
+  before step 12), and the seed-0 re-runs of arm 1 and the control in S1, S2 and S3 are
+  bit-identical to the cache (every stored series).
+- *Timing:* seed 0 of every kind 28 s wall for 21 runs; projection 2.3 min; actual 150 arm-3 runs
+  3.2 min (3–59 s each) + wave counts 1.6 min.
+
+*Part A (n = 10 runs per row; stretch = ratio of mean T10–90 with 95% bootstrap CI; E24 DR =
+lag-0 Spearman vs the 28-day signal as C55, with the number of runs on which it is defined):*
+
+| scen | arm | stretch [CI] | median | runs > ×1.5 | peak red % | final S (SD) | attack | active d600 | waves | E24 DR (n) | E26 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S1 | arm 1 | ×1.51 [1.36, 1.67] | ×1.53 | 5/10 | 41.2 | 0.2803 (0.0370) | 0.720 | 0/10 | 1.10 | +0.919 (10) | PASS |
+| S1 | rule 1 | ×3.86 [3.62, 4.09] | ×3.87 | 10/10 | 83.1 | 0.4979 (0.0248) | 0.502 | 0/10 | 1.10 | +0.009 (10) | FAIL |
+| S1 | rule 2 | ×5.77 [3.86, 8.01] | ×4.56 | 10/10 | 98.7 | 0.9445 (0.0606) | 0.056 | 0/10 | 2.20 | +0.174 (10) | FAIL |
+| S1 | rule 3 | ×1.03 [1.02, 1.04] | ×1.04 | 0/10 | 2.4 | 0.0658 (0.0039) | 0.934 | 0/10 | 1.00 | +0.370 (10) | FAIL |
+| S1 | rule 4 | ×2.00 [1.93, 2.08] | ×1.98 | 10/10 | 52.4 | 0.2178 (0.0082) | 0.782 | 0/10 | 1.00 | +0.193 (10) | FAIL |
+| S1 | rule 5 | ×1.18 [1.13, 1.23] | ×1.19 | 0/10 | 14.1 | 0.0895 (0.0114) | 0.911 | 0/10 | 1.00 | +0.086 (10) | PASS |
+| S2 | arm 1 | ×2.26 [1.52, 3.65] | ×1.64 | 6/10 | 69.6 | 0.6646 (0.0412) | 0.335 | 0/10 | 1.40 | +0.833 (10) | PASS |
+| S2 | rule 1 | ×2.21 [1.54, 3.04] | ×1.76 | 6/10 | 98.5 | 0.9776 (0.0220) | 0.022 | 0/10 | 1.80 | +0.060 (7) | FAIL |
+| S2 | rule 2 | ×0.78 [0.48, 1.14] | ×0.58 | 1/10 | 99.2 | 0.9964 (0.0014) | 0.004 | 0/10 | 1.10 | +0.457 (5) | FAIL |
+| S2 | rule 3 | ×1.03 [1.03, 1.04] | ×1.02 | 0/10 | 3.6 | 0.2161 (0.0084) | 0.784 | 0/10 | 1.10 | +0.551 (10) | FAIL |
+| S2 | rule 4 | ×2.87 [2.73, 3.03] | ×2.83 | 10/10 | 77.9 | 0.5409 (0.0163) | 0.459 | 0/10 | 1.20 | +0.104 (10) | FAIL |
+| S2 | rule 5 | ×1.10 [1.06, 1.14] | ×1.09 | 0/10 | 11.4 | 0.2250 (0.0129) | 0.775 | 0/10 | 1.10 | +0.220 (10) | FAIL |
+| S3 | arm 1 | ×1.31 [1.15, 1.45] | ×1.29 | 4/10 | 30.7 | 0.2434 (0.0460) | 0.757 | 0/10 | 1.00 | +0.907 (10) | PASS |
+| S3 | rule 1 | ×3.62 [3.46, 3.77] | ×3.62 | 10/10 | 81.5 | 0.4725 (0.0258) | 0.528 | 0/10 | 1.00 | +0.222 (10) | PASS |
+| S3 | rule 2 | ×6.18 [4.05, 8.75] | ×4.56 | 10/10 | 98.6 | 0.9369 (0.0726) | 0.063 | 0/10 | 2.10 | +0.160 (9) | FAIL |
+| S3 | rule 3 | ×1.03 [1.02, 1.04] | ×1.04 | 0/10 | 2.3 | 0.0655 (0.0039) | 0.934 | 0/10 | 1.00 | +0.205 (10) | FAIL |
+| S3 | rule 4 | ×2.01 [1.94, 2.09] | ×1.98 | 10/10 | 53.1 | 0.2178 (0.0077) | 0.782 | 0/10 | 1.00 | −0.005 (10) | FAIL |
+| S3 | rule 5 | ×1.12 [1.10, 1.15] | ×1.13 | 0/10 | 7.9 | 0.0878 (0.0055) | 0.912 | 0/10 | 1.00 | +0.030 (10) | PASS |
+
+- Controls: final S 0.0597 / 0.2059 / 0.0597 and T10–90 23.5 / 43.2 / 23.5 d (S1 / S2 / S3). Arm 1
+  reproduces C55. No run of any arm is active at day 600; no rule meets the C42 pass mark.
+- *Arm 3 over the 5 rules (A51), mean (SD; range):* S1 stretch 2.77 (2.02; 1.03–5.77), peak
+  reduction 50.1% (41.9; 2.4–98.7), final S 0.363 (0.368; 0.066–0.944), E24 DR +0.166 (0.136;
+  0.009–0.370). S2 stretch 1.60 (0.90; 0.78–2.87), peak reduction 58.1% (47.1; 3.6–99.2), final S
+  0.591 (0.384; 0.216–0.996), E24 DR +0.278 (0.217). S3 stretch 2.79 (2.16; 1.03–6.18), peak
+  reduction 48.7% (43.0; 2.3–98.6), final S 0.356 (0.363; 0.066–0.937), E24 DR +0.123 (0.104).
+- Mean caution among deciders on active days (C39 definition), S1: arm 1 0.728; rules 1–5 0.790,
+  0.857, 0.024, 0.417, 0.032. Largest daily stay-home share among deciders, S1: rules 1–5 0.348,
+  0.468, 0.024, 0.255, 0.426. E24 DR vs the world's 7-day signal (information), S1: arm 1 +0.713;
+  rules 1–5 −0.019, +0.070, +0.637, +0.458, +0.427.
+
+*Part B (per run vs the same-seed control; between-run SD over 10 seeds):*
+- S1: peak reduction — arm 1 0.1178; rules 1–5 0.0169, 0.0064, 0.0073, 0.0225, 0.0559. final S —
+  0.0370; 0.0248, 0.0606, 0.0039, 0.0082, 0.0114. stretch — 0.260; 0.396, 3.543, 0.021, 0.122,
+  0.094. (S2 and S3 SDs in `score.log`.)
+- **Separated pairs (|mean paired difference| > 2 SE), of 45 (15 pairs × 3 metrics):** S1: 44 with
+  10 seeds; **all 44 also separated with seeds 0–4** (the one pair not separated with 10 seeds is
+  stretch, rule 1 vs rule 2: −1.896, SE 1.142). S2: 38 with 10 seeds; 4 of them not separated with
+  seeds 0–4 (peak reduction, final S and stretch for rule 3 vs rule 5; stretch for arm 1 vs rule
+  2). S3: 43 with 10 seeds; 2 not separated with seeds 0–4 (stretch, arm 1 vs rule 3 and vs rule 5).
+- **Max's rule (C66, S1, all three metrics): met → arm 2 uses 5 runs per scenario.** The same
+  check, information only: S2 → 10, S3 → 10. Caveat: arm 2's own gaps are unknown; arm 1 and arm 3
+  stand in for them.
+
+*Part C (C61's groups, 10 runs per stub; information only):*
+
+| stub | m = 1 | m = 3 | m = 3 for stay-home groups only, m = 1 otherwise | stay-home groups |
+|---|---|---|---|---|
+| 10/60/30 | 1,514,381 | 2,845,510 (×1.879) | 1,647,941 (×1.088) | 277,623 of 1,514,381 |
+| 40/50/10 | 2,679,531 | 5,605,371 (×2.092) | 3,864,460 (×1.442) | 1,024,285 of 2,679,531 |
+
+C64(a) R(1) without the stay-home situations: 10/60/30 early 0.284, rising 0.529, peak 0.196,
+falling 0.205, late 0.065; 40/50/10 early 0.272, rising 0.543, peak 0.292, falling 0.444, late
+0.173.
+
+*Predictions vs outcome (Claude Code):* (1) timing under 60 min — as predicted (2.3 min projected);
+(2) cache bit-identical — as predicted; (3) at least 3 of 5 rules beat arm 1's 41.2% peak
+reduction in S1 — as predicted (rules 1, 2, 4: 83.1, 98.7, 52.4%); (4) S1 peak-reduction range
+> 20 pp — as predicted (2.4–98.7); (5) no rule meets C42 — as predicted; (6) E24 DR ≥ 0.3 for at
+least 4 rules in S1 — **wrong** (1 of 5: rule 3, +0.370); (7) Part B verdict 10 runs — **wrong**
+(5 runs); (8) mixed count between m = 1 and m = 3, nearer m = 1 under 10/60/30 — as predicted
+(×1.088 vs ×1.442).
+
+*C66 addendum — why rule 5 passes E26 while barely acting (information only; `py -3.14
+experiments/step19_rule5_e26.py`, log `results/step19/rule5_e26.log`). [Measured facts.]* Rule 5,
+S1, per run (seeds 0–9): best lag −31, −23, −24, −30, −31, −23, −33, −15, −24, −36 d (negative = the
+caution series leads the 28-day death signal); max-lag death responsiveness +0.849, +0.780, +0.822,
++0.905, +0.824, +0.510, +0.875, +0.502, +0.869, +0.909 (all ≥ 0.3; lag-0 values −0.227 to +0.391);
+caution SD 0.064, 0.098, 0.060, 0.092, 0.062, 0.055, 0.074, 0.060, 0.053, 0.074 (all ≥ 0.05; mean
+caution 0.024–0.047, daily maximum 0.210–0.427); attack 0.916, 0.896, 0.910, 0.886, 0.918, 0.915,
+0.913, 0.922, 0.923, 0.907 (all ≥ 0.10); 10/10 runs meet (i)–(iii) → PASS. **One line:** E26 takes
+the best correlation over lags ±42 d, and rule 5's caution (which uses the ratio of this week's
+to last week's deaths, `rule_5.py`) is near zero except for one short spike that comes 15–36 days
+before the 28-day death signal peaks, so a negative lag correlates well and the spike alone lifts
+the caution SD over 0.05, while 91% of people are still infected — E26 is a necessary check only
+(C50) and cannot tell a brief anticipatory spike from sustained flattening. [The mechanism of the
+spike — rising-trend sensitivity — is Speculation, medium confidence; the numbers are facts.]
+
+
+**C67 — Arm 2, S1: PRE-REGISTRATION of the run count and the top-up check (Max, 1 Dec 2026).
+Written before any arm-2 S1 run. Full S1 runs need the key owner's OK (A76), not yet given.**
+- *Runs:* **5 runs, seeds 0–4**, per C66's rule (Part B verdict for S1). Setup as everywhere at
+  N = 15,000: shared world, S1, frozen quota population, 7-day signal, per-agent f_D, p = 0.3, A55
+  stop, 600 days; arm 2 = the step-4 runner's method (`experiments/step18_arm2_run.py`): frozen
+  v2 prompt, A79 settings, reuse m = 3 (A78/A81/A82), answers keyed per A80, ledger with cap.
+- *Top-up check, fixed now:* after the 5 runs, **add runs 6–10 (seeds 5–9)** if, for any of peak
+  reduction, final S or stretch (per run vs the same-seed control, as C66 Part B), either
+  **(a)** arm 2's between-run SD over seeds 0–4 is more than 1.5× the largest SD among arm 1 and
+  the five Qwen rules over seeds 0–4, or **(b)** any pair involving arm 2 (arm 2 vs arm 1 and vs
+  each rule) is a near miss: |mean paired difference| between 1.41 and 2 SE with 5 seeds.
+- *Reference SDs over seeds 0–4, S1 (computed 1 Dec 2026 from C55's cache and C66's runs, ddof 1;
+  [Measured]):* peak reduction — arm 1 0.0929, rules 1–5 0.0170, 0.0032, 0.0051, 0.0271, 0.0381;
+  largest 0.0929 (arm 1) → threshold 0.1394. Final S — 0.0368; 0.0213, 0.0149, 0.0054, 0.0100,
+  0.0134; largest 0.0368 (arm 1) → threshold 0.0552. Stretch — 0.2256; 0.5673, 1.2940, 0.0191,
+  0.1603, 0.0841; largest 1.2940 (rule 2) → threshold 1.9409.
+- S2/S3 run counts are decided after S1.
 
 ## D. Reversals and corrections
 
