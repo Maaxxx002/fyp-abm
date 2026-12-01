@@ -3964,6 +3964,65 @@ Script `experiments/step18_arm2_run.py` (`--offline`, `--plan`, `--run`, `--summ
 - *Credits (Max, 1 Dec 2026):* the live run goes ahead **without a before-run Credits reading**
   (the key owner is unavailable). Credits are to be matched later from the console's Usage
   Analysis using the ledger timestamps (`results/pilot/step4/requests.jsonl`, field `t`).
+- *Graceful stop file (commit ab17409, 1 Dec 2026):* at the end of each simulated day on which
+  agents were asked (after all of that day's replies are stored), the runner checks for
+  `results/pilot/step4/STOP`; if present it deletes the file, prints "PAUSED: stop file", writes
+  `summary_paused.json` and exits normally. Resume is the same command, exactly as after Ctrl+C.
+  Offline fake-client test (G): STOP created at request 3,509 of the uninterrupted run's 10,524 →
+  paused after asking day 13 with 3,735 requests, every one stored, STOP deleted; resume
+  completed, outputs bit-identical to the uninterrupted run, every key requested exactly once,
+  `--check-ledger` 0 keys re-sent after a valid answer. Tests A–F still pass (172 s in all).
+
+**C65 results — step 4 live run. [Measured facts only.]** Run 1 Dec 2026 on Max's approval (up to
+50,000 requests), lab Token Plan key, A79 settings, concurrency 8. `--plan` first (stub estimate
+17,625–23,028 calls at m = 3, 39.5–51.6 min, $0.93–$1.22 pay-as-you-go). Launched in the background
+(`py -3.14 -u experiments/step18_arm2_run.py --run`, all output to `results/pilot/step4/run.log`).
+**Resume test (graceful stop file):** the STOP file was created about 10 minutes in (15:37:27 +08:00);
+session 1 printed "PAUSED: stop file" after asking day 17 (5,041 requests, 5,040 answers stored,
+wall 722 s) and deleted STOP; the same command was started again and replayed days 0–17 with 0
+requests sent, sending new requests from day 18; session 2 printed "COMPLETE" (18,709 requests,
+wall 2,294 s). Files: `answers.jsonl`, `requests.jsonl`, `requests.responses.jsonl`, `run.log`,
+`outputs.npz`, `summary.json`, `summary_paused.json`. Console Credits: **not available** (no
+before- or after-run reading; to be matched from Usage Analysis with the ledger timestamps).
+- **Requests 23,750** (ledger; cap 50,000); answers stored 23,749 (0 duplicates in the store).
+  HTTP 200 on 23,749; **1 transport error: an APITimeoutError (no HTTP status, the client's 120 s
+  timeout) in session 1, recovered by the client's retry** (no pause). Invalid replies 0
+  (23,749/23,749 valid at the first attempt); A61 retries 0; **fallbacks 0**.
+- **`--check-ledger`:** 23,750 lines, 23,749 distinct keys; 1 key with two lines (the timeout
+  retry); **0 keys re-sent after a valid answer**; 0 lines without a recorded response.
+- **Tokens: in 7,449,666 (309–323 per request, mean 313.7), out 317,802 (12–14, mean 13.4)**;
+  `completion_tokens_details` null and reasoning text 0 characters on every reply; finish "stop".
+  Pay-as-you-go equivalent (C57 prices): $1.27.
+- **Seconds per request: median 0.83, 95th percentile 1.09, max 120.06 (the timeout).**
+  **Sustained requests per second (requests / time spent fetching): session 1 6.98 (includes the
+  timeout and the client's 60 s wait), session 2 8.16, whole run 7.88.** Wall time 3,016 s in all
+  (50.3 min: 722 + 2,294).
+- **Epidemic (S1, N = 1,000, seed 0, arm 2 with Qwen, m = 3):** 143 asking days (0–142), 24,237
+  decisions, 23,749 answers needed (reuse saved 488 calls); last day with E + I > 0: 141; **peak
+  prevalence 67 on day 45; final S 0.351; total infected 649.**
+- *C59 predictions vs outcome:* step 4 17,000–48,000 requests (low) — as predicted (23,750);
+  epidemic over before day 600 (medium-low) — as predicted (last E + I on day 141). The stub
+  estimate (17,625–23,028) was exceeded by 722 requests (+3.1%); the Qwen run asked on 143 days vs
+  the stubs' 84–110.
+
+*Full-scenario estimate for the owner (S1, N = 15,000, 10 runs; C59's formula):*
+
+| input | value | status |
+|---|---|---|
+| calls, one answer per prompt (C53 column (b)) | 1,514,381 (10/60/30 stub) – 2,679,531 (40/50/10 stub) | measured on stub dry runs; the stubs stand in for Qwen's behaviour (assumed) |
+| m = 3 factor Σmin(3,k) / Σmin(1,k) (C61) | ×1.879 – ×2.092 → **2,845,510 – 5,605,371 calls** | measured on the same stub runs |
+| sustained requests per second | 7.88 (step 4, concurrency 8) | measured at N = 1,000; assumed to hold at N = 15,000 |
+| tokens per call | 313.7 in, 13.4 out | measured (step 4) |
+
+- **Time: 100.3 – 197.6 h (4.2 – 8.2 days) for the 10 runs, i.e. 10.0 – 19.8 h per run**, at
+  concurrency 8 run continuously. **If arm 2 keeps the epidemic going to day 600, calls can be about
+  3× higher (C52): up to 301 – 593 h (12.5 – 24.7 days).**
+- Pay-as-you-go equivalent at C57 prices ($0.0000533 per call measured): $151.8 – $299.0 for the 10
+  runs ($455 – $897 at 3×). **Token Plan Credits: not available** (no Credit rate is published for
+  qwen3.8-flash and no console reading was taken).
+- Step 4's own call count is not used in this estimate (C59 clarification 3); only its speed and
+  tokens per call are.
+
 
 ## D. Reversals and corrections
 
