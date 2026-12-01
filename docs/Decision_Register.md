@@ -3951,6 +3951,19 @@ Script `experiments/step18_arm2_run.py` (`--offline`, `--plan`, `--run`, `--summ
   **39.5 and 51.6 min**. Pay-as-you-go equivalent (C57): **$0.93 and $1.22**. Assumed: Qwen's
   answers give a similar epidemic length to the stubs (they will not exactly; C59's prediction was
   17,000–48,000 requests); A61 retries add requests. Credits: not available.
+- *Pause messages (added 1 Dec 2026):* on a transport-error pause the runner prints and stores
+  (`pause_reason`, `pause_hint` in `summary_paused.json`) the HTTP status and Alibaba's error code
+  and message — never the key — and one hint: code or message containing "insufficient_quota" (or
+  "quota … exhausted") → "Credits exhausted: ask the key owner to top up, then run the same
+  command to resume"; any other 429 → "Rate limited: wait a few minutes, then resume"; otherwise a
+  generic transport hint. Offline fake-client tests: (E) 429 insufficient_quota → paused with the
+  quota hint; resume completed, bit-identical to A; (F) 429 "Throttling.RateQuota" → paused with
+  the rate-limit hint. Alibaba's exact error body for an exhausted Token Plan is known only from
+  the docs' wording ("429 insufficient_quota: Your token-plan quota has been exhausted."), not
+  from a live reply.
+- *Credits (Max, 1 Dec 2026):* the live run goes ahead **without a before-run Credits reading**
+  (the key owner is unavailable). Credits are to be matched later from the console's Usage
+  Analysis using the ledger timestamps (`results/pilot/step4/requests.jsonl`, field `t`).
 
 ## D. Reversals and corrections
 

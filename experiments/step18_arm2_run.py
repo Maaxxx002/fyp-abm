@@ -62,6 +62,24 @@ class Pause(Exception):
     pass
 
 
+HINT_QUOTA = "Credits exhausted: ask the key owner to top up, then run the same command to resume"
+HINT_RATE = "Rate limited: wait a few minutes, then resume"
+HINT_OTHER = "Transport error: check the connection or the service status, then run the same command to resume"
+
+
+def transport_pause_text(status, err):
+    """HTTP status, Alibaba's error code and message (never the key) and a one-line hint."""
+    code, msg = (err or {}).get("code"), (err or {}).get("message")
+    text = f"{code} {msg}".lower()
+    if "insufficient_quota" in text or ("quota" in text and "exhausted" in text):
+        hint = HINT_QUOTA
+    elif status == 429:
+        hint = HINT_RATE
+    else:
+        hint = HINT_OTHER
+    return f"HTTP {status}, code {code!r}, message {msg!r}", hint
+
+
 def check_template():
     b = open(FROZEN, "rb").read()
     assert hashlib.sha256(b).hexdigest() == FROZEN_SHA and b.decode("utf-8") == r2.TEMPLATE, \
@@ -111,6 +129,7 @@ class Arm2LLM(DecisionFunction):
         self.q, self.store, self.pop, self.run_key, self.conc, self.m, self.log = q, store, pop, run_key, conc, m, log
         self.stop_event = threading.Event()
         self.fetch_s, self.sent, self.days, self.sent_by_day = 0.0, 0, [], []
+        self.hints = []
 
     def prompts_for(self, day, agents, view):
         rep = view["reported_deaths"]
@@ -145,7 +164,10 @@ class Arm2LLM(DecisionFunction):
                 self.stop_event.set()
                 return
             if r["transport_error"] is not None:                # never an A61 fallback (C59)
-                reasons.append(f"transport error after the client's retries: {r['transport_error']}")
+                last = next((x for x in reversed(self.q.requests) if x["i"] == r["attempts"][-1]), {})
+                detail, hint = transport_pause_text(last.get("http_status"), r["transport_error"])
+                reasons.append(f"transport error after the client's retries: {detail}")
+                self.hints.append(hint)
                 self.stop_event.set()
                 return
             self.store.put(dict(key=key, final=r["final"], fallback=r["fallback"], retries=r["retries"],
@@ -231,6 +253,7 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
                 requests_in_ledger=q.n_requests, requests_this_session=q.n_requests - start_req,
                 answers_stored=len(store.d), answers_sent_this_session=dec.sent, store_duplicates=store.duplicates,
                 decisions=int(days[:, 1].sum()) if len(days) else 0, fallbacks_applied=int(days[:, 4].sum()) if len(days) else 0,
+                pause_hint=dec.hints[0] if dec.hints else None,
                 sent_by_day_this_session=[list(x) for x in dec.sent_by_day if x[1]],
                 wall_s_this_session=wall, fetch_s_this_session=dec.fetch_s,
                 sustained_rps_this_session=(q.n_requests - start_req) / dec.fetch_s if dec.fetch_s > 0 else None,
@@ -248,6 +271,8 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
               indent=1)
     log(f"{status.upper()}{': ' + reason if reason else ''}; requests in ledger {q.n_requests} "
         f"(+{q.n_requests - start_req} this session); answers stored {len(store.d)}; wall {wall:.0f}s")
+    for h in dict.fromkeys(dec.hints):
+        log(f"HINT: {h}")
     return summ
 
 
@@ -259,13 +284,13 @@ class _FakeKeyed:
     """Offline stand-in for openai.OpenAI: the reply is a fixed function of the answer key (so a
     resumed run can be compared bit for bit), random delays, optional injected 503s for one key."""
 
-    def __init__(self, fail_key_at=None, fail_times=3):
+    def __init__(self, fail_key_at=None, fail_times=3, error=(503, "ServiceUnavailable", "x")):
         import httpx2 as httpx
         import openai
         self.httpx, self.openai = httpx, openai
         self.chat = self.completions = self.with_raw_response = self
         self.lock, self.calls, self.seen = threading.Lock(), {}, []
-        self.fail_key_at, self.fail_times, self.fail_key = fail_key_at, fail_times, None
+        self.fail_key_at, self.fail_times, self.fail_key, self.error = fail_key_at, fail_times, None, error
 
     def create(self, **kw):
         key = _TLS.key
@@ -279,8 +304,10 @@ class _FakeKeyed:
         time.sleep(random.random() * 0.003)
         req = self.httpx.Request("POST", "https://example.invalid/chat/completions")
         if key == self.fail_key and n_call <= self.fail_times:
-            resp = self.httpx.Response(503, request=req, json={"error": {"code": "ServiceUnavailable", "message": "x"}})
-            raise self.openai.InternalServerError("unavailable", response=resp, body=resp.json())
+            status, code, message = self.error
+            resp = self.httpx.Response(status, request=req, json={"error": {"code": code, "message": message}})
+            cls = self.openai.RateLimitError if status == 429 else self.openai.InternalServerError
+            raise cls(message, response=resp, body=resp.json())
         h = int(hashlib.sha256(key.encode()).hexdigest(), 16)
         a, b = h % 8, (h >> 8) % 30                              # mostly normal: keeps the fake epidemic short
         body = {"id": "f", "object": "chat.completion", "created": 0, "model": "qwen3.8-flash",
@@ -400,6 +427,25 @@ def offline(n=N):
         assert check_ledger(os.path.join(tmp, "D")) == []
         print(f"D stop flag mid-run: paused; in-flight replies stored; resume completed; bit-identical; every key "
               f"exactly once")
+        # E: Credits exhausted (429 insufficient_quota) -> pause with the quota hint; resume completes
+        lines = []
+        fe1 = _FakeKeyed(fail_key_at=200, fail_times=10 ** 9,
+                         error=(429, "insufficient_quota", "Your token-plan quota has been exhausted."))
+        se1 = run(fe1, out_dir=os.path.join(tmp, "E"), n=n, sleep=nosleep, log=lines.append, q_class=kq)
+        assert se1["status"] == "paused" and se1["pause_hint"] == HINT_QUOTA
+        assert "HTTP 429" in se1["pause_reason"] and "insufficient_quota" in se1["pause_reason"]
+        assert f"HINT: {HINT_QUOTA}" in lines and any(x.startswith("PAUSED: transport error") for x in lines)
+        se2 = run(_FakeKeyed(), out_dir=os.path.join(tmp, "E"), n=n, sleep=nosleep, log=quiet, q_class=kq)
+        E = outputs(os.path.join(tmp, "E"))
+        assert se2["status"] == "complete" and all(np.array_equal(A[k], E[k]) for k in A)
+        print(f"E 429 insufficient_quota: {[x for x in lines if x.startswith(('PAUSED', 'HINT'))]}; resume completed, "
+              f"bit-identical")
+        # F: rate limited (429, another code) -> pause with the rate-limit hint
+        lines = []
+        ff = _FakeKeyed(fail_key_at=200, fail_times=10 ** 9, error=(429, "Throttling.RateQuota", "Requests rate limit exceeded"))
+        sf = run(ff, out_dir=os.path.join(tmp, "F"), n=n, sleep=nosleep, log=lines.append, q_class=kq)
+        assert sf["status"] == "paused" and sf["pause_hint"] == HINT_RATE and f"HINT: {HINT_RATE}" in lines
+        print(f"F 429 rate limit: {[x for x in lines if x.startswith(('PAUSED', 'HINT'))]}")
     print(f"offline step-4 check OK ({time.time() - t0:.0f}s)")
 
 
