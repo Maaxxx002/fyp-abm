@@ -20,8 +20,11 @@ Store results/pilot/step4/answers.jsonl: one line per answer key, appended, flus
 each reply arrives. Ledger results/pilot/step4/requests.jsonl (cap 50,000 HTTP requests, retries
 included, counted across restarts). The run PAUSES (resumable) when the cap is reached, when a
 transport error survives the client's retries (ask()'s transport_error; never an A61 fallback), or
-on Ctrl+C (requests already in flight are finished and stored first). Resume = run the same command
-again: the run is replayed from day 0 with stored answers and only answers not yet stored are sent.
+on Ctrl+C (requests already in flight are finished and stored first), or at the end of a simulated
+day on which the file results/pilot/step4/STOP exists (graceful stop: the day's replies are all
+stored, the STOP file is deleted, "PAUSED: stop file" is printed and the script exits normally).
+Resume = run the same command again: the run is replayed from day 0 with stored answers and only
+answers not yet stored are sent.
 
 Outputs: results/pilot/step4/outputs.npz (per-day world series and per-day arm-2 counts) and
 summary.json.
@@ -130,6 +133,7 @@ class Arm2LLM(DecisionFunction):
         self.stop_event = threading.Event()
         self.fetch_s, self.sent, self.days, self.sent_by_day = 0.0, 0, [], []
         self.hints = []
+        self.stop_path = None                                   # set by run(): <out_dir>/STOP
 
     def prompts_for(self, day, agents, view):
         rep = view["reported_deaths"]
@@ -222,6 +226,9 @@ class Arm2LLM(DecisionFunction):
         if day % 10 == 0 or missing:
             self.log(f"day {day}: asked {len(agents)}, prompts {len(size)}, answers needed {len(keys_needed)}, "
                      f"sent {len(missing)}, fallbacks applied {n_fb}; requests in ledger {self.q.n_requests}")
+        if self.stop_path and os.path.exists(self.stop_path):   # graceful stop: the day's replies are stored
+            os.remove(self.stop_path)
+            raise Pause("stop file")
         return out
 
 
@@ -236,7 +243,9 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
     store = AnswerStore(os.path.join(out_dir, "answers.jsonl"))
     start_req, start_ans = q.n_requests, len(store.d)
     dec = Arm2LLM(q, store, pop, f"{SC}|{n}|{SEED}", conc=conc, log=log)
-    log(f"start: {start_ans} answers stored, {start_req} requests in ledger (cap {cap})")
+    dec.stop_path = os.path.join(out_dir, "STOP")
+    log(f"start: {start_ans} answers stored, {start_req} requests in ledger (cap {cap}); to stop gracefully, "
+        f"create the file {dec.stop_path}")
     t0 = time.time()
     status, reason, o = "complete", None, None
     try:
@@ -446,6 +455,32 @@ def offline(n=N):
         sf = run(ff, out_dir=os.path.join(tmp, "F"), n=n, sleep=nosleep, log=lines.append, q_class=kq)
         assert sf["status"] == "paused" and sf["pause_hint"] == HINT_RATE and f"HINT: {HINT_RATE}" in lines
         print(f"F 429 rate limit: {[x for x in lines if x.startswith(('PAUSED', 'HINT'))]}")
+        # G: graceful stop file created mid-run -> pause at the end of that day; resume completes
+        lines, gdir = [], os.path.join(tmp, "G")
+        made = {}
+
+        class MakeStop(kq):
+            def _request(self, prompt, key):
+                if self.ledger.n + 1 >= sa["requests_in_ledger"] // 3 and "made" not in made:
+                    open(os.path.join(gdir, "STOP"), "w").close()
+                    made["made"] = self.ledger.n + 1
+                return super()._request(prompt, key)
+        fg1 = _FakeKeyed()
+        sg1 = run(fg1, out_dir=gdir, n=n, sleep=nosleep, log=lines.append, q_class=MakeStop)
+        assert sg1["status"] == "paused" and sg1["pause_reason"] == "stop file" and made
+        assert not os.path.exists(os.path.join(gdir, "STOP"))
+        assert any(x.startswith("PAUSED: stop file") for x in lines)
+        assert sg1["requests_in_ledger"] == sg1["answers_stored"]  # every in-flight reply was stored
+        fg2 = _FakeKeyed()
+        sg2 = run(fg2, out_dir=gdir, n=n, sleep=nosleep, log=quiet, q_class=kq)
+        G = outputs(gdir)
+        assert sg2["status"] == "complete" and all(np.array_equal(A[k], G[k]) for k in A)
+        allg = {k: fg1.calls.get(k, 0) + fg2.calls.get(k, 0) for k in set(fg1.calls) | set(fg2.calls)}
+        assert set(allg) == set(fa.calls) and all(c == 1 for c in allg.values())
+        assert check_ledger(gdir) == []
+        print(f"G stop file created at request {made['made']}: paused after asking day {sg1['last_asking_day']} "
+              f"({sg1['requests_in_ledger']} requests, all stored; STOP deleted); resume completed; bit-identical; "
+              f"every key requested exactly once")
     print(f"offline step-4 check OK ({time.time() - t0:.0f}s)")
 
 
