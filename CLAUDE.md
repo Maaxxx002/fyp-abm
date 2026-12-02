@@ -137,6 +137,7 @@ zero. Use 48 sub-steps in `src/`, and Test 1's 1% tolerance (G1) is now honestly
   and a rough cost, then proceed only within what Max has approved for that step.
 - The Qwen key lives in `C:\Users\Admin\Documents\QWENAPI\.env` (`DASHSCOPE_API_KEY`,
   `QWEN_BASE_URL`). Read it at run time only; never print, log, copy or commit it.
+  On another PC, set `QWEN_ENV_FILE` to the full path of the key file to override that path (used on Max's PC).
 - **Pass marks (register A28/A31), fixed for every config:**
   (a) lower peak I and higher final S than the config's own no-behaviour control, each by
   > 2 SEM of the paired (same-seed) difference. (b) vs the DDE reference: the 30-seed run is
