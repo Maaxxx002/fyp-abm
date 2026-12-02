@@ -4185,6 +4185,24 @@ Written before any arm-2 S1 run. Full S1 runs need the key owner's OK (A76), not
   0.1603, 0.0841; largest 1.2940 (rule 2) → threshold 1.9409.
 - S2/S3 run counts are decided after S1.
 
+
+**C68 — Arm 2, S1: PRE-REGISTRATION of the model-check go/no-go and the seed-0 request cap (Max,
+2 Dec 2026). Written before any live call of the C67 runs.**
+- *20-call model check* (`experiments/step20_model_check.py`, cap 25 requests): the 20 repeat-pilot
+  prompts (C59) sent once each with A79 settings and compared with the pilot's 20 repeats of the same
+  prompts (C62 step 3c, `results/pilot/step3c/run.json`). **Go only if all of these hold:**
+  1. 20/20 replies valid first time (A64), with no reasoning text on any reply. [Basis, Measured:
+     step 4's first-time-valid rate was 100%, 23,749/23,749 replies, 0 reasoning characters on all;
+     as there, a request that timed out and was re-sent by the client is not an invalid reply.]
+  2. Prompt token counts equal the pilot's for the same prompt, 20/20.
+  3. The shift in mean A (stay-home share) and the shift in mean A + B (cautious share), each the mean
+     over the 20 prompts of (new answer − the pilot's mean for that prompt), are each within 2 SE of
+     0, where SE = √(Σ sd_i² (1 + 1/n_i)) / 20 from the pilot's per-prompt SDs (ddof 1, n_i = 20).
+  Otherwise no-go: report and stop.
+- *Request cap, S1:* **seed 0 = 300,000** HTTP requests (retries included, counted in the run's
+  ledger). Reaching it pauses the run, resumable (C65). **The caps for seeds 1–4 are decided after
+  looking at seed 0.**
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
