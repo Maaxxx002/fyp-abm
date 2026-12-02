@@ -29,8 +29,16 @@ answers not yet stored are sent.
 Outputs: results/pilot/step4/outputs.npz (per-day world series and per-day arm-2 counts) and
 summary.json.
 
-Modes: --offline, --plan, --run, --summary.   Usage:  py -3.14 experiments/step18_arm2_run.py --run
+Modes: --offline, --plan, --run, --summary, --check-ledger.
+Options (C67; plumbing only, the decision method is the same for every run): --n, --seed, --cap,
+--out. With none of them every mode is the step-4 pilot (N = 1,000, seed 0, cap 50,000, the folder
+above). Any other run must name its --seed, and --run also its --cap; its folder is
+results/arm2/S1_N<n>_seed<seed> unless --out is given. A folder holds one run only: answers stored
+for another scenario, N or seed are refused.
+Usage:  py -3.14 experiments/step18_arm2_run.py --run
+        py -3.14 experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap <approved cap>
 """
+import argparse
 import concurrent.futures as cf
 import hashlib
 import json
@@ -133,6 +141,7 @@ class Arm2LLM(DecisionFunction):
         self.stop_event = threading.Event()
         self.fetch_s, self.sent, self.days, self.sent_by_day = 0.0, 0, [], []
         self.hints = []
+        self.errors, self.tokens = [], dict(prompt=0, completion=0)
         self.stop_path = None                                   # set by run(): <out_dir>/STOP
 
     def prompts_for(self, day, agents, view):
@@ -149,6 +158,17 @@ class Arm2LLM(DecisionFunction):
                              response_efficacy=float(pop.response_efficacy[i]), population=int(view["N"]), day=int(day))
             out.append(r2.render(p))
         return out
+
+    def fold_requests(self):
+        """Keep the session's totals and drop the client's in-memory request records (each is already
+        in the ledger's responses file); without this a full-scale run holds them all in memory."""
+        for r in self.q.requests:
+            u = r.get("usage") or {}
+            self.tokens["prompt"] += u.get("prompt_tokens", 0)
+            self.tokens["completion"] += u.get("completion_tokens", 0)
+            if r.get("error"):
+                self.errors.append(r["error"])
+        self.q.requests.clear()
 
     def fetch(self, missing):
         """Request the missing (key, prompt) answers at concurrency; store each as it arrives."""
@@ -193,6 +213,7 @@ class Arm2LLM(DecisionFunction):
         finally:
             ex.shutdown(wait=True)
             self.fetch_s += time.time() - t0
+            self.fold_requests()
         if reasons or any(k not in self.store for k, _ in missing):
             raise Pause("; ".join(reasons) or "answers missing")
 
@@ -232,32 +253,42 @@ class Arm2LLM(DecisionFunction):
         return out
 
 
-def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log=print, q_class=None):
+def out_dir_for(n, seed):
+    """One folder per run; the step-4 pilot keeps its own (C65)."""
+    return OUT if (n, seed) == (N, SEED) else os.path.join(ROOT, "results", "arm2", f"{SC}_N{n}_seed{seed}")
+
+
+def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log=print, q_class=None, seed=SEED):
     import qwen_client as qc
     from population import build_population
     from shared_world import run_shared_world
     check_template()
+    run_key = f"{SC}|{n}|{seed}"
+    store = AnswerStore(os.path.join(out_dir, "answers.jsonl"))
+    other = next((k for k in store.d if not k.startswith(run_key + "|")), None)
+    if other is not None:
+        raise ValueError(f"{out_dir} holds answers of another run ({other.rsplit('|', 2)[0]}), not {run_key}")
     pop = build_population(N=n, seed=0)
     q = (q_class or qc.QwenArm2)(client if client is not None else qc.make_client(), max_requests=cap,
                                  ledger_path=os.path.join(out_dir, "requests.jsonl"), sleep=sleep)
-    store = AnswerStore(os.path.join(out_dir, "answers.jsonl"))
     start_req, start_ans = q.n_requests, len(store.d)
-    dec = Arm2LLM(q, store, pop, f"{SC}|{n}|{SEED}", conc=conc, log=log)
+    dec = Arm2LLM(q, store, pop, run_key, conc=conc, log=log)
     dec.stop_path = os.path.join(out_dir, "STOP")
     log(f"start: {start_ans} answers stored, {start_req} requests in ledger (cap {cap}); to stop gracefully, "
         f"create the file {dec.stop_path}")
     t0 = time.time()
     status, reason, o = "complete", None, None
     try:
-        o = run_shared_world(N=n, seed=SEED, decision=dec, days=DAYS, f_D=pop.vulnerability, window=7,
+        o = run_shared_world(N=n, seed=seed, decision=dec, days=DAYS, f_D=pop.vulnerability, window=7,
                              detection_rate=0.7, redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True, **SCEN)
     except Pause as e:
         status, reason = "paused", str(e)
     except KeyboardInterrupt:                                   # Ctrl+C outside a fetch: nothing in flight
         status, reason = "paused", "stopped by Ctrl+C (between requests)"
     wall = time.time() - t0
+    dec.fold_requests()
     days = np.array(dec.days, np.int64).reshape(-1, 5)
-    summ = dict(status=status, pause_reason=reason, scenario=SC, N=n, seed=SEED, m=M, concurrency=conc, cap=cap,
+    summ = dict(status=status, pause_reason=reason, scenario=SC, N=n, seed=seed, m=M, concurrency=conc, cap=cap,
                 last_asking_day=int(days[-1, 0]) if len(days) else None,
                 requests_in_ledger=q.n_requests, requests_this_session=q.n_requests - start_req,
                 answers_stored=len(store.d), answers_sent_this_session=dec.sent, store_duplicates=store.duplicates,
@@ -266,9 +297,7 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
                 sent_by_day_this_session=[list(x) for x in dec.sent_by_day if x[1]],
                 wall_s_this_session=wall, fetch_s_this_session=dec.fetch_s,
                 sustained_rps_this_session=(q.n_requests - start_req) / dec.fetch_s if dec.fetch_s > 0 else None,
-                errors_this_session=[r.get("error") for r in q.requests if r.get("error")],
-                tokens_this_session=dict(prompt=sum((r.get("usage") or {}).get("prompt_tokens", 0) for r in q.requests),
-                                         completion=sum((r.get("usage") or {}).get("completion_tokens", 0) for r in q.requests)))
+                errors_this_session=dec.errors, tokens_this_session=dec.tokens)
     if o is not None:
         EI = np.asarray(o["exposed"]) + np.asarray(o["prevalence"])
         summ.update(final_S=float(o["S"][-1]), last_day_E_plus_I=int(np.flatnonzero(EI > 0)[-1]) if EI.any() else None,
@@ -484,17 +513,18 @@ def offline(n=N):
     print(f"offline step-4 check OK ({time.time() - t0:.0f}s)")
 
 
-def plan():
+def plan(n=N, seed=SEED, cap=CAP, out_dir=OUT):
     import step16_reuse_groups as s16
     import step11_prompt_reuse as s11
     from population import build_population
     from shared_world import run_shared_world
-    pop = build_population(N=N, seed=0)
-    print(f"step 4 plan: S1, N = {N:,}, seed {SEED}, m = {M}, concurrency {CONC}, cap {CAP:,} (ledger "
-          f"results/pilot/step4/requests.jsonl)")
+    pop = build_population(N=n, seed=0)
+    print(f"{'step 4' if (n, seed) == (N, SEED) else 'C67'} plan: S1, N = {n:,}, seed {seed}, m = {M}, concurrency {CONC}, "
+          f"cap {cap if cap is None else format(cap, ',')} (ledger "
+          f"{os.path.relpath(out_dir, ROOT)}{os.sep}requests.jsonl)")
     for stub, probs in s11.STUBS.items():
         d = s16.V2Stub(probs, pop)
-        run_shared_world(N=N, seed=SEED, decision=d, days=DAYS, f_D=pop.vulnerability, window=7, detection_rate=0.7,
+        run_shared_world(N=n, seed=seed, decision=d, days=DAYS, f_D=pop.vulnerability, window=7, detection_rate=0.7,
                          redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True, **SCEN)
         keys = np.concatenate(d.keys)
         _, k = np.unique(keys, return_counts=True)
@@ -511,40 +541,65 @@ def check_ledger(out_dir=OUT):
     (an earlier line for the key got an invalid reply or an error) and true repeats (an earlier
     line got a valid reply, i.e. the key was sent again after it had been answered)."""
     import qwen_client as qc
-    led = [json.loads(x) for x in open(os.path.join(out_dir, "requests.jsonl"), encoding="utf-8") if x.strip()]
-    resp = {}
+    by, resp, n_led = {}, {}, 0                                  # line by line: these files are large at full scale
+    for x in open(os.path.join(out_dir, "requests.jsonl"), encoding="utf-8"):
+        if x.strip():
+            line = json.loads(x)
+            by.setdefault(line["key"], []).append(line["i"])
+            n_led += 1
     for x in open(os.path.join(out_dir, "requests.responses.jsonl"), encoding="utf-8"):
         if x.strip():
             r = json.loads(x)
-            resp[r["i"]] = r
-    by = {}
-    for line in led:
-        by.setdefault(line["key"], []).append(line["i"])
+            resp[r["i"]] = r.get("error") is None and qc.parse(r.get("text")) is not None       # valid answer?
     multi = {k: v for k, v in by.items() if len(v) > 1}
     repeats, retries = [], 0
     for k, ids in multi.items():
         for i in ids[:-1]:
-            r = resp.get(i)
-            if r is not None and r.get("error") is None and qc.parse(r.get("text")) is not None:
+            if resp.get(i):
                 repeats.append(k)
                 break
         else:
             retries += 1
-    print(f"ledger lines {len(led):,}; distinct keys {len(by):,}; keys with more than one line {len(multi):,} "
+    print(f"ledger lines {n_led:,}; distinct keys {len(by):,}; keys with more than one line {len(multi):,} "
           f"(A61 or transport retries {retries:,}; REPEATED after a valid answer {len(repeats):,}); ledger lines "
-          f"without a recorded response (in flight when stopped) {sum(1 for x in led if x['i'] not in resp):,}")
+          f"without a recorded response (in flight when stopped) {sum(i not in resp for v in by.values() for i in v):,}")
     return repeats
 
 
-def summary():
+def summary(out_dir=OUT):
     for name in ("summary.json", "summary_paused.json"):
-        p = os.path.join(OUT, name)
+        p = os.path.join(out_dir, name)
         if os.path.exists(p):
             print(name, json.dumps(json.load(open(p)), indent=1))
 
 
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Arm-2 run with the LLM (C65, C67)", allow_abbrev=False)
+    for flag in ("--offline", "--plan", "--run", "--summary", "--check-ledger"):
+        ap.add_argument(flag, action="store_true")
+    for opt in ("--n", "--seed", "--cap"):
+        ap.add_argument(opt, type=int)
+    ap.add_argument("--out")
+    a = ap.parse_args(argv)
+    pilot = a.n is None and a.seed is None
+    if not pilot and (a.n is None or a.seed is None):
+        ap.error("a run other than the step-4 pilot needs both --n and --seed")
+    n, seed = (N, SEED) if pilot else (a.n, a.seed)
+    cap = CAP if pilot and a.cap is None else a.cap
+    out = os.path.abspath(a.out) if a.out else out_dir_for(n, seed)
+    if a.run and cap is None:
+        ap.error("--run needs --cap (the approved request cap of this run)")
+    if a.offline:
+        offline()
+    if a.plan:
+        plan(n, seed, cap, out)
+    if a.run:
+        run(out_dir=out, cap=cap, n=n, seed=seed)
+    if a.summary:
+        summary(out)
+    if a.check_ledger:
+        check_ledger(out)
+
+
 if __name__ == "__main__":
-    for flag, fn in (("--offline", offline), ("--plan", plan), ("--run", run), ("--summary", summary),
-                     ("--check-ledger", check_ledger)):
-        if flag in sys.argv:
-            fn()
+    main()
