@@ -4203,6 +4203,39 @@ Written before any arm-2 S1 run. Full S1 runs need the key owner's OK (A76), not
   ledger). Reaching it pauses the run, resumable (C65). **The caps for seeds 1–4 are decided after
   looking at seed 0.**
 
+
+**C69 — Arm 2, S1, seed 0: COMPLETE. [Measured facts only; no outcome measure.]** Run 3–4 Dec 2026
+on Max's PC, `experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap …` (C67 setup, commit
+89845c3); folder `results/arm2/S1_N15000_seed0/`.
+- *Completion:* all 600 days saved (every daily series has 600 finite values). Agents were asked on
+  467 consecutive days, 0–466; **the A55 stop applied from day 467** (the first day starting with
+  E + I = 0). 1,358,427 decisions.
+- *Requests:* **768,295 in the ledger, 768,282 answers stored.** The 13 extra are requests that
+  failed in transport and were re-sent successfully by the client: 7 connection errors (no HTTP
+  status), 4 × HTTP 429 (Throttling.ResourceExhausted), 1 timeout, 1 × HTTP 503. 13 keys have two
+  ledger lines; 0 keys re-sent after a valid answer; every request has a recorded response.
+- *Replies:* 768,282/768,282 valid at the first attempt; A61 retries 0; **fallbacks 0**; reasoning
+  text 0 characters and finish "stop" on all; model served "qwen3.8-flash".
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `9b21965f1ad3e03646a21896de13e25c07b1a22f7028493b208ad75de33ea85f`;
+  `outputs.npz` `d3081a09f2e75dc9622cd8ab1305abfb2c695fa10c1cd6cffd07480583dc66e4`.
+- *Cap history:* 300,000 (C68) → 700,000 → 980,000, each raised by Max after the run paused at the
+  previous cap; the run **ended under the cap, at 768,295, by the A55 stop**.
+- *Cost (pay-as-you-go equivalent at $0.15 / $0.47 per M):* 242,452,067 input and 10,301,913 output
+  tokens (315.58 and 13.41 per reply) = **$41.21**. Failed requests returned no token counts and are
+  not included. Token Plan Credits: not available.
+- *Time:* three sessions of 32,154 + 44,653 + 7,295 s = **84,102 s (23.36 h)**, **9.14 requests per
+  second**; 23.97 h from the first request to the last reply, pauses included.
+- *Requests sent before day d (days 0 to d − 1):* 150: 316,142; 200: 396,557; 250: 469,002;
+  300: 539,259; 350: 608,585; 400: 677,226; 467 (A55 stop): 768,295.
+- **Note on what was seen before the run-count decision:** the run log (daily asked counts) was
+  seen before the run-count decision, but no measure or arm comparison had been computed. For
+  completeness: the runner itself writes final S, peak prevalence and total infected to
+  `summary.json` at the end of every run; Claude Code did not print them. On 4 Dec 2026 an
+  extrapolation test (stop days 250, 300, 350) read seed 0's incidence and S and printed prediction
+  errors only, at Max's request, also before the run-count decision.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
