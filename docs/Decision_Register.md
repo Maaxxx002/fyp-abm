@@ -4250,6 +4250,34 @@ on Max's PC, `experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap …`
   extrapolation test (stop days 250, 300, 350) read seed 0's incidence and S and printed prediction
   errors only, at Max's request, also before the run-count decision.
 
+
+**C70 — Arm 2, S1: 3 runs (amends C67). [Decision, Max, 4 Dec 2026.]** Decided after seeing seed 0's
+run log and request counts (C69), before any arm-2 measure was computed.
+- *Runs:* arm-2 S1 uses **3 runs, seeds 0–2**, instead of C67's 5, **because of cost** (seed 0's
+  measured 768,295 requests). Everything else in C67's setup is unchanged.
+- *No conditional top-up:* C67's top-up check is dropped. The 3-run check showed that top-up rules are
+  unreliable at 3 runs. [Measured, 4 Dec 2026, on C55's and C66's cached S1 runs, each of the six arms
+  in turn standing in for arm 2, all 120 three-seed subsets, 720 cases: a 2-SE version triggered in
+  293 of the 429 cases (68%) in which a difference clear with 10 seeds was lost; a 4.30-SE version
+  triggered in 607 of 720 cases (84%).] **If budget later allows, seeds 3–4 are added
+  unconditionally, not depending on results.**
+- *Reporting at 3 runs:* each difference is reported against both **2 SE and t(0.975, df = 2) =
+  4.30 SE**; all pre-registered measures are kept. [Measured on the same cached runs: of the 44 S1
+  differences clear with 10 seeds, seeds 0–2 keep 43 at 2 SE and 38 at 4.30 SE; the average over all
+  120 three-seed subsets is 40.9 and 34.1.] C66's rule (every difference clear with 10 seeds stays
+  clear) is therefore not met at 3 runs; cost is the reason for the change.
+- *Cap:* **900,000 requests per run** (seeds 1 and 2), so that the S1 total stays within the US$141
+  approved: seed 0 $41.21 + 2 × 900,000 requests at seed 0's cost per request = $137.76 at most
+  ($0.15 / $0.47 per M, C69).
+- *Draw-the-line* (stop asking Qwen at a fixed day and extrapolate) **is not adopted.** C69 notes that
+  the test was run; its results, on seed 0 only, are: prediction minus actual (log-linear trend of the
+  50 days before the stop) for stop days 250 / 300 / 350 — infections after the stop −316 / −200 / +8;
+  final S +0.0211 / +0.0133 / −0.0005; end of infection 44 days too early / still running at day 600 /
+  still running at day 600. All pre-registered measures read data after day 250, and death
+  responsiveness and E26 also need the daily behaviour after the stop, which the extrapolation does
+  not give. From seed 0 on, 2 more full runs cost less than 4 more runs stopped at day 250 ($82.42
+  against $100.63, seed 0's counts).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
