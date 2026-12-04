@@ -4203,6 +4203,20 @@ Written before any arm-2 S1 run. Full S1 runs need the key owner's OK (A76), not
   ledger). Reaching it pauses the run, resumable (C65). **The caps for seeds 1–4 are decided after
   looking at seed 0.**
 
+**C68 result — 20-call model check: GO. [Measured facts only.]** Sent 3 Dec 2026, 12:51:02–12:51:04
+(+08:00), 8 minutes before seed 0's first request (12:59:33); scored again offline and recorded here
+on 4 Dec 2026, after seed 0 had finished (`py -3.14 experiments/step20_model_check.py --score`;
+`results/arm2/model_check/`, `run.json` SHA-256
+`a5bbcee2df94ad6b40803207ff484ae206c1491a571830b5098298cd7a714ecb`). 20 requests (cap 25), 0 retries,
+0 errors, 0 fallbacks; 6,301 input and 272 output tokens ($0.0011 pay-as-you-go equivalent).
+1. Valid first time 20/20; reasoning text 0 characters on all 20 → **holds**.
+2. Prompt token counts equal the pilot's for the same prompt 20/20 → **holds** (request settings also
+   equal to the pilot's; model served "qwen3.8-flash"; finish "stop" on all).
+3. Shift in mean A −0.0168 (SE 0.0234, **−0.72 SE**); shift in mean A + B +0.0189 (SE 0.0170,
+   **+1.11 SE**); both within 2 SE → **holds**.
+- *Information, not a criterion:* new answers inside the pilot's range for their prompt: A 20/20, A + B
+  19/20 (the exception is early2: A + B 0.50 against a pilot range of 0.05–0.30).
+
 
 **C69 — Arm 2, S1, seed 0: COMPLETE. [Measured facts only; no outcome measure.]** Run 3–4 Dec 2026
 on Max's PC, `experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap …` (C67 setup, commit
