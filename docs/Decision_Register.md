@@ -4278,6 +4278,33 @@ run log and request counts (C69), before any arm-2 measure was computed.
   not give. From seed 0 on, 2 more full runs cost less than 4 more runs stopped at day 250 ($82.42
   against $100.63, seed 0's counts).
 
+
+**C71 — Arm 2, S1, seed 1: COMPLETE. [Measured facts only; no outcome measure.]** Run 4–5 Dec 2026
+on Max's PC, `experiments/step18_arm2_run.py`, N = 15,000, seed 1, cap 900,000 (C67 setup, C70 run
+count and cap; runner unchanged since commit 89845c3); folder `results/arm2/S1_N15000_seed1/`.
+- *Completion:* all 600 days saved (every daily series has 600 finite values). Agents were asked on
+  361 consecutive days, 0–360; **the A55 stop applied from day 361** (the first day starting with
+  E + I = 0). 1,010,729 decisions.
+- *Requests:* **584,389 in the ledger, 584,387 answers stored.** The 2 extra are requests that timed
+  out (APITimeoutError, no HTTP status; ledger ids 105,951 and 466,432) and were re-sent successfully
+  by the client. 2 keys have two ledger lines; 0 keys re-sent after a valid answer; every request has
+  a recorded response or error.
+- *Replies:* 584,387/584,387 valid at the first attempt; A61 retries 0; **fallbacks 0**; reasoning
+  text 0 characters and finish "stop" on all; model served "qwen3.8-flash".
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `db4e8dcde937d982fc12d55cc01e068056d387f23bed1ce74f7be5b4e97724cf`;
+  `outputs.npz` `2c72f32ad2c8a017ae8b3bb0e649d1c5f5f973a3ed9a77eee5940ede8d189c4d`.
+- *Cost (pay-as-you-go equivalent):* 184,445,101 input and 7,836,620 output tokens (315.62 and 13.41
+  per reply) = **$31.35** at $0.15 / $0.47 per M (C57) and **$23.84** at $0.113 / $0.382 per M (prices
+  given by Max on 4 Dec 2026, not checked against the price page here). Cached input tokens: 0 on all
+  584,387 replies. The 2 timed-out requests returned no token counts and are not included. Token Plan
+  Credits: not available.
+- *Time:* one session, no pause, **59,923 s (16.65 h)**, **9.75 requests per second**.
+- *Blinding:* no outcome measure was computed or printed and no arm was compared. As for seed 0, the
+  runner itself writes final S, peak prevalence and total infected to `summary.json`; Claude Code did
+  not print them.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
