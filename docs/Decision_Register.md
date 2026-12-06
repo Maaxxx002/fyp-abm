@@ -4458,6 +4458,9 @@ arm 2, arm 1 and the control) and `S1_seed{s}_caution_signal.png` (arm 2's cauti
 death signal in a panel below on the same days axis rather than a second y-axis on the same plot; the
 A55 stop day marked).
 
+*Note 7 Dec 2026:* C74 shows that a high E24 and an E26 pass do not establish that arm 2's caution is driven by
+deaths. Read C73's statement that curve and mechanism measures 'agree' about arm 2 together with C74.
+
 
 **C74 — Arm 2, S1: no-reaction test. EXPLORATORY, NOT PRE-REGISTERED** (asked by Max on 7 Dec 2026
 after seeing C73's results). The definitions below were written into this register on 7 Dec 2026 at
