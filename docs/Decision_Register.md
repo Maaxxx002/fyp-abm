@@ -4458,6 +4458,62 @@ arm 2, arm 1 and the control) and `S1_seed{s}_caution_signal.png` (arm 2's cauti
 death signal in a panel below on the same days axis rather than a second y-axis on the same plot; the
 A55 stop day marked).
 
+
+**C74 — Arm 2, S1: no-reaction test. EXPLORATORY, NOT PRE-REGISTERED** (asked by Max on 7 Dec 2026
+after seeing C73's results). The definitions below were written into this register on 7 Dec 2026 at
+01:37 (+08:00), before any stand-in was built or run. Script `experiments/step22_noreaction.py`.
+No API calls.
+
+*Question:* how much of arm 2's S1 effect on the epidemic comes from its always-on caution rather than
+from reacting to deaths?
+
+*Definitions (fixed before running):*
+- *Answer pool:* arm 2's stored S1 answers, seeds 0–2. An answer (one key in `answers.jsonl`: one stay
+  home / precautions / normal split) is in the pool if its question was asked on a day when the 7-day
+  death signal was 0 (the world's awareness signal at the start of the day = the prompt's "deaths in
+  the past week" figure). Each key's day, current action and age band are recovered by replaying the
+  run from its stored answers (0 requests; the replay must reproduce `outputs.npz` bit for bit). Days
+  before the first reported death and later zero-signal days are both included; every stored answer
+  counts once. Limitation: those questions still showed cumulative deaths and the previous week's
+  figure, which may be > 0. The stand-ins ignore every death figure, but the pool's answers were given
+  with those figures on screen. The pool's make-up is reported (counts per cell; share before the first
+  reported death; share with cumulative deaths > 0).
+- *(a) Constant mix:* (A, B, C) = the mean over the pool of the stored stay-home, precautions and
+  normal shares. Every asked agent draws its action as arm 3 does (A52): one uniform u from the decision
+  stream; stay home if u < A, precautions if u < A + B, otherwise normal.
+- *(b) Matched resampling:* arm 2's own decision code (`step18_arm2_run.Arm2LLM.decide`, frozen v2
+  prompt, m = 3: each distinct prompt of the day gets min(3, k) answers; each asked agent picks an
+  answer index and draws its action exactly as arm 2). Each answer is drawn uniformly at random from the
+  pool's answers with the same current action and age band as the prompt (30 cells, pooled over seeds
+  0–2). If a cell is empty, the same current action over all age bands is used (count reported). These
+  draws use their own random stream, seeded by (run seed, 74), separate from the world's decision
+  stream. Unlike the S2/S3 call-estimate stand-in, there is no nearest-neighbour matching on the other
+  inputs. Neither stand-in can respond to deaths.
+- *Runs:* S1, N = 15,000, seeds 0–9; `run_shared_world` exactly as for arm 2 and arm 3 (frozen quota
+  population, 7-day signal of 70%-reported deaths, per-agent f_D, p = 0.3, A55 stop, 600 days, everyone
+  starts normal). Controls: C55's same-seed AlwaysNormal runs (bit-identical to re-runs, C66).
+- *Measures:* C66/C73's code (`step19.make_record` with C39's caution, `step5_arm3_runs.waves`,
+  `step19.score_row`, `step19.per_run`, `step5_arm3_runs.death_resp`): stretch, peak reduction, final S,
+  E24 DR, E26 and mean caution (the rest of the C66 row in the log), for each stand-in on seeds 0–2 and
+  0–9, beside arm 2 (seeds 0–2) and arm 1 (seeds 0–2 and 0–9).
+- *Paired comparisons with arm 2, seeds 0–2:* stand-in minus arm 2 for peak reduction, final S, stretch
+  (per run, against the same-seed control) and E24 DR; mean, SE = SD of the paired differences / √3,
+  |mean| / SE against 2 SE and t(0.975, 2) = 4.30 SE (C70).
+- *Share of arm 2's effect reproduced, seeds 0–2 for both:* peak reduction = the stand-in's mean
+  per-run peak reduction / arm 2's; stretch = (the stand-in's mean per-run stretch − 1) / (arm 2's − 1),
+  since ×1 means no effect. The same with the stand-in on seeds 0–9 is reported for information. "High on
+  E24" means a mean E24 DR ≥ 0.3 (the threshold of E26's criterion (i)), reported beside arm 2's +0.838.
+- *Start-up check (exploratory):* E24 recomputed with days 0–13 left out (caution treated as undefined
+  on those days; otherwise the same function and day set), for arm 2 (seeds 0–2), arm 1 (0–2 and 0–9)
+  and both stand-ins (0–2 and 0–9). Basis: every never-ill agent is asked with p = 0.3 a day from day 0,
+  so by the start of day 14 the chance of never having been asked is 0.7^14 = 0.68% (< 1%).
+- *Predictions (Claude Code), [Speculation]:* (1) both stand-ins reproduce at least 70% of arm 2's peak
+  reduction (medium); (2) (b) comes closer to arm 2 than (a), because (b) keeps how answers depend on
+  current action and age (medium-low); (3) at least one stand-in has a mean E24 DR ≥ 0.3 on all 600
+  days, because caution climbs from 0 while the signal is still 0 and stays high once deaths begin
+  (medium-low); (4) leaving out days 0–13 lowers every stand-in's E24 DR by more than it lowers arm 2's
+  (medium-low).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
