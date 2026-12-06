@@ -4514,6 +4514,68 @@ from reacting to deaths?
   (medium-low); (4) leaving out days 0–13 lowers every stand-in's E24 DR by more than it lowers arm 2's
   (medium-low).
 
+**C74 results. EXPLORATORY, NOT PRE-REGISTERED. [Measured facts, except where labelled.]** Run 7 Dec 2026
+after the definitions above: `py -3.14 experiments/step22_noreaction.py --pool`, `--sim`, `--score`; logs
+and data in `results/arm2/noreaction/` (`pool.log`, `sim.log`, `score.log`, `pool.npz`, `runs.npz`,
+`scores.json`). No API calls.
+- *Pool:* the replays of seeds 0–2 from their stored answers are bit-identical to `outputs.npz`, and each
+  of the 2,147,785 stored answers was used exactly once. **1,118,834 answers were asked on zero-signal
+  days** (seeds 0 / 1 / 2: 412,081 / 269,964 / 436,789); 140,734 (12.6%) before the first reported death
+  and 978,100 (87.4%) with cumulative deaths > 0. Fallback answers 0. **(a)'s mix: stay home 0.1465,
+  precautions 0.5630, normal 0.2905** (caution 0.7095). By current action: normal 353,176 answers (mean
+  stay home 0.068 / precautions 0.280 / normal 0.652), precautions 559,268 (0.121 / 0.753 / 0.126), stay
+  home 206,390 (0.349 / 0.533 / 0.118); smallest of the 30 cells 11,934 answers; (b) used no empty cell
+  and drew 286,632–360,420 answers per run. 20 runs, 1.1 min.
+
+*Measures (C66/C73 code; n = runs; E24 DR defined on every run):*
+
+| arm (seeds) | stretch [CI] | peak red % | final S (SD) | E24 DR (n) | E26 | mean caution |
+|---|---|---|---|---|---|---|
+| arm 2 (0–2) | ×5.18 [4.88, 5.75] | 84.9 | 0.4926 (0.0172) | +0.838 (3) | 3/3 PASS | 0.761 |
+| arm 1 (0–2) | ×1.50 [1.42, 1.67] | 42.1 | 0.2887 (0.0228) | +0.903 (3) | 3/3 PASS | 0.737 |
+| arm 1 (0–9) | ×1.51 [1.36, 1.67] | 41.2 | 0.2803 (0.0370) | +0.919 (10) | 10/10 PASS | 0.728 |
+| (a) constant mix (0–2) | ×2.42 [2.38, 2.46] | 64.5 | 0.3158 (0.0053) | +0.452 (3) | 0/3 FAIL | 0.705 |
+| (a) constant mix (0–9) | ×2.54 [2.47, 2.64] | 66.4 | 0.3134 (0.0129) | +0.408 (10) | 2/10 FAIL | 0.704 |
+| (b) matched (0–2) | ×2.56 [2.50, 2.62] | 68.6 | 0.3465 (0.0029) | +0.794 (3) | 3/3 PASS | 0.725 |
+| (b) matched (0–9) | ×2.72 [2.62, 2.83] | 70.3 | 0.3443 (0.0091) | +0.754 (10) | 10/10 PASS | 0.726 |
+
+  (a) fails E26 on criterion (ii) (caution SD ≥ 0.05: 0/3 and 2/10 runs). Neither stand-in is active at
+  day 600; neither meets C42's mark.
+- *Paired with arm 2, seeds 0–2 (stand-in minus arm 2; mean, SE, |mean|/SE; n = 3):* (a) peak reduction
+  −0.204 (0.024) 8.39; final S −0.177 (0.011) 16.2; stretch −2.76 (0.31) 9.02; E24 DR −0.386 (0.145)
+  2.66 (beyond 2 SE, not beyond 4.30). (b) peak reduction −0.163 (0.022) 7.31; final S −0.146 (0.012)
+  12.6; stretch −2.63 (0.31) 8.39; **E24 DR −0.043 (0.102) 0.42 (not separated)**. All curve differences
+  are beyond 4.30 SE: arm 2 does more than either stand-in.
+- *Share of arm 2's effect reproduced (seeds 0–2):* **peak reduction (a) 76.0%, (b) 80.8%; stretch
+  (above ×1) (a) 33.9%, (b) 37.2%.** With the stand-ins on seeds 0–9 (information): 78.2% / 82.8% and
+  37.0% / 41.3%.
+- **One line: the no-reaction stand-ins reproduce about 76–81% of arm 2's peak reduction but only about
+  34–37% of its stretch, and both score high on E24 (≥ 0.3) although neither can react to deaths. (b)
+  scores +0.794, not separable from arm 2's +0.838, and passes E26 in 10/10 runs.**
+- *Start-up check (days 0–13 left out; mean, change; n as above):* arm 2 +0.838 → +0.833 (−0.005); arm 1
+  (0–9) +0.919 → +0.900 (−0.019); (a) (0–9) +0.408 → +0.294 (−0.114); (b) (0–9) +0.754 → +0.708
+  (−0.046). Seeds 0–2: arm 1 +0.903 → +0.886; (a) +0.452 → +0.334; (b) +0.794 → +0.745. The start-up
+  ramp explains part of (a)'s score and little of (b)'s. Even without days 0–13, (b) stays at about
+  +0.71–0.75.
+- *Predictions vs outcome:* (1) both reproduce ≥ 70% of the peak reduction: as predicted (76.0, 80.8%);
+  (2) (b) closer to arm 2 than (a): as predicted, on all four measures; (3) at least one stand-in has
+  E24 ≥ 0.3: as predicted (both), but the stated reason (the start-up ramp) explains only part of it;
+  (4) leaving out days 0–13 lowers the stand-ins' E24 more than arm 2's: as predicted.
+- **Consequence for E24 [Fact, from these runs]:** a high E24 does not show that agents react to deaths
+  in this world. A stand-in that cannot see deaths scores within 0.05 of arm 2 and passes E26 10/10. C73
+  Part D's conclusion that the curve and mechanism measures "agree" about arm 2 rests on E24 and E26, so
+  it does not show that arm 2's caution is driven by deaths.
+- [Speculation, medium] Why a no-reaction rule correlates with deaths: E24's caution is a share of the
+  S + E deciders. Normal-acting agents are infected more often and leave that pool when they become
+  infectious, so caution among those left rises while the epidemic, and so deaths, is large. (b) keeps
+  each agent's action sticky (an agent at home answers stay home 35% of the time, an agent taking
+  precautions 75% precautions), so this selection lasts longer than under (a), which re-draws from one
+  mix. Not tested.
+- [Speculation, medium-low] The rest of arm 2's effect (about 20% of the peak reduction, about 60–65%
+  of the stretch above ×1) is not purely reaction to deaths. The stand-ins also drop the prompt's day,
+  social norm, occupation flexibility and response efficacy, and the pool holds zero-signal answers
+  only, which are somewhat less cautious (mean caution 0.705–0.725 against arm 2's 0.761).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
