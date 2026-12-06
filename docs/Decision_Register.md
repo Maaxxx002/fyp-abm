@@ -4305,6 +4305,159 @@ count and cap; runner unchanged since commit 89845c3); folder `results/arm2/S1_N
   runner itself writes final S, peak prevalence and total infected to `summary.json`; Claude Code did
   not print them.
 
+
+**C72 — Arm 2, S1, seed 2: COMPLETE; S1 totals for seeds 0–2. [Measured facts only.]** Run 5–6 Dec
+2026 on Max's PC, `experiments/step18_arm2_run.py`, N = 15,000, seed 2, cap 900,000 (C67 setup, C70 run
+count and cap; runner unchanged since commit 89845c3); folder `results/arm2/S1_N15000_seed2/`.
+- *Completion:* all 600 days saved (every daily series has 600 finite values). Agents were asked on
+  489 consecutive days, 0–488; **the A55 stop applied from day 489** (the first day starting with
+  E + I = 0). 1,374,320 decisions.
+- *Requests:* **795,116 in the ledger = 795,116 answers stored.** No request failed: 0 transport
+  errors, no key has two ledger lines, every request has a recorded response.
+- *Replies:* 795,116/795,116 valid at the first attempt; A61 retries 0; **fallbacks 0**; reasoning
+  text 0 characters and finish "stop" on all; model served "qwen3.8-flash".
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `e3185d318ca944ecd8349fc25617044cd3f7cac4a8a8249b14ec022fda95251f`;
+  `outputs.npz` `15458229c77c1661e03ad0cc99b1bca026588a40374c9f1e70e22636beec4269`.
+- *Cost (pay-as-you-go equivalent):* 251,049,700 input and 10,660,192 output tokens (315.74 and 13.41
+  per reply) = **$42.67** at $0.15 / $0.47 per M (C57) and **$32.44** at $0.113 / $0.382 per M (prices
+  given by Max on 4 Dec 2026, not checked against the price page here). Cached input tokens: 0 on all
+  795,116 replies. Token Plan Credits: not available.
+- *Time:* one session, no pause, **83,446 s (23.18 h)**, **9.53 requests per second**.
+- *S1 totals, seeds 0–2 (C69, C71, this entry):*
+
+| seed | requests | answers | decisions | asked days (A55 stop) | input / output tokens | $0.15 / $0.47 | $0.113 / $0.382 | wall |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 768,295 | 768,282 | 1,358,427 | 0–466 (467) | 242,452,067 / 10,301,913 | $41.21 | $31.33 | 84,102 s, 3 sessions |
+| 1 | 584,389 | 584,387 | 1,010,729 | 0–360 (361) | 184,445,101 / 7,836,620 | $31.35 | $23.84 | 59,923 s |
+| 2 | 795,116 | 795,116 | 1,374,320 | 0–488 (489) | 251,049,700 / 10,660,192 | $42.67 | $32.44 | 83,446 s |
+| **S1** | **2,147,800** | **2,147,785** | **3,743,476** | | 677,946,868 / 28,798,725 | **$115.23** | **$87.61** | 227,471 s (63.19 h), 9.44 req/s |
+
+  Within the US$141 approved for S1 (C70): $115.23 at C57's prices, $25.77 under. All 2,147,785
+  replies valid at the first attempt; fallbacks 0 in all three runs; 15 requests re-sent by the client
+  after transport errors (13 in seed 0, 2 in seed 1).
+
+
+**C73 — First arm-2 results, S1, seeds 0–2 (C70). [Measured facts; Part E is EXPLORATORY and NOT
+pre-registered.]** Computed 7 Dec 2026, after all three runs were complete; the run count was fixed by
+C70 before any arm-2 measure was computed. `py -3.14 experiments/step21_arm2_s1.py` (and `--figures`);
+log `results/arm2/step21.log`, scores `results/arm2/step21_scores.json`, figures
+`results/arm2/figures/`. No API calls.
+- *Same code as C66, no separate path for arm 2.* To make this literal, `experiments/step19_arm3_qwen.py`
+  was refactored with no change in behaviour: the stored-series step moved into `make_record(o, kind)`
+  and the Part-A row into `score_row(g, gc, kind)`. Arm 2's saved outputs go through both (caution =
+  C39's branch, precautions + stay home among S + E deciders, the same as arm 3), then
+  `step5_arm3_runs.waves`, `step19.per_run`, `step5_arm3_runs.death_resp` and `step2_common.pass_a`.
+  [Measured] Checks: the seed-0 re-runs of arm 1, the control and all five rules in S1, S2 and S3 are
+  bit-identical to the caches, and `step19 --score` reproduces C66's `score.log` and `scores.json`
+  byte for byte. Arm 1 and the rules on seeds 0–9 below reproduce C66's table.
+- *Settings:* arm 2's runs use the same `run_shared_world` call as arm 3 (N = 15,000 frozen quota
+  population, 7-day signal, detection 0.7, per-agent f_D, p = 0.3, A55 stop, 600 days, R0 3, T_H 14).
+  Controls: C55's same-seed AlwaysNormal runs (seeds 0–2: final S 0.0592 / 0.0543 / 0.0623, peak I
+  3,211 / 3,389 / 3,227, T10–90 24 d each).
+- *Caveat:* at n = 3 the bootstrap CI of stretch has only 10 distinct resamples and is crude. E26's
+  verdict ("more than half the runs") is fragile at n = 3: rule 1 passes on seeds 0–2 (2/3) but fails
+  on seeds 0–9 (3/10).
+
+*Part B — every C66 measure, S1 (stretch = ratio of mean T10–90 [95% bootstrap CI]; peak reduction from
+mean peaks; E24 DR = lag-0 Spearman vs the 28-day signal, with the number of runs on which it is
+defined; E26 = runs meeting all three criteria → verdict; caution = C39 / C55 as in C66):*
+
+| arm (seeds, n) | stretch [CI] | runs > ×1.5 | peak red % | final S (SD) | attack | active d600 | waves | E24 DR (n) | E26 | mean caution | max stay-home share | C42 mark |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **arm 2 (0–2, 3)** | **×5.18 [4.88, 5.75]** | 3/3 | **84.9** | **0.4926 (0.0172)** | 0.507 | 0/3 | 3.00 | **+0.838 (3)** | **3/3 PASS** | 0.761 | 0.325 | not met |
+| arm 1 (0–2, 3) | ×1.50 [1.42, 1.67] | 1/3 | 42.1 | 0.2887 (0.0228) | 0.711 | 0/3 | 1.33 | +0.903 (3) | 3/3 PASS | 0.737 | — | not met |
+| arm 1 (0–9, 10) | ×1.51 [1.36, 1.67] | 5/10 | 41.2 | 0.2803 (0.0370) | 0.720 | 0/10 | 1.10 | +0.919 (10) | 10/10 PASS | 0.728 | — | not met |
+| rule 1 (0–2, 3) | ×3.57 [3.21, 4.17] | 3/3 | 83.0 | 0.5161 (0.0298) | 0.484 | 0/3 | 1.00 | +0.200 (3) | 2/3 PASS | 0.796 | 0.348 | not met |
+| rule 1 (0–9, 10) | ×3.86 [3.62, 4.09] | 10/10 | 83.1 | 0.4979 (0.0248) | 0.502 | 0/10 | 1.10 | +0.009 (10) | 3/10 FAIL | 0.790 | 0.348 | not met |
+| rule 2 (0–2, 3) | ×4.82 [4.04, 5.33] | 3/3 | 98.9 | 0.9708 (0.0168) | 0.029 | 0/3 | 2.00 | +0.123 (3) | 0/3 FAIL | 0.863 | 0.468 | not met |
+| rule 2 (0–9, 10) | ×5.77 [3.86, 8.01] | 10/10 | 98.7 | 0.9445 (0.0606) | 0.056 | 0/10 | 2.20 | +0.174 (10) | 1/10 FAIL | 0.857 | 0.468 | not met |
+| rule 3 (0–2, 3) | ×1.03 [1.00, 1.04] | 0/3 | 1.8 | 0.0643 (0.0045) | 0.936 | 0/3 | 1.00 | +0.407 (3) | 0/3 FAIL | 0.023 | 0.021 | not met |
+| rule 3 (0–9, 10) | ×1.03 [1.02, 1.04] | 0/10 | 2.4 | 0.0658 (0.0039) | 0.934 | 0/10 | 1.00 | +0.370 (10) | 0/10 FAIL | 0.024 | 0.024 | not met |
+| rule 4 (0–2, 3) | ×1.92 [1.83, 2.00] | 3/3 | 51.2 | 0.2212 (0.0129) | 0.779 | 0/3 | 1.00 | +0.143 (3) | 0/3 FAIL | 0.418 | 0.253 | not met |
+| rule 4 (0–9, 10) | ×2.00 [1.93, 2.08] | 10/10 | 52.4 | 0.2178 (0.0082) | 0.782 | 0/10 | 1.00 | +0.193 (10) | 0/10 FAIL | 0.417 | 0.255 | not met |
+| rule 5 (0–2, 3) | ×1.17 [1.08, 1.25] | 0/3 | 11.3 | 0.0928 (0.0099) | 0.907 | 0/3 | 1.00 | +0.260 (3) | 3/3 PASS | 0.033 | 0.426 | not met |
+| rule 5 (0–9, 10) | ×1.18 [1.13, 1.23] | 0/10 | 14.1 | 0.0895 (0.0114) | 0.911 | 0/10 | 1.00 | +0.086 (10) | 10/10 PASS | 0.032 | 0.426 | not met |
+
+- *Arm 2 per seed (0 / 1 / 2; mean ± SE, n = 3):* stretch ×4.88 / ×4.92 / ×5.75 (5.18 ± 0.29; T10–90
+  117 / 118 / 138 d); peak reduction 80.6 / 85.2 / 88.8% (84.9 ± 2.4); peak I 622 / 501 / 362 on day
+  137 / 66 / 94; final S 0.4735 / 0.4971 / 0.5070 (0.4926 ± 0.0099); E + I > 0 until day 465 / 359 /
+  487, none active at day 600; waves 4 / 2 / 3 (information; D9: the wave count is unsourced and
+  threshold-fragile); E24 DR +0.741 / +0.885 / +0.887 (+0.838 ± 0.048, defined 3/3).
+- *Information-only measures, arm 2:* DR vs the world's 7-day signal +0.590 / +0.846 / +0.747
+  (+0.728 ± 0.075, 3/3); E26 max-lag DR +0.741 / +0.907 / +0.893, best lag 0 / −8 / −7 d (caution
+  leads); caution SD over active days 0.070 / 0.077 / 0.072 (all ≥ 0.05); attack ≥ 0.10 in 3/3; mean
+  caution 0.759 / 0.767 / 0.756; largest stay-home share 0.302 / 0.325 / 0.325; mean people in H in the
+  main phase 1.80 (arm 1 8.89, seeds 0–2).
+- **Pass mark (a), arm 2 vs the same-seed controls: PASS.** Peak I −2,780.7 ± 96.1 (−28.95 SEM, n = 3);
+  final S +0.4340 ± 0.0098 (+44.17 SEM, n = 3); both also beyond t(0.975, 2) = 4.30. Every other arm
+  also passes (a) on seeds 0–2 and on seeds 0–9 (smallest: rule 5 on seeds 0–2, peak I −4.20 SEM,
+  final S +4.45 SEM).
+
+*Part C — paired on seeds 0–2, arm 2 minus X (mean, SE = SD/√3, |mean|/SE; n = 3 runs on which both are
+defined in every row; C70: reported against 2 SE and 4.30 SE):*
+
+| measure | − arm 1 | − rule 1 | − rule 2 | − rule 3 | − rule 4 | − rule 5 |
+|---|---|---|---|---|---|---|
+| peak reduction | +0.427 (0.058) 7.37 | +0.018 (0.035) **0.51** | −0.140 (0.022) 6.34 | +0.831 (0.023) 36.7 | +0.337 (0.008) 45.0 | +0.737 (0.028) 26.6 |
+| final S | +0.204 (0.022) 9.15 | −0.024 (0.022) **1.09** | −0.478 (0.015) 31.2 | +0.428 (0.010) 44.4 | +0.271 (0.009) 31.4 | +0.400 (0.009) 46.7 |
+| stretch | +3.68 (0.34) 10.9 | +1.61 (0.50) *3.25* | +0.36 (0.29) **1.25** | +4.15 (0.30) 13.9 | +3.26 (0.24) 13.4 | +4.01 (0.29) 14.0 |
+| E24 DR | −0.065 (0.043) **1.52** | +0.638 (0.100) 6.36 | +0.715 (0.089) 7.99 | +0.430 (0.154) *2.80* | +0.695 (0.118) 5.88 | +0.578 (0.125) 4.61 |
+
+  Bold: within 2 SE (not separated). Italic: beyond 2 SE but not beyond 4.30 SE. All others are beyond
+  both. Not separated at all: arm 2 vs rule 1 on peak reduction and final S; arm 2 vs rule 2 on
+  stretch; arm 2 vs arm 1 on E24 DR. *Reference (arms 1 and 3, seeds 0–9, arm 1 minus each rule, 20
+  differences):* all 20 are beyond 2 SE and beyond t(0.975, 9) = 2.26 SE (smallest: peak reduction vs
+  rule 4, 2.83 SE). On seeds 0–2, 19 of the 20 are beyond 2 SE (not: peak reduction vs rule 4, 1.79 SE)
+  and 16 beyond 4.30 SE.
+
+*Part D — ranks of the seven, seeds 0–2 for all (1 = largest):*
+- Curve measures. Stretch: arm 2 ×5.18 > rule 2 ×4.82 > rule 1 ×3.57 > rule 4 ×1.92 > arm 1 ×1.50 >
+  rule 5 ×1.17 > rule 3 ×1.03 (**arm 2 1st**; 2nd behind rule 2's ×5.77 when the others use seeds 0–9;
+  the arm 2 − rule 2 difference is 1.25 SE). Peak reduction: rule 2 98.9% > arm 2 84.9% > rule 1 83.0%
+  > rule 4 51.2% > arm 1 42.1% > rule 5 11.3% > rule 3 1.8% (**arm 2 2nd**; also with the others on
+  seeds 0–9).
+- Mechanism measures. E24 DR: arm 1 +0.903 > arm 2 +0.838 > rule 3 +0.407 > rule 5 +0.260 > rule 1
+  +0.200 > rule 4 +0.143 > rule 2 +0.123 (**arm 2 2nd**, 1.52 SE behind arm 1; also 2nd with the others
+  on seeds 0–9). E26: PASS for arm 2 (3/3), arm 1 (3/3), rule 5 (3/3) and rule 1 (2/3); FAIL for rules
+  2, 3, 4. On seeds 0–9 rule 1 fails (3/10). Information: E26's max-lag DR puts arm 2 4th (+0.847,
+  behind arm 1, rule 4, rule 3).
+- **Plainly: for arm 2 the two kinds of measure agree.** Arm 2 is in the top two on both curve
+  measures and on E24 DR, and it passes E26. It is the only one of the seven in the top two on both
+  kinds. The two kinds disagree for the others, as in C66: rules 1 and 2 have large curve effects but
+  low E24 DR (rule 2 fails E26; rule 1 fails on 10 seeds); arm 1 leads on E24 DR but is 5th on both
+  curve measures; rule 5 passes E26 with almost no curve effect (C66 addendum).
+
+*Part E — EXPLORATORY, NOT PRE-REGISTERED. Definitions chosen by Claude Code on 7 Dec 2026, after the
+runs (not before).* Caution = the metric code's own (`make_record`, C39). Days = E24's day set
+(end-of-day E + I > 0, caution defined); day t pairs the 7-day signal at the start of day t (the world's
+awareness signal, the prompt's field) with caution at the end of day t. Every agent starts at "normal"
+(`DecisionFunction.initial_actions`), so caution starts near 0 and ramps up over the first days.
+1. *Caution on zero-signal days vs top-quarter days (signal ≥ its 75th percentile over these days and
+   > 0), seeds 0 / 1 / 2:* signal zero 0.733 / 0.722 / 0.721 (257 / 170 / 285 days; before the first
+   reported death 0.448 / 0.680 / 0.584 over 10 / 38 / 19 days, later 0.745 / 0.734 / 0.731 over 247 /
+   132 / 266 days); top quarter (≥ 0.100 / 0.200 / 0.125 reported deaths per day) 0.791 / 0.821 / 0.817
+   (209 / 119 / 122 days). Top minus zero +0.058 / +0.099 / +0.096 (+0.084 ± 0.013, n = 3).
+2. *C42's plateau mark:* **not met** by arm 2 (config: stretch ×5.18 < ×10, 0/3 runs active at day
+   600; per run: ×4.88 / ×4.92 / ×5.75, none active at day 600, though peak reduction ≥ 80% in all 3).
+   *Late low-level phase* (from the first day after the I peak on which I ≤ 10% of the run's own peak
+   I, to the last day with E + I > 0): seed 0 days 233–465 (**233 d**, mean I 16.5, max 63, 7.0% of the
+   run's infections); seed 1 days 178–359 (**182 d**, mean I 18.4, 6.2%); seed 2 days 219–487 (**269
+   d**, mean I 9.8, 5.2%). Sensitivity: with 5% of the peak 216 / 153 / 229 d; with 20% 255 / 203 /
+   284 d. Same definition (10%), same seeds, for context: arm 1 55 / 133 / 103 d; control 62 / 46 /
+   46 d.
+- [Speculation, medium-low confidence] Arm 2's caution is high within the first two to three weeks whatever
+  the signal (0.73–0.75 on zero-signal days after the first death), and death raises it by only
+  about 0.06–0.10. Most of arm 2's curve effect may therefore come from a high baseline of caution, with
+  E24 DR high because the smaller day-to-day changes track deaths. The long low-level tail fits a
+  baseline that holds effective R near 1 for months, but no run tested that.
+
+*Part F — figures* (`results/arm2/figures/`, seeds 0, 1, 2): `S1_seed{s}_infectious.png` (daily I for
+arm 2, arm 1 and the control) and `S1_seed{s}_caution_signal.png` (arm 2's caution, with the 7-day
+death signal in a panel below on the same days axis rather than a second y-axis on the same plot; the
+A55 stop day marked).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

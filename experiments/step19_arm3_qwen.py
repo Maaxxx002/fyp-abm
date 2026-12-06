@@ -52,7 +52,7 @@ def check_rules():
 def run_one(task):
     kind, sc, seed = task
     from population import build_population
-    from shared_world import run_shared_world, AlwaysNormal, CBFArm1, PRECAUTIONS, STAY_HOME
+    from shared_world import run_shared_world, AlwaysNormal, CBFArm1
     from arm3 import Arm3RuleV2
     if N not in _POP:
         _POP[N] = build_population(N=N, seed=0)
@@ -65,10 +65,18 @@ def run_one(task):
     else:                                                       # C55's exact calls (step12.run_arm1)
         o = run_shared_world(N=N, seed=seed, decision=CBFArm1() if kind == "arm1" else AlwaysNormal(), days=600,
                              f_D=pop.vulnerability, window=7, detection_rate=0.7, **SCEN[sc])
+    return task, make_record(o, kind), time.time() - t0
+
+
+def make_record(o, kind):
+    """The stored series of one run (o: run_shared_world's output, or a saved copy of it). Caution:
+    arm 1 and the control as C55 (S^B share of S + E deciders); every other kind (arm 3, arm 2) as C39
+    (precautions + stay home, realised, among S + E deciders)."""
+    from shared_world import PRECAUTIONS, STAY_HOME
     rec = {k: np.asarray(o[k], float) for k in FIELDS}
     dec = o["S_by_action"].sum(1) + o["E_by_action"].sum(1)        # whole agents (C49)
     cautious = o["S_by_action"][:, PRECAUTIONS] + o["E_by_action"][:, PRECAUTIONS]
-    if kind.startswith("q"):                                    # C39: precautions + stay home
+    if kind not in ("arm1", "ctrl"):                            # C39: precautions + stay home
         cautious = cautious + o["S_by_action"][:, STAY_HOME] + o["E_by_action"][:, STAY_HOME]
     else:                                                       # C55: S^B share of S + E deciders
         cautious = o["S_by_action"][:, PRECAUTIONS]
@@ -77,7 +85,7 @@ def run_one(task):
         rec["stay_share"] = np.where(dec > 0, (o["S_by_action"][:, STAY_HOME] + o["E_by_action"][:, STAY_HOME])
                                      / np.where(dec > 0, dec, 1), np.nan)
     rec["H_eod"] = (N - np.rint(o["S"] * N) - o["exposed"] - o["prevalence"] - o["recovered"] - np.cumsum(o["deaths"]))
-    return task, rec, time.time() - t0
+    return rec
 
 
 def a3_tasks(seeds=SEEDS):
@@ -161,8 +169,25 @@ def per_run(get, kind, ctrl):
     return dict(peak_red=1 - prev.max(1) / prevc.max(1), final_S=get(kind, "S")[:, -1], stretch=m3 / m3c)
 
 
-def score():
+def score_row(g, gc, kind):
+    """Every C66 Part-A measure of one arm in one scenario. g(field) / gc(field): the arm's / the
+    same-seed controls' stored series, one row per seed (same seeds, same order)."""
     from step5_arm3_runs import death_resp
+    r = s12.summ(g("incidence"), g("prevalence"), g("exposed"), g("S"), gc("incidence"), gc("prevalence"), gc("S"),
+                 g("H_eod"))
+    cau, prev, exp_ = g("caution"), g("prevalence"), g("exposed")
+    e = s8.per_run_rev(s12.sig28(g("deaths")), cau, prev, exp_, g("S"))
+    dr7 = death_resp(g("awareness_signal"), cau, exp_ + prev)
+    act = (exp_ + prev) > 0
+    mc = float(np.nanmean([np.nanmean(x[ac]) for x, ac in zip(cau, act) if ac.any()]))
+    ms = float(np.nanmax(g("stay_share"))) if kind != "arm1" else 0.0
+    w = g("m1")
+    r.update(e26=e, m1=float(w.mean()), dr7=float(np.nanmean(dr7)), dr7_n=int(np.isfinite(dr7).sum()),
+             mean_caution=mc, max_stay=ms)
+    return r
+
+
+def score():
     a, c = dict(np.load(CACHE)), dict(np.load(C55_CACHE))
 
     def get(kind, f, sc, seeds=SEEDS):
@@ -179,18 +204,8 @@ def score():
               "waves | E24 DR (n def) | DR vs 7-day (n def) | E26 (i)/(ii)/(iii)/all -> verdict | mean caution | "
               "max stay-home share")
         for kind in arms:
-            g = lambda f: get(kind, f, sc)  # noqa: E731
-            r = s12.summ(g("incidence"), g("prevalence"), g("exposed"), g("S"), get("ctrl", "incidence", sc),
-                         get("ctrl", "prevalence", sc), get("ctrl", "S", sc), g("H_eod"))
-            cau, prev, exp_ = g("caution"), g("prevalence"), g("exposed")
-            e = s8.per_run_rev(s12.sig28(g("deaths")), cau, prev, exp_, g("S"))
-            dr7 = death_resp(g("awareness_signal"), cau, exp_ + prev)
-            act = (exp_ + prev) > 0
-            mc = float(np.nanmean([np.nanmean(x[ac]) for x, ac in zip(cau, act) if ac.any()]))
-            ms = float(np.nanmax(g("stay_share"))) if kind != "arm1" else 0.0
-            w = g("m1")
-            r.update(e26=e, m1=float(w.mean()), dr7=float(np.nanmean(dr7)), dr7_n=int(np.isfinite(dr7).sum()),
-                     mean_caution=mc, max_stay=ms)
+            r = score_row(lambda f: get(kind, f, sc), lambda f: get("ctrl", f, sc), kind)
+            e, mc, ms = r["e26"], r["mean_caution"], r["max_stay"]
             out[f"{kind}|{sc}"] = r
             print(f"{kind} | x{r['stretch']:.2f} [{r['stretch_ci'][0]:.2f}, {r['stretch_ci'][1]:.2f}] | x{r['median']:.2f} | "
                   f"{r['gt15']}/10 | {r['peak_red']:.1f} ({r['peak_sems']:+.1f}) | {r['final_S']:.4f} ({r['final_S_sd']:.4f}) | "
