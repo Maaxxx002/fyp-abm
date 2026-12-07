@@ -4619,6 +4619,70 @@ and data in `results/arm2/noreaction/` (`pool.log`, `sim.log`, `score.log`, `poo
   largest seed ratio, 1.397, 9 of the 30 repeats exceed 600,000 (seed 0 3/10, seed 2 6/10). S2 at
   most, every run at the cap: 1,800,000 requests = $96.57 ($73.42), 53 h.
 
+
+**C76 — Arm 2, S2: PRE-REGISTERED analysis (Max, 7 Dec 2026). Written before any arm-2 S2 run exists**
+(no `results/arm2/S2_*` folder; no S2 request sent). No API calls. *Already seen, for transparency:* arm
+2's S1 answers and runs exist, and some S1 figures related to point 3 have been seen: C73 Part E
+(realised caution by the 7-day signal) and C74's pool (mean stated caution 0.7095 over S1 answers given
+at a zero signal). The answer-level slope of point 3 has not been computed for any data.
+
+1. **C70's reporting rule applies to S2:** 3 runs (seeds 0–2, C75), every pre-registered measure
+   reported (the C66/C73 set, same code), and each difference judged against both 2 SE and t(0.975,
+   df = 2) = 4.30 SE.
+
+2. **Main S2 question: does arm 2's caution respond to the level of deaths, beyond the "who is left"
+   (selection) effect?** (C74.)
+   - *Measure:* each run's mean caution, exactly as C66's "mean caution": the C39 caution (precautions
+     + stay home among S + E deciders; `step19.make_record`), averaged over the run's days with
+     end-of-day E + I > 0.
+   - *Change per seed:* Δ(s) = mean caution in S2 − mean caution in S1, same seed s, for s = 0, 1, 2.
+   - *Arms compared:* arm 2 (its real S1 and S2 runs) against C74's no-reaction stand-in (b), run in
+     S1 (C74's runs) and in S2 with the same code, the same answer pool (arm 2's stored S1 answers given
+     at a zero 7-day signal, seeds 0–2) and the same own random stream ([seed, 74]). The only change is
+     R0 = 2, T_H = 14 (`experiments/step22_noreaction.py` gains a scenario option, plumbing only).
+   - *Test:* D(s) = Δ_arm2(s) − Δ_(b)(s); report mean D, SE = SD(D) / √3 and |mean D| / SE against
+     2 SE and 4.30 SE, plus each arm's mean Δ ± SE. S2 is milder, so if arm 2 reacts to the death
+     level its fall should be larger than the stand-in's (D < 0). If it is simply always cautious, the
+     two falls should be about the same.
+   - *Reading, fixed now:* D < 0 beyond 2 SE means arm 2's caution falls more than the stand-in's
+     selection alone gives. D within 2 SE gives no evidence either way at n = 3; it does not show
+     equality. D > 0 beyond 2 SE means arm 2 falls less than the stand-in.
+   - *Limitation:* the stand-in also ignores the prompt's day, social norm and personal traits.
+     Social norm and the timing of the epidemic differ between S1 and S2, so D measures reaction to
+     everything the stand-in ignores, of which the death level is one part.
+   - *Reference:* arm 1's Δ(s) (C55's caution, S^B share of S + E deciders; C55 cache, seeds 0–2),
+     mean ± SE.
+   - *Information:* the same with days 0–13 left out (C74's start-up check), and stand-in (b)'s Δ on
+     seeds 0–9.
+
+3. **Selection-free answer-level check.**
+   - *Data:* every stored arm-2 answer in S1 and S2 (seeds 0–2; each stored answer counted once, as in
+     C74's pool). Each answer's prompt fields are recovered by replaying the run from its stored answers
+     (0 requests; the replay must reproduce `outputs.npz` bit for bit).
+   - *Outcome:* the stated caution, stay home share + precautions share (0–1) of the stored answer.
+   - *Predictor:* x = the 7-day death figure as shown in the prompt (reported deaths in the past week,
+     the rendered whole number).
+   - *Model:* OLS of caution on x with a fixed effect for each (current action × age band) cell (30
+     cells), S1 and S2 pooled. Report the slope (change in caution per additional death in the past
+     week) with a cluster-robust (CR1) SE, clustered by seed (3 clusters: seed s's S1 and S2 answers
+     together), against 2 SE and t(df = 3 − 1 = 2) = 4.30 SE.
+   - *Levels:* the mean caution of answers with x = 0 against the answers in the highest-death tenth
+     (x ≥ the 90th percentile of x over all answers; count reported, since ties can make it more than
+     10%). Report raw means with counts, and the difference adjusted for cell (the same regression on
+     an indicator, restricted to those two groups) with its seed-clustered SE.
+   - *Information:* the slope per scenario; clusters by run (6); and the slope with the prompt's other
+     numbers added (the previous week's figure, cumulative deaths, social norm, day, occupation
+     flexibility, response efficacy), because the death figure moves together with them.
+
+4. **Expected results (Claude Code), [Speculation]:**
+   - (2) Arm 2's mean caution falls from S1 to S2 by about 0.01–0.05, and stand-in (b)'s by about
+     0–0.02. D < 0 beyond 2 SE (medium-low); beyond 4.30 SE (low). Arm 1's caution falls clearly, by
+     more than arm 2's (medium).
+   - (3) The slope is positive and beyond 2 SE (medium); beyond 4.30 SE (low-medium, only 3 clusters).
+     Caution at x = 0 is about 0.70–0.72, and the highest-death tenth is higher by about 0.05–0.10
+     (medium-low). Adding the prompt's other numbers shrinks the slope but keeps it positive
+     (low-medium).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
