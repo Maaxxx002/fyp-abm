@@ -4683,6 +4683,11 @@ at a zero signal). The answer-level slope of point 3 has not been computed for a
      (medium-low). Adding the prompt's other numbers shrinks the slope but keeps it positive
      (low-medium).
 
+*Note 7 Dec 2026 (added after C76 was committed, still before any arm-2 S2 run; the text above is
+unchanged):* the reading of point 2's main test follows C70's two thresholds. A fall of arm 2's caution
+larger than the stand-in's (D < 0) beyond 2 SE but not beyond 4.30 SE is **weak evidence**; beyond
+4.30 SE it is **clear evidence**; within 2 SE it gives **no evidence either way**.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

@@ -1,4 +1,5 @@
 """Offline tests of experiments/step20_model_check.py with a stand-in client. No network."""
+import hashlib
 import json
 import os
 
@@ -59,9 +60,59 @@ def test_a_changed_model_shows_up(tmp_path):
     s20.run(_Pilot(text="A=90, B=10, C=0"), out=str(tmp_path))
     r = s20.score(out=str(tmp_path))
     assert r["A"]["mean_diff"] > 10 * r["A"]["se"] and r["A"]["in_range"] < 10
+    assert r["criteria"][2] is False and r["go"] is False
 
 
 def test_bad_format_stops_at_the_cap(tmp_path):
     fake = _Pilot(text="I would stay home.")
     s20.run(fake, out=str(tmp_path))
-    assert fake.n == s20.CAP and s20.score(out=str(tmp_path))["valid_first"] == 0
+    r = s20.score(out=str(tmp_path))
+    assert fake.n == s20.CAP and r["valid_first"] == 0 and r["criteria"][0] is False and r["go"] is False
+
+
+C68_DIR = os.path.join(s20.ROOT, "results", "arm2", "model_check")
+C68_RUN_SHA = "a5bbcee2df94ad6b40803207ff484ae206c1491a571830b5098298cd7a714ecb"     # register C68 result
+
+
+@pytest.mark.skipif(not os.path.exists(os.path.join(C68_DIR, "run.json")), reason="C68's check not on this machine")
+def test_the_coded_verdict_reproduces_c68s_go():
+    assert hashlib.sha256(open(os.path.join(C68_DIR, "run.json"), "rb").read()).hexdigest() == C68_RUN_SHA
+    r = s20.score(out=C68_DIR)
+    assert r["go"] is True and r["criteria"] == [True, True, True]
+    assert (r["valid_first"], r["same_prompt_tokens"]) == (20, 20)
+    assert round(r["A"]["mean_diff"] / r["A"]["se"], 2) == -0.72 and round(r["A+B"]["mean_diff"] / r["A+B"]["se"], 2) == 1.11
+
+
+def test_the_folders():
+    assert s20.OUT == s20.OUTS["S1"] == C68_DIR
+    assert s20.OUTS["S2"] == os.path.join(s20.ROOT, "results", "arm2", "model_check_S2")
+
+
+def test_no_option_is_c68s_folder_and_s2_is_its_own(monkeypatch):
+    got = []
+    monkeypatch.setattr(s20, "plan", lambda out=None: got.append(("plan", out)))
+    monkeypatch.setattr(s20, "run", lambda client=None, out=None: got.append(("run", out)))
+    monkeypatch.setattr(s20, "score", lambda out=None, pilot_path=None: got.append(("score", out)))
+    s20.main(["--plan", "--run", "--score"])
+    s20.main(["--check", "S2", "--plan", "--run", "--score"])
+    assert got == [(m, s20.OUTS["S1"]) for m in ("plan", "run", "score")] + [(m, s20.OUTS["S2"]) for m in ("plan", "run", "score")]
+    for bad in (["--check", "S3", "--plan"], ["--check", "s2", "--plan"]):
+        with pytest.raises(SystemExit):
+            s20.main(bad)
+
+
+def test_the_s2_check_writes_only_its_own_folder(tmp_path, monkeypatch):
+    c68, s2 = tmp_path / "model_check", tmp_path / "model_check_S2"
+    c68.mkdir()
+    (c68 / "run.json").write_text("C68")
+    monkeypatch.setattr(s20, "OUTS", {"S1": str(c68), "S2": str(s2)})
+    fake = _Pilot(rep=3)
+    monkeypatch.setattr(qc, "make_client", lambda *a, **k: fake)
+    s20.main(["--check", "S2", "--run"])
+    assert fake.n == 20 and sorted(os.listdir(s2)) == ["requests.jsonl", "requests.responses.jsonl", "run.json"]
+    assert os.listdir(c68) == ["run.json"] and (c68 / "run.json").read_text() == "C68"
+    r = s20.score(out=str(s2))
+    assert r["valid_first"] == 20 and set(r) >= {"criteria", "go"}
+    with pytest.raises(SystemExit):                               # a finished check is never sent again
+        s20.main(["--check", "S2", "--run"])
+    assert fake.n == 20
