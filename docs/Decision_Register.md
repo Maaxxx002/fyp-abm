@@ -4688,6 +4688,24 @@ unchanged):* the reading of point 2's main test follows C70's two thresholds. A 
 larger than the stand-in's (D < 0) beyond 2 SE but not beyond 4.30 SE is **weak evidence**; beyond
 4.30 SE it is **clear evidence**; within 2 SE it gives **no evidence either way**.
 
+*Note 7 Dec 2026, 18:04 (+08:00), second (the text above, including the first note, is unchanged).
+Written when `results/arm2/S2_N15000_seed0/` had been created (18:04:21) but was still empty (no
+ledger, no answers, no outputs): no S2 request had been sent and no S2 output existed. The second model
+check (`results/arm2/model_check_S2/`, sent 18:03) holds no S2 run data and was not scored here.*
+**One grading for every threshold in C76, in both directions.** A quantity beyond 2 SE but not beyond
+4.30 SE is **weak evidence**; beyond 4.30 SE it is **clear evidence**; within 2 SE it gives **no
+evidence either way** (it does not show equality). This applies to:
+- point 1: every difference judged against 2 SE and 4.30 SE, as evidence of a difference in the
+  direction of its sign;
+- point 2's D: D < 0 as evidence that arm 2's caution falls more than the stand-in's, D > 0 as evidence
+  that it falls less (this extends the first note to D > 0);
+- point 3's slope: a positive slope as evidence that stated caution rises with the 7-day death figure
+  among questions with the same current action and age band, a negative slope as evidence that it falls.
+
+The grading describes the strength of evidence only; pass marks keep their own definitions (A28/A31
+pass mark (a), E26, C42). Point 3's cell-adjusted level difference and C76's information items have no
+threshold in C76, and this note adds none.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
