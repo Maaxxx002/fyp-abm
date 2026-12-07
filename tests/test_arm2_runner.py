@@ -1,6 +1,7 @@
 """
-Offline tests of experiments/step18_arm2_run.py's plumbing for C67: arguments, one folder per run,
-cap per run, stop/resume for any seed, and the step-4 pilot replayed from its stored answers. No network.
+Offline tests of experiments/step18_arm2_run.py's plumbing for C67 and C75: arguments, one folder per run,
+cap per run, stop/resume for any seed, the scenario option (S1 default, S2), the step-4 pilot and arm-2 S1
+seed 0 replayed from their stored answers, and the S2 world against arms 1 and 3 (C66). No network.
 """
 import json
 import os
@@ -31,10 +32,10 @@ def short(monkeypatch):
     monkeypatch.setattr(s18, "DAYS", 5)
 
 
-def go(out, seed, cap=100_000, fake=None, q_class=None):
+def go(out, seed, cap=100_000, fake=None, q_class=None, **kw):
     fake = fake or s18._FakeKeyed()
     s = s18.run(fake, out_dir=str(out), n=NT, seed=seed, cap=cap, sleep=quiet, log=quiet,
-                q_class=q_class or s18._keyed_q_class())
+                q_class=q_class or s18._keyed_q_class(), **kw)
     return s, fake
 
 
@@ -130,3 +131,133 @@ def test_step4_pilot_replays_bit_identically_from_its_stored_answers(tmp_path):
     s = s18.run(fake, out_dir=str(tmp_path), sleep=quiet, log=quiet)
     assert s["status"] == "complete" and not fake.calls and s["requests_in_ledger"] == 0
     assert same(arrays(s18.OUT), arrays(tmp_path))
+
+
+# ---------------------------------------------------------------- scenario option (C75)
+class StoredOnly:
+    """No client and no ledger: every answer must already be stored (0 requests)."""
+
+    def __init__(self, *a, **k):
+        self.n_requests, self.requests = 0, []
+
+    def ask(self, *a, **k):
+        raise AssertionError("an answer was missing from the store")
+
+
+def test_no_scenario_gives_the_same_call_as_before(monkeypatch):
+    import inspect
+    assert inspect.signature(s18.run).parameters["scenario"].default == "S1"
+    assert inspect.signature(s18.plan).parameters["scenario"].default == "S1"
+    assert s18.SCEN == s18.SCENARIOS["S1"] == dict(R0=3.0, T_H=14.0)
+    got = called(monkeypatch, ["--run", "--n", "15000", "--seed", "1", "--cap", "123"])
+    assert got == dict(out_dir=s18.out_dir_for(15_000, 1), cap=123, n=15_000, seed=1)       # no scenario passed
+    assert os.path.basename(got["out_dir"]) == "S1_N15000_seed1"
+
+
+def test_s2_gets_its_own_folder_and_parameters(monkeypatch):
+    got = [called(monkeypatch, ["--run", "--scenario", "S2", "--n", "15000", "--seed", str(k), "--cap", "600000"])
+           for k in range(3)]
+    assert [(g["scenario"], g["n"], g["seed"], g["cap"]) for g in got] == [("S2", 15_000, k, 600_000) for k in range(3)]
+    assert [os.path.basename(g["out_dir"]) for g in got] == [f"S2_N15000_seed{k}" for k in range(3)]
+    assert s18.SCENARIOS["S2"] == dict(R0=2.0, T_H=14.0)                      # Scenario_Spec section 3
+
+
+@pytest.mark.parametrize("argv", [["--run", "--scenario", "S2"],                                  # pilot is S1 only
+                                  ["--run", "--scenario", "S3", "--n", "15000", "--seed", "0", "--cap", "1"],  # C75
+                                  ["--run", "--scenario", "s2", "--n", "15000", "--seed", "0", "--cap", "1"]])
+def test_other_scenarios_are_refused(monkeypatch, argv):
+    monkeypatch.setattr(s18, "run", lambda **k: pytest.fail("run was started"))
+    with pytest.raises(SystemExit):
+        s18.main(argv)
+
+
+def test_scenario_reaches_the_world_and_the_keys(short, tmp_path):
+    (a, fa), (b, fb) = go(tmp_path / "S1", 0), go(tmp_path / "S2", 0, scenario="S2")
+    assert (a["scenario"], b["scenario"]) == ("S1", "S2") and a["status"] == b["status"] == "complete"
+    assert all(k.startswith(f"S1|{NT}|0|") for k in fa.calls) and all(k.startswith(f"S2|{NT}|0|") for k in fb.calls)
+    assert not same(arrays(tmp_path / "S1"), arrays(tmp_path / "S2"))
+    (c, fc) = go(tmp_path / "S1again", 0, scenario="S1")                     # explicit S1 = default
+    assert same(arrays(tmp_path / "S1"), arrays(tmp_path / "S1again")) and set(fc.calls) == set(fa.calls)
+
+
+def test_answers_of_another_scenario_are_refused(short, tmp_path):
+    go(tmp_path, 0)
+    fake = s18._FakeKeyed()
+    with pytest.raises(ValueError, match="another run"):
+        go(tmp_path, 0, fake=fake, scenario="S2")
+    assert not fake.calls
+
+
+class _Captured(Exception):
+    pass
+
+
+def capture_world(monkeypatch, fn):
+    """The keyword arguments a call makes to run_shared_world (stopped before the world runs)."""
+    import shared_world
+    got = {}
+
+    def cap(**k):
+        got.update(k)
+        raise _Captured
+    monkeypatch.setattr(shared_world, "run_shared_world", cap)
+    with pytest.raises(_Captured):
+        fn()
+    return got
+
+
+@pytest.mark.parametrize("sc", ["S1", "S2"])
+def test_arm2_world_is_the_world_of_arm3(monkeypatch, tmp_path, sc):
+    import step12_n15k_checks as s12
+    import step19_arm3_qwen as s19
+    assert s18.SCENARIOS[sc] == s12.SCEN[sc] == s19.SCEN[sc]
+    a2 = capture_world(monkeypatch, lambda: s18.run(object(), out_dir=str(tmp_path), n=15_000, seed=2, cap=1,
+                                                    q_class=StoredOnly, log=quiet, **({"scenario": sc} if sc != "S1" else {})))
+    a3 = capture_world(monkeypatch, lambda: s19.run_one(("q1", sc, 2)))
+    a2.pop("decision"), a3.pop("decision")
+    f2, f3 = a2.pop("f_D"), a3.pop("f_D")
+    assert a2 == a3 and np.array_equal(f2, f3)
+    assert a2 == dict(N=15_000, seed=2, days=600, window=7, detection_rate=0.7, redecide_prob=0.3,
+                      stop_deciding_when_no_infection=True, **s12.SCEN[sc])
+
+
+def test_s2_world_reproduces_the_c55_controls_when_everyone_acts_normal(monkeypatch, tmp_path):
+    """Disease and decisions use separate random streams, so an arm-2 world in which every answer is
+    'normal' must give exactly the same-seed no-behaviour control of C55/C66 (seeds 0-2)."""
+    import shared_world
+    import step12_n15k_checks as s12
+    if not os.path.exists(s12.CACHE):
+        pytest.skip("C55 cache not on this machine")
+    c = np.load(s12.CACHE)
+    real = shared_world.run_shared_world
+
+    class AllNormal(shared_world.DecisionFunction):
+        mode, redecides = "discrete", True
+
+        def decide(self, day, agents, view, rng):
+            rng.random(len(agents))
+            return np.full(len(agents), shared_world.NORMAL, dtype=np.int8)
+    for seed in range(3):
+        k = capture_world(monkeypatch, lambda: s18.run(object(), out_dir=str(tmp_path / str(seed)), n=15_000, seed=seed,
+                                                       cap=1, q_class=StoredOnly, log=quiet, scenario="S2"))
+        k["decision"] = AllNormal()
+        o = real(**k)
+        for f in ("incidence", "prevalence", "exposed", "S", "awareness_signal", "recovered", "deaths"):
+            assert np.array_equal(np.asarray(o[f], float), c[f"arm1|ctrl|S2|{seed}#{f}"]), (seed, f)
+
+
+S1_SEED0 = os.path.join(s18.ROOT, "results", "arm2", "S1_N15000_seed0")
+
+
+def test_arm2_s1_seed0_replays_bit_identically_from_its_stored_answers(tmp_path):
+    if not os.path.exists(os.path.join(S1_SEED0, "outputs.npz")):
+        pytest.skip("results/arm2/S1_N15000_seed0 not on this machine")
+    shutil.copyfile(os.path.join(S1_SEED0, "answers.jsonl"), tmp_path / "answers.jsonl")
+    ref = np.load(os.path.join(S1_SEED0, "outputs.npz"))
+    for kw in ({}, {"scenario": "S1"}):                                     # default, then explicit S1
+        s = s18.run(object(), out_dir=str(tmp_path), n=15_000, seed=0, cap=1, q_class=StoredOnly, log=quiet, **kw)
+        assert s["status"] == "complete" and s["requests_this_session"] == 0 and s["scenario"] == "S1"
+        z = np.load(tmp_path / "outputs.npz")
+        assert set(z.files) == set(ref.files)
+        assert all(z[k].dtype == ref[k].dtype and z[k].shape == ref[k].shape and z[k].tobytes() == ref[k].tobytes()
+                   for k in ref.files)

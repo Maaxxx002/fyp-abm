@@ -4579,6 +4579,46 @@ and data in `results/arm2/noreaction/` (`pool.log`, `sim.log`, `score.log`, `poo
   social norm, occupation flexibility and response efficacy, and the pool holds zero-signal answers
   only, which are somewhat less cautious (mean caution 0.705–0.725 against arm 2's 0.761).
 
+
+**C75 — Arm 2 runs in S1 and S2 only, 3 runs each; S3 is not run for arm 2. [Decision, Max, 7 Dec
+2026.]**
+- *Runs:* arm 2 runs in **S1 and S2 only, 3 runs each (seeds 0–2)**. S1 is complete (C69, C71, C72).
+- *S3:* **not run for arm 2, because of cost**, following Scenario_Spec §3's pre-stated choice ("S3 is
+  the weaker scenario and is the one to drop if budget forces a cut to two", written before any arm-2
+  run). **Arms 1 and 3 keep all three scenarios** (C55, C66).
+- *S2 runs need the key owner's OK (A76); not yet given.* **Per-run cap 600,000 requests.**
+- *S2 setup:* as S1 (C67, C70), with R0 = 2 and T_H = 14 (Scenario_Spec §3):
+  `py -3.14 experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed <k> --cap 600000`,
+  folder `results/arm2/S2_N15000_seed<k>`, answer keys `S2|15000|<k>|…` (A80).
+- *Runner change, plumbing only (7 Dec 2026, no API calls):* `--scenario` (S1 or S2; default S1; S3 is
+  refused, as is any scenario other than S1 for the step-4 pilot). The scenario sets R0 and T_H, the
+  folder, the answer keys and `summary.json`'s scenario. With no `--scenario`, every call is the same as
+  before. The decision logic, prompt and sampling are unchanged. [Measured] Tests
+  (`tests/test_arm2_runner.py`, 22 passed): S1 seed 0 replayed from its stored answers is bit-identical
+  to `outputs.npz` (14 arrays, values, dtypes and shapes), both with no scenario and with `--scenario
+  S1`; S2 reaches the world and the keys; a folder holding another scenario's answers is refused before
+  any request.
+- *The S2 world is the one arms 1 and 3 used in C66 [Measured, same tests]:* the runner's
+  `run_shared_world` arguments for S2 (and S1) are identical to `step19.run_one`'s for arm 3: N =
+  15,000, the same frozen quota population (the same per-agent f_D array), seeds, 600 days, 7-day
+  window, detection 0.7, p = 0.3, A55 stop, R0 2, T_H 14, equal to `step12.SCEN`. With every answer
+  "normal", the runner's S2 world reproduces C55's S2 no-behaviour controls for seeds 0–2 bit for bit
+  (incidence, prevalence, exposed, S, awareness signal, recovered, deaths). The disease and decision
+  random streams are separate, so the same seeds give the same controls.
+- *Full suite* (`py -3.14 -m pytest`, 36 min): 146 passed, 1 failed: `test_meanfield_recovery`, the
+  known Test-2 gap (C11, E16); `src/model.py` is not changed here.
+- *Plan, S2 seeds 0–2, cap 600,000 (information; no API calls):* the runner's `--plan` stub dry runs
+  give m = 3 counts of 922,554 / 174,893 / 651,526 (stub 10/60/30) and 237,403 / 54,011 / 87,674 (stub
+  40/50/10) for seeds 0 / 1 / 2. The S2/S3 cost-check stand-in (resamples seed 0's real S1 Qwen answers;
+  equal weights, k = 20, the variant chosen then by its fixed rule; 10 repeats per seed, no network),
+  now also run for seeds 1–2: S2 means 328,130 / 200,018 / 404,371 (ranges 160,119–498,288 /
+  102,226–288,588 / 238,629–491,681). Its S1 counts against the three real S1 runs: real / stand-in
+  1.397 / 0.933 / 1.299, pooled 1.201. Scaled by the pooled 1.201, S2 is 394,038 / 240,194 / 485,593
+  requests, total 1,119,825 ≈ $60.08 at C57's prices ($45.68 at $0.113 / $0.382; S1's measured cost per
+  request), about 33 h at S1's 9.44 requests per second; no repeat exceeds 600,000. Scaled by the
+  largest seed ratio, 1.397, 9 of the 30 repeats exceed 600,000 (seed 0 3/10, seed 2 6/10). S2 at
+  most, every run at the cap: 1,800,000 requests = $96.57 ($73.42), 53 h.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

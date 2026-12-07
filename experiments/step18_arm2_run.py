@@ -31,12 +31,14 @@ summary.json.
 
 Modes: --offline, --plan, --run, --summary, --check-ledger.
 Options (C67; plumbing only, the decision method is the same for every run): --n, --seed, --cap,
---out. With none of them every mode is the step-4 pilot (N = 1,000, seed 0, cap 50,000, the folder
-above). Any other run must name its --seed, and --run also its --cap; its folder is
-results/arm2/S1_N<n>_seed<seed> unless --out is given. A folder holds one run only: answers stored
-for another scenario, N or seed are refused.
+--out, --scenario (C75: S1 or S2, Scenario_Spec section 3; default S1). With none of them every mode
+is the step-4 pilot (N = 1,000, seed 0, cap 50,000, the folder above; S1 only). Any other run must
+name its --seed, and --run also its --cap; its folder is results/arm2/<scenario>_N<n>_seed<seed>
+unless --out is given. A folder holds one run only: answers stored for another scenario, N or seed
+are refused (the answer key starts with "scenario|N|seed", A80).
 Usage:  py -3.14 experiments/step18_arm2_run.py --run
         py -3.14 experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap <approved cap>
+        py -3.14 experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 0 --cap <approved cap>
 """
 import argparse
 import concurrent.futures as cf
@@ -59,7 +61,9 @@ from perception import PerceptionV2  # noqa: E402
 from shared_world import DecisionFunction, NORMAL, PRECAUTIONS, STAY_HOME  # noqa: E402
 
 SC, N, SEED = "S1", 1_000, 0
-SCEN = dict(R0=3.0, T_H=14.0)
+SCENARIOS = {"S1": dict(R0=3.0, T_H=14.0),                  # Scenario_Spec section 3; S3 is not run for arm 2 (C75)
+             "S2": dict(R0=2.0, T_H=14.0)}
+SCEN = SCENARIOS[SC]
 P_REDECIDE, M, CONC, CAP, DAYS = 0.3, 3, 8, 50_000, 600
 RPS_C60 = 7.44                                               # C60, concurrency 8
 PAYG_PER_CALL = 0.00005304                                   # C57
@@ -253,17 +257,19 @@ class Arm2LLM(DecisionFunction):
         return out
 
 
-def out_dir_for(n, seed):
+def out_dir_for(n, seed, scenario=SC):
     """One folder per run; the step-4 pilot keeps its own (C65)."""
-    return OUT if (n, seed) == (N, SEED) else os.path.join(ROOT, "results", "arm2", f"{SC}_N{n}_seed{seed}")
+    return OUT if (n, seed, scenario) == (N, SEED, SC) else os.path.join(ROOT, "results", "arm2",
+                                                                         f"{scenario}_N{n}_seed{seed}")
 
 
-def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log=print, q_class=None, seed=SEED):
+def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log=print, q_class=None, seed=SEED,
+        scenario=SC):
     import qwen_client as qc
     from population import build_population
     from shared_world import run_shared_world
     check_template()
-    run_key = f"{SC}|{n}|{seed}"
+    run_key = f"{scenario}|{n}|{seed}"
     store = AnswerStore(os.path.join(out_dir, "answers.jsonl"))
     other = next((k for k in store.d if not k.startswith(run_key + "|")), None)
     if other is not None:
@@ -280,7 +286,8 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
     status, reason, o = "complete", None, None
     try:
         o = run_shared_world(N=n, seed=seed, decision=dec, days=DAYS, f_D=pop.vulnerability, window=7,
-                             detection_rate=0.7, redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True, **SCEN)
+                             detection_rate=0.7, redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True,
+                             **SCENARIOS[scenario])
     except Pause as e:
         status, reason = "paused", str(e)
     except KeyboardInterrupt:                                   # Ctrl+C outside a fetch: nothing in flight
@@ -288,7 +295,7 @@ def run(client=None, out_dir=OUT, cap=CAP, conc=CONC, n=N, sleep=time.sleep, log
     wall = time.time() - t0
     dec.fold_requests()
     days = np.array(dec.days, np.int64).reshape(-1, 5)
-    summ = dict(status=status, pause_reason=reason, scenario=SC, N=n, seed=seed, m=M, concurrency=conc, cap=cap,
+    summ = dict(status=status, pause_reason=reason, scenario=scenario, N=n, seed=seed, m=M, concurrency=conc, cap=cap,
                 last_asking_day=int(days[-1, 0]) if len(days) else None,
                 requests_in_ledger=q.n_requests, requests_this_session=q.n_requests - start_req,
                 answers_stored=len(store.d), answers_sent_this_session=dec.sent, store_duplicates=store.duplicates,
@@ -513,19 +520,19 @@ def offline(n=N):
     print(f"offline step-4 check OK ({time.time() - t0:.0f}s)")
 
 
-def plan(n=N, seed=SEED, cap=CAP, out_dir=OUT):
+def plan(n=N, seed=SEED, cap=CAP, out_dir=OUT, scenario=SC):
     import step16_reuse_groups as s16
     import step11_prompt_reuse as s11
     from population import build_population
     from shared_world import run_shared_world
     pop = build_population(N=n, seed=0)
-    print(f"{'step 4' if (n, seed) == (N, SEED) else 'C67'} plan: S1, N = {n:,}, seed {seed}, m = {M}, concurrency {CONC}, "
+    print(f"{'step 4' if (n, seed) == (N, SEED) else 'C67'} plan: {scenario}, N = {n:,}, seed {seed}, m = {M}, concurrency {CONC}, "
           f"cap {cap if cap is None else format(cap, ',')} (ledger "
           f"{os.path.relpath(out_dir, ROOT)}{os.sep}requests.jsonl)")
     for stub, probs in s11.STUBS.items():
         d = s16.V2Stub(probs, pop)
         run_shared_world(N=n, seed=seed, decision=d, days=DAYS, f_D=pop.vulnerability, window=7, detection_rate=0.7,
-                         redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True, **SCEN)
+                         redecide_prob=P_REDECIDE, stop_deciding_when_no_infection=True, **SCENARIOS[scenario])
         keys = np.concatenate(d.keys)
         _, k = np.unique(keys, return_counts=True)
         calls = {m: int(np.minimum(k, m).sum()) for m in (1, 3)}
@@ -580,21 +587,25 @@ def main(argv=None):
     for opt in ("--n", "--seed", "--cap"):
         ap.add_argument(opt, type=int)
     ap.add_argument("--out")
+    ap.add_argument("--scenario", choices=sorted(SCENARIOS))
     a = ap.parse_args(argv)
     pilot = a.n is None and a.seed is None
     if not pilot and (a.n is None or a.seed is None):
         ap.error("a run other than the step-4 pilot needs both --n and --seed")
+    if pilot and a.scenario not in (None, SC):
+        ap.error(f"the step-4 pilot is {SC} only")
     n, seed = (N, SEED) if pilot else (a.n, a.seed)
     cap = CAP if pilot and a.cap is None else a.cap
-    out = os.path.abspath(a.out) if a.out else out_dir_for(n, seed)
+    out = os.path.abspath(a.out) if a.out else out_dir_for(n, seed, a.scenario or SC)
+    sc = {} if a.scenario is None else dict(scenario=a.scenario)     # no --scenario: the calls of before (S1)
     if a.run and cap is None:
         ap.error("--run needs --cap (the approved request cap of this run)")
     if a.offline:
         offline()
     if a.plan:
-        plan(n, seed, cap, out)
+        plan(n, seed, cap, out, **sc)
     if a.run:
-        run(out_dir=out, cap=cap, n=n, seed=seed)
+        run(out_dir=out, cap=cap, n=n, seed=seed, **sc)
     if a.summary:
         summary(out)
     if a.check_ledger:
