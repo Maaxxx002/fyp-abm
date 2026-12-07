@@ -4706,6 +4706,78 @@ The grading describes the strength of evidence only; pass marks keep their own d
 pass mark (a), E26, C42). Point 3's cell-adjusted level difference and C76's information items have no
 threshold in C76, and this note adds none.
 
+
+**C77 — Arm 2, S2, seed 0: COMPLETE; S2 model check: GO. [Measured facts only; no outcome measure.]**
+Run 7–8 Dec 2026 on Max's PC, `experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 0
+--cap 600000` (C75 setup and cap; runner unchanged since commit fa785fc); folder
+`results/arm2/S2_N15000_seed0/`. First request 7 Dec 18:05:18, after C76 and both its notes (the second
+written at 18:04 with the folder still empty).
+
+*Part A — seed 0.*
+- *Completion:* all 600 days saved (every daily series has 600 finite values). Agents were asked on
+  131 consecutive days, 0–130; **the A55 stop applied from day 131** (the first day starting with
+  E + I = 0). 583,967 decisions.
+- *Requests:* **285,018 in the ledger, 285,017 answers stored.** The 1 extra is a request that timed
+  out (APITimeoutError, no HTTP status; ledger id 213,368, 7 Dec 23:55:21) and was re-sent successfully
+  by the client. 1 key has two ledger lines; 0 keys re-sent after a valid answer; every request has a
+  recorded response or error.
+- *Replies:* 285,017/285,017 valid at the first attempt; A61 retries 0; **fallbacks 0**; reasoning
+  text 0 characters and finish "stop" on all; model served "qwen3.8-flash"; every answer key starts
+  `S2|15000|0|` (A80).
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `0442576c275ca5909aeb3dc705167724ba0ae9432222c3e62782d38d4dd38cd2`;
+  `outputs.npz` `3fe8e7c8171045a185667984218ea79c78ad7201b29b311a860921485091baf9`.
+- *Cost (pay-as-you-go equivalent):* 89,701,760 input and 3,811,785 output tokens (314.72 and 13.37
+  per reply) = **$15.25** at $0.15 / $0.47 per M (C57) and **$11.59** at $0.113 / $0.382 per M (prices
+  given by Max on 4 Dec 2026, not checked against the price page here). Cached input tokens: 0 on all
+  285,017 replies. The timed-out request returned no token counts and is not included. Token Plan
+  Credits: not available.
+- *Time:* one session, no pause, **27,539 s (7.65 h)**, **10.35 requests per second**.
+- *Information:* 285,018 requests is 0.72 of C75's scaled estimate for seed 0 (394,038) and 0.87 of
+  the unscaled stand-in mean (328,130), inside the stand-in's range (160,119–498,288).
+- *Blinding:* no outcome measure was computed or printed and no arm was compared; C76's analysis waits
+  for all three S2 seeds. The runner itself writes final S, peak prevalence and total infected to
+  `summary.json`; Claude Code did not print them.
+
+*Part B — arm-2 running total (S1 + S2):*
+
+| | requests | input / output tokens | $0.15 / $0.47 | $0.113 / $0.382 |
+|---|---|---|---|---|
+| S1, seeds 0–2 (C72) | 2,147,800 | 677,946,868 / 28,798,725 | $115.23 | $87.61 |
+| S2, seed 0 | 285,018 | 89,701,760 / 3,811,785 | $15.25 | $11.59 |
+| **arm 2 so far** | **2,432,818** | 767,648,628 / 32,610,510 | **$130.47** | **$99.20** |
+
+  Against the **US$141 approved** (C70, where it is stated for S1): **$10.53 under** at C57's prices
+  ($41.80 at $0.113 / $0.382). The two 20-call model checks add $0.0021. [Estimate, not a measurement]
+  C75's scaled estimates for S2 seeds 1 and 2 (240,194 and 485,593 requests) at seed 0's cost per
+  request ($0.00005349) are $12.85 and $25.98, together $38.83, which would bring arm 2 to about
+  $169.30, $28.30 over $141; with both runs at the 600,000 cap, $194.67. Seed 0 used 0.72 of its
+  scaled estimate.
+
+*Part C — S2 model check, C68's criteria: GO.* Sent 7 Dec 2026, 18:03:51–18:03:54 (+08:00), 84 s
+before seed 0's first request (`py -3.14 experiments/step20_model_check.py --check S2 --run`, commit
+b37db44; `results/arm2/model_check_S2/`, `run.json` SHA-256
+`cee3798b70c1c4cb1902e5b8237685bbc6dc2b455d0e8d705071977823da3dea`); scored again offline by Claude
+Code on 8 Dec 2026 (`--check S2 --score`), with the same numbers as Max reported. 20 requests (cap 25),
+0 retries, 0 errors, 0 fallbacks; 6,301 input and 268 output tokens ($0.0011 pay-as-you-go
+equivalent).
+1. Valid first time 20/20; reasoning text 0 characters on all 20 → **holds**.
+2. Prompt token counts equal the pilot's for the same prompt 20/20 → **holds** (request settings also
+   equal to the pilot's; model served "qwen3.8-flash"; finish "stop" on all).
+3. Shift in mean A −0.0023 (SE 0.0234, **−0.10 SE**); shift in mean A + B +0.0119 (SE 0.0170,
+   **+0.70 SE**); both within 2 SE → **holds**.
+- *Information, not a criterion:* new answers inside the pilot's range for their prompt: A 19/20
+  (falling3: 0.20 against 0.05–0.15), A + B 18/20 (early2: 0.35 against 0.05–0.30; falling1: 0.75
+  against 0.80–0.95).
+- *Format change in the reply's usage record:* `completion_tokens_details` now returns a token
+  breakdown (`reasoning_tokens` None; `text_tokens` equal to the completion tokens; the other fields
+  None) where the pilot and C68's check (3 Dec) returned None. Reasoning characters are still 0 on every
+  reply. The same breakdown is on all 285,017 replies of S2 seed 0; S1 seed 2's last reply (6 Dec 13:38)
+  still returned None, so the change came between then and 7 Dec 18:03. Prompt tokens and request
+  settings are unchanged. [Speculation, medium] a change in how the service reports usage, not in
+  the model's replies; not checked further.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
