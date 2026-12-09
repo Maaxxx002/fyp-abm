@@ -4778,6 +4778,67 @@ equivalent).
   settings are unchanged. [Speculation, medium] a change in how the service reports usage, not in
   the model's replies; not checked further.
 
+
+**C78 — Arm 2, S2, seed 1: COMPLETE. [Measured facts only; no outcome measure.]** Run 8–9 Dec 2026 on
+Max's PC, `experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 1 --cap …` (C75 setup;
+runner unchanged since commit fa785fc); folder `results/arm2/S2_N15000_seed1/`.
+- *Completion:* all 600 days saved (every daily series has 600 finite values). **The A55 stop did not
+  apply: agents were asked on all 600 days, 0–599**, because every day started with E + I > 0; the run
+  ended at the 600-day limit. 2,445,245 decisions.
+- *Requests:* **1,246,135 in the ledger, 1,246,124 answers stored.** The 11 extra are:
+  - 10 requests that failed in transport and were re-sent successfully by the client: 4 timeouts
+    (APITimeoutError, no HTTP status) and 6 × HTTP 429 (Throttling.ResourceExhausted; 1 on 8 Dec 08:03,
+    5 on 9 Dec 09:04:53–09:05:29);
+  - 1 A61 retry: the reply at ledger id 192,442 (8 Dec 07:12) was "A=1, B=88, C=1", which sums to 90,
+    outside A64's 98–102, so it was invalid; the retry (ledger id 192,447) was valid.
+
+  11 keys have two ledger lines; 0 keys re-sent after a valid answer; every request has a recorded
+  response or error.
+- *Replies:* 1,246,123/1,246,124 answers valid at the first attempt (**the first invalid reply in the
+  full arm-2 runs**; S1 and S2 seed 0 had none); A61 retries 1; **fallbacks 0**; reasoning text 0
+  characters and finish "stop" on all 1,246,125 replies, the invalid one included; model served
+  "qwen3.8-flash"; every answer key starts `S2|15000|1|` (A80).
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `a67a80c614e775990096eb020d26ed8c6ede5f00125d9fb24ec3ade47aa28c6b`;
+  `outputs.npz` `a3e2f6cc988a061009f67f2381b9122d97dfda36b66d9b94b6604802966656f2`.
+- *Cost (pay-as-you-go equivalent):* 393,191,211 input and 16,671,297 output tokens (315.53 and 13.38
+  per reply, 1,246,125 replies including the invalid one) = **$66.81** at $0.15 / $0.47 per M (C57) and
+  **$50.80** at $0.113 / $0.382 per M (prices given by Max on 4 Dec 2026, not checked against the price
+  page here). Cached input tokens: 0 on all replies. The 10 failed requests returned no token counts and
+  are not included. Token Plan Credits: not available.
+- *Cap history:* **600,000** (C75) → **1,300,000**, raised by Max after the run paused at the first cap
+  (8 Dec 19:23:43, while asking on day 281; 599,995 answers stored). The run **ended under the second
+  cap, at 1,246,135, at the 600-day limit.**
+- *Time:*
+  - session 1, cap 600,000: 600,000 requests, **62,203 s (17.28 h), 9.65 requests per second**;
+  - session 2, cap 1,300,000: 646,135 requests, **65,725 s (18.26 h), 9.83 requests per second**,
+    started 20 min after the pause.
+
+  In all **127,928 s (35.54 h), 9.74 requests per second**; 35.87 h from the first request (8 Dec
+  02:07:00) to the last reply (9 Dec 13:59:06), the pause included.
+- *Information:* 1,246,135 requests is **5.19× C75's scaled estimate for seed 1** (240,194) and 4.32×
+  the highest of the stand-in's 10 repeats (288,588). C75's estimates did not bound this run.
+- *Blinding:* no outcome measure was computed or printed and no arm was compared; C76's analysis waits
+  for all three S2 seeds. The only epidemic fact stated here is the one asked for, that asking ran to
+  day 599. The runner writes final S, peak prevalence and total infected to `summary.json`; Claude
+  Code did not print them.
+- *Running totals:*
+
+| | requests | answers | input / output tokens | $0.15 / $0.47 | $0.113 / $0.382 |
+|---|---|---|---|---|---|
+| S1, seeds 0–2 (C72) | 2,147,800 | 2,147,785 | 677,946,868 / 28,798,725 | $115.23 | $87.61 |
+| S2, seed 0 (C77) | 285,018 | 285,017 | 89,701,760 / 3,811,785 | $15.25 | $11.59 |
+| S2, seed 1 | 1,246,135 | 1,246,124 | 393,191,211 / 16,671,297 | $66.81 | $50.80 |
+| **S2 so far** | **1,531,153** | **1,531,141** | 482,892,971 / 20,483,082 | **$82.06** | **$62.39** |
+| **arm 2 so far** | **3,678,953** | **3,678,926** | 1,160,839,839 / 49,281,807 | **$197.29** | **$150.00** |
+
+  Against the **US$141 approved** (C70, where it is stated for S1): **$56.29 over** at C57's prices
+  ($9.00 over at $0.113 / $0.382). The two 20-call model checks add $0.0021. [Estimate, not a
+  measurement] S2 seed 2 at seed 1's cost per request ($0.00005362): $26.04 at C75's scaled estimate
+  (485,593 requests; C75's estimate for seed 1 was 5.19× too low), $32.17 at 600,000 requests,
+  $69.70 at 1,300,000.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
