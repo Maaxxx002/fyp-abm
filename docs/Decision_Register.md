@@ -4839,6 +4839,9 @@ runner unchanged since commit fa785fc); folder `results/arm2/S2_N15000_seed1/`.
   (485,593 requests; C75's estimate for seed 1 was 5.19× too low), $32.17 at 600,000 requests,
   $69.70 at 1,300,000.
 
+*Note 9 Dec 2026:* the budget comparison against US$141 is replaced by C79, which compares each scenario
+with its own approval.
+
 
 **C79 — Key owner's budget approval for arm 2 beyond S1: "finish S2 (all 3 seeds)". [Key owner's
 approval, as reported by Max; recorded 9 Dec 2026.]** No API calls.
