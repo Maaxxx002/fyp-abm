@@ -4839,6 +4839,29 @@ runner unchanged since commit fa785fc); folder `results/arm2/S2_N15000_seed1/`.
   (485,593 requests; C75's estimate for seed 1 was 5.19× too low), $32.17 at 600,000 requests,
   $69.70 at 1,300,000.
 
+
+**C79 — Key owner's budget approval for arm 2 beyond S1: "finish S2 (all 3 seeds)". [Key owner's
+approval, as reported by Max; recorded 9 Dec 2026.]** No API calls.
+- *Approval:* beyond S1 (the US$141 of C70), the key owner approved **"finish S2 (all 3 seeds)"**:
+  arm-2 S2 seeds 0, 1 and 2 (C75). No dollar figure for S2 was reported to Claude Code. This is the
+  key owner's OK for the S2 runs that C75 recorded as "not yet given" (A76).
+- *Caps above C75's per-run cap of 600,000:*
+  - **S2 seed 1** was resumed above its 600,000 cap on 8 Dec 2026. It paused at the cap at 19:23:43
+    and was resumed at 19:43:56 with cap 1,300,000; it ended at 1,246,135 requests (C78).
+  - **S2 seed 2** was started on 9 Dec 2026 with **cap 1,215,000** requests (0.975 × seed 1's
+    1,246,135). Its folder was not opened for this entry.
+- *Budget against the approved totals (replaces C78's comparison of S1 + S2 spending with S1's US$141):*
+
+| | approved | spent ($0.15 / $0.47; $0.113 / $0.382) | at most |
+|---|---|---|---|
+| S1, seeds 0–2 | US$141 (C70) | $115.23; $87.61 (C72) | complete: **$25.77 under** |
+| S2, seeds 0–2 | "finish S2 (all 3 seeds)"; no dollar figure | seeds 0–1: $82.06; $62.39 (C77, C78); seed 2 running | seed 2 at its cap: $65.14; $49.53. **S2: $147.21; $111.92** |
+| arm 2 | | $197.29; $150.00 | **$262.43; $199.53** |
+
+  [Estimate, not a measurement] "At most" puts seed 2 at its 1,215,000-request cap at seed 1's cost per
+  request ($0.00005362; $0.00004077). Reaching the cap pauses the run (C65), so the cap bounds the cost
+  unless it is raised. Pay-as-you-go equivalents; Token Plan Credits: not available.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
