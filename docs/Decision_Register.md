@@ -5067,6 +5067,310 @@ arm 2, arm 1 and the control) and `S2_seed{s}_caution_signal.png` (arm 2's cauti
 signal in a panel below on the same days axis; the A55 stop day marked for seeds 0 and 2; seed 1 is
 labelled "no A55 stop: agents asked on every day to day 599").
 
+**C82 — Why did arm 1's mean caution rise from S1 to S2, and does the same explain arm 2's? EXPLORATORY,
+NOT PRE-REGISTERED.** Asked by Max on 10 Dec 2026, after C81's results were seen. The hypotheses and
+definitions below were written into this entry before anything in it was computed (written 10 Dec 2026, 21:54 (+08:00); the
+script did not exist yet and no run had been made); the results were added under them afterwards, in the
+same commit. No API calls.
+
+*Question.* C81: arm 1's mean caution (C66 measure, C55 caution) rose from S1 to S2 by +0.0163 ± 0.0060
+(seeds 0–2), although arm 1 reacts to deaths by design and S2 has fewer deaths. Why? Does the same explain
+why arm 2's caution did not fall (−0.0008 ± 0.0039)?
+
+*Hypotheses (Max's wording):*
+- **H1 — Averaging window:** the C66 measure averages over days with infection present; S2's longer, flatter
+  epidemics change which days are averaged.
+- **H2 — Social-norm term:** in CBF, the return from cautious (S^B) to normal (S) depends on (S_normal + R)/N.
+  In S2 fewer people recover, so this term stays lower, people return to normal more slowly, and caution
+  stays higher despite fewer deaths.
+- **H3 — Selection ("who is left"):** differences between S1 and S2 in which agents remain in the deciding
+  pool.
+
+*Where (S_normal + R)/N enters CBF, checked before any test of H2. [Fact]*
+- Code: `CBFArm1.transitions` (`src/shared_world.py`, line 132) sets the precautions → normal (S^B → S) rate
+  to μ_B·(n_S_normal + n_R)/N, recomputed at the start of every sub-step. The normal → precautions rate
+  β_B·(1 − exp(−γ_beh·D(t))) does not contain the term. `run_cbf_behaviour` (`src/model.py`, line 274) is
+  the same.
+- Gozzi's source as recorded in C18 and D12 (`models/compartment_model_age_deaths.py`, lines 120–126): from
+  S^B, one joint leave draw is split between relaxation `prob_SB_to_S = μ_B·(S+R)/N` and infection at r·foi.
+  Adoption `prob_S_to_SB = β_B·(1−exp(−γ_beh·D(t)))` does not contain the term.
+- So the term enters the S^B → S rate only, as H2 says. **H2 is kept as written.**
+- [Fact, from the definitions] Every agent is in exactly one of S_normal, S^B, E, I, H, R, D, so the term
+  equals (1 − c_S)·S/N + R/N, where S counts all susceptibles and c_S is the S^B share among them. Recovered
+  agents always count as normal; susceptibles count only when not cautious. At the same c_S, a smaller
+  epidemic (more S, fewer R) therefore gives a lower term, as H2 says. The term and caution also feed back on
+  each other: a lower term slows relaxation, which raises c_S, which lowers the term.
+
+*Runs (no API).*
+- Arm 1 = `CBFArm1` unchanged (β_B 0.5, μ_B 0.01, γ_beh 1, r 0.5) with C55's settings: N 15,000 frozen quota
+  population, per-agent f_D, 7-day signal, detection 0.7, 48 sub-steps, 600 days; S1 (R0 3) and S2 (R0 2),
+  T_H 14; seeds 0–9.
+- Re-run with an instrumented copy of `run_shared_world`'s hazard path in `experiments/step24_c82_caution.py`.
+  Per day it records adoption (normal → precautions), relaxation (precautions → normal), infection of normal
+  and of cautious susceptibles, and E → I; per sub-step, the count n_S_normal + n_R behind the term.
+- *Checks:* all 20 runs reproduce C55's cached series bit for bit (every stored field, caution included);
+  seed 0 in S1 and in S2 reproduces every output of `run_shared_world` bit for bit.
+- Caution c(t) = C55's: S^B ÷ (S + E) at the end of day t (`step19.make_record`, kind "arm1").
+- Differences: Δ(s) = S2 − S1, same seed; mean ± SE (SD/√n), with n and |mean|/SE. Exploratory, so no
+  threshold is set: "beyond 2 SE" is used as a description only.
+
+*1. Arm 1's mean caution three ways, seeds 0–9.*
+- (a) C66: mean of c(t) over the days with end-of-day E + I > 0 (`step21.per_seed`). Seeds 0–2 must equal
+  C81's values.
+- (b) Fixed window: mean of c(t) over days 0–120 (121 days) in every run, whatever E + I is. After a run's
+  epidemic ends, c(t) keeps its last value, as `run_shared_world` records it.
+- (c) Matched death level: (a)'s days, split by the world's 7-day signal D(t) on that day (the input to
+  adoption) into bins: 0 before the run's first non-zero signal; 0 after it; (0, 0.25]; (0.25, 0.5]; (0.5, 1];
+  (1, 2]; > 2 reported deaths per day. Per seed and bin, mean c(t); per bin, Δ(s) over the seeds where both
+  scenarios have days in the bin (n reported). Summary per seed: S2's bin means weighted by S1's share of
+  days in each bin (bins present in both, weights renormalised), minus S1's mean over the same bins.
+- *Reading:* H1 is supported if the rise seen under (a) is not there under (b) and (c) (Δ within 2 SE, or
+  negative). If S2 stays above S1 under (c), caution is higher in S2 at the same death level, which points
+  to H2 or H3.
+
+*2. CBF decomposition, S1 vs S2.*
+- Daily, per seed: adoption and relaxation (counts, and per agent: adoption ÷ normal susceptibles at the
+  start of the day, relaxation ÷ S^B at the start of the day), the death signal D(t), and the term (the
+  world's start-of-day `social_norm`). Seed means by day in a figure; means over (a)'s and (b)'s days in a
+  table.
+- *Exact accounting.* With B = S^B and M = S + E (all actions), each day B changes by adoption − relaxation −
+  infection of S^B, and M by −(E → I). So c(t) − c(t−1) = [adoption − relaxation − infection of S^B +
+  c(t−1)·(E → I)] / M(t), with c = 0 before day 0. Summing over days splits c(t), and so each mean in 1(a)
+  and 1(b), exactly into four parts: adoption (+), relaxation (−), infection of cautious susceptibles (−),
+  and E → I exits from the denominator (+). The split is asserted to reproduce c(t).
+- Report each part's Δ (S2 − S1), mean ± SE, n = 10, under (a) and (b). The flow "that drives the S2
+  difference" is the part with the largest Δ of the same sign as the total. Relaxation is H2's flow; the two
+  infection parts together are H3's (for arm 1, selection acts only through infection); adoption is the
+  death-driven flow.
+
+*3. Diagnostic re-run (exploratory only).*
+- S2, seeds 0–9, arm 1's rule unchanged except the relaxation rate. At day t, sub-step k it is
+  μ_B·n_S1(t, k)/N, where n_S1(t, k) is n_S_normal + n_R in the same-seed S1 run at that sub-step. After the
+  S1 run's epidemic ends, its last value is used (the value its `social_norm` series is filled with).
+- Disease stream and draw order unchanged. Plumbing check: S1 run with its own recorded term must reproduce
+  S1 bit for bit.
+- Report mean caution (a) and (b) per seed for S1, S2 and S2-diagnostic; Δ_diag = S2-diagnostic − S1 beside
+  Δ = S2 − S1; the paired difference S2-diagnostic − S2; and the diagnostic's attack (caution changes the
+  epidemic).
+- *Reading (Max's):* if H2 is right, S2-diagnostic caution falls below S1's (Δ_diag < 0).
+
+*4. Arm 2, stored answers only* (`results/arm2/answers_table.npz`; C81: 3,922,942 answers, each counted once,
+seeds 0–2).
+- The social-norm figure X shown in the prompt ("About X% of people in your town are going about their lives
+  normally"): per scenario and per seed, count, mean, SD, quartiles, min and max.
+- The coefficient on X in C81's "slope with the prompt's other numbers" fit (`step23.fe_ols`: 30 current
+  action × age band cells; regressors x, the previous week's figure, cumulative deaths, X, day, occupation
+  flexibility, response efficacy; CR1 SE with 3 seed clusters; 6 run clusters as information). Checked
+  equal to `step23_scores.json`.
+- *Offset:* from the same fit, each number's contribution to the S2 − S1 change in mean stated caution is its
+  coefficient × (its S2 mean − its S1 mean) over the stored answers. Grouped into deaths (x, previous week,
+  cumulative), X, and the rest (day, occupation flexibility, response efficacy). X offsets the deaths if its
+  part is positive and at least as large as the deaths part's fall. Shown beside the observed S2 − S1 change
+  in mean stated caution over stored answers. This describes the fit and is not a causal estimate; it
+  ignores differences in the action × band mix.
+
+*Added by Claude Code (not in Max's list),* so that H1 can be checked for arm 2 too: arm 2's mean caution (C39
+caution) under (b) and (c), from `outputs.npz`, seeds 0–2, S1 vs S2, beside (a) = C81's values.
+
+*Expectations (Claude Code), [Speculation], written before computing:*
+- Adoption is near its maximum at small signals (β_B(1 − e^(−D)) is 63% of β_B at one reported death per day)
+  and relaxation is slow (μ_B × term ≤ 0.01 per day). So arm 1's c(t) should depend mostly on when the first
+  deaths appear and on how long relaxation runs afterwards. The rise is smaller or reversed under (b)
+  (low-medium); S2 is at or above S1 at matched death levels (medium).
+- The term is lower in S2 during the epidemic (high). In the split, the relaxation part removes less caution
+  in S2 (medium); the infection parts favour S1, because cautious susceptibles are infected at half the rate,
+  so a larger epidemic leaves a more cautious pool (medium); adoption's part is smaller in S2 (medium-low).
+- Diagnostic: Δ_diag smaller than Δ (medium-low); below zero (low).
+- Arm 2: X is lower in S2 (high); its coefficient is small and negative, as in C81, and its part does not
+  fully offset the deaths part (low).
+
+**C82 results. EXPLORATORY, NOT PRE-REGISTERED. [Measured facts, except where labelled.]** Run 10 Dec 2026,
+after the text above: `py -3.14 experiments/step24_c82_caution.py --runs`, `--score`, `--figures`; logs
+`results/c82/runs.log`, `results/c82/step24.log`; scores `results/c82/step24_scores.json`; runs
+`results/c82/arm1_runs.npz`; figures `results/c82/figures/`. No API calls.
+- *Checks, all passed:* all 20 arm-1 runs reproduce C55's cache bit for bit (incidence, prevalence, exposed,
+  S, awareness signal, recovered, deaths, caution, H). Seed 0 in S1 and in S2 reproduces all 13 outputs of
+  `run_shared_world` bit for bit. S1 with its own recorded term reproduces S1 bit for bit (10/10). Each
+  day's change in S^B and in S + E equals the recorded flows exactly (20/20). The four parts sum to c(t)
+  (largest error 2.9e-15). (a) equals step23's C66 mean caution on all 20 runs and C81's values for seeds 0–2.
+  The C81 fit is reproduced (every coefficient and SE equal to `step23_scores.json`).
+- *Fixed before the numbers below were taken (no definition changed):* the first scoring run printed NaN for
+  (c)'s standardised summary (a bin with no S2 day entered as 0 × NaN). Two printouts were also changed after
+  the first numbers were seen: "share of the rise removed" now says it is not defined when there is no rise,
+  and the Part-4 offset line says when its rule does not apply (both below).
+
+*1. Arm 1's mean caution, S1 vs S2, seeds 0–9 (n = 10 for every Δ):*
+
+| average | S1 mean | S2 mean | Δ = S2 − S1, mean ± SE | \|mean\|/SE | seeds 0–2 only |
+|---|---|---|---|---|---|
+| (a) C66 (E + I > 0 days) | 0.7284 | 0.7194 | **−0.0090 ± 0.0155** | 0.58 | +0.0163 ± 0.0060 (= C81) |
+| (b) days 0–120 | 0.7059 | 0.6089 | **−0.0969 ± 0.0177** | 5.46 | −0.0579 ± 0.0142 |
+| (c) matched death level, standardised | — | — | **+0.0201 ± 0.0132** | 1.52 | — |
+
+- **On seeds 0–9 there is no rise under C66's measure.** Per-seed Δ(a): +0.0065, +0.0273, +0.0150, +0.0054,
+  −0.0111, −0.0146, −0.0989, −0.0847, +0.0009, +0.0643. C81's +0.0163 came from seeds 0–2, three of the six
+  seeds with a positive Δ. Over a fixed window (b), S2's caution is lower in 10/10 seeds.
+- *(a)'s windows:* 162.2 days per run in S1 (127–210), 264.1 in S2 (172–579). Share of (a)'s days with a zero
+  7-day signal after the first deaths: S1 22.4% (364 / 1,622), S2 44.4% (1,172 / 2,641). Of these, the days
+  after the run's last non-zero signal: S1 282 of 364, S2 394 of 1,172. So in S2 most fall between deaths,
+  in a long low-level phase. Days with a signal above 1: S1 265, S2 none.
+- *(c) per bin* (days S1 / S2 summed over seeds; Δ over the seeds with days in both):
+
+| 7-day signal | days S1 / S2 | caution S1 / S2 | Δ ± SE (n) | \|mean\|/SE |
+|---|---|---|---|---|
+| 0, before the first signal | 209 / 263 | 0 / 0 | 0 (10) | — |
+| 0, after it | 364 / 1,172 | 0.785 / 0.755 | −0.030 ± 0.034 (10) | 0.88 |
+| (0, 0.25] | 325 / 685 | 0.756 / 0.789 | +0.032 ± 0.023 (10) | 1.39 |
+| (0.25, 0.5] | 209 / 383 | 0.856 / 0.916 | +0.059 ± 0.013 (10) | 4.56 |
+| (0.5, 1] | 250 / 138 | 0.922 / 0.969 | +0.047 ± 0.009 (10) | 5.50 |
+| (1, 2] | 243 / 0 | 0.949 / — | undefined (0) | — |
+| > 2 | 22 / 0 | 0.955 / — | undefined (0) | — |
+
+- *Reading (C82's, fixed before computing):* (b) shows no rise; S2's caution falls clearly. Under (c), S2
+  stays above S1 at the same death level (+0.020, within 2 SE overall; beyond 2 SE in the two bins from 0.25
+  to 1 death per day). By C82's reading this points to H2 or H3.
+
+*2. CBF decomposition (seeds 0–9, n = 10).* Each mean caution split into its four parts (S1 mean | S2 mean |
+Δ ± SE, |mean|/SE):
+
+| part | (a) C66 days | (b) days 0–120 |
+|---|---|---|
+| adoption (+) | 0.947 \| 0.981 \| +0.033 ± 0.049, 0.69 | 0.816 \| 0.672 \| **−0.144 ± 0.018, 8.21** |
+| relaxation (−) | −0.298 \| −0.288 \| +0.009 ± 0.054, 0.17 | −0.177 \| −0.080 \| **+0.098 ± 0.006, 15.2** |
+| infection of cautious susceptibles (−) | −0.564 \| −0.169 \| +0.395 ± 0.018, 22.4 | −0.481 \| −0.090 \| +0.391 ± 0.007, 55.9 |
+| E → I exits (+) | +0.643 \| +0.196 \| −0.446 ± 0.018, 24.2 | +0.548 \| +0.106 \| −0.442 ± 0.008, 53.5 |
+| *the two infection parts together (H3)* | +0.079 \| +0.027 \| **−0.052 ± 0.006, 9.05** | +0.067 \| +0.016 \| **−0.051 ± 0.006, 9.15** |
+| total = mean caution | 0.728 \| 0.719 \| −0.009 ± 0.016, 0.58 | 0.706 \| 0.609 \| −0.097 ± 0.018, 5.46 |
+
+- *"Which flow drives the S2 difference":* by C82's rule as written (the four parts), the E → I exits part in
+  both windows. That is an artefact of splitting one process into two large opposite parts, which C82 did not
+  foresee: an infected cautious susceptible first leaves the numerator, then leaves the denominator. Read
+  with the two infection parts together, as C82 assigns them to H3 (this reading was chosen after the numbers
+  were seen):
+  - under (b), **adoption** drives the fall (−0.144);
+  - relaxation offsets about two-thirds of it (+0.098);
+  - infection adds −0.051.
+  - Under (a), only the infection parts differ beyond 2 SE (−0.052). Adoption and relaxation are within 1 SE.
+- *Flows, signal and term* (per seed, then the mean over seeds; per agent = the summed flow ÷ the summed
+  start-of-day stock; S1 | S2 | Δ ± SE, |mean|/SE):
+
+| over | 7-day signal | term (S_normal + R)/N | adoption per normal susceptible per day | relaxation per cautious susceptible per day |
+|---|---|---|---|---|
+| (a)'s days | 0.452 \| 0.141 \| −0.312 ± 0.025, 12.5 | 0.704 \| 0.473 \| **−0.231 ± 0.019, 12.0** | 0.0264 \| 0.0197 \| −0.0068 ± 0.0016, 4.30 | 0.0062 \| 0.0038 \| **−0.0024 ± 0.0002, 10.6** |
+| days 0–120 | 0.579 \| 0.233 \| −0.346 ± 0.016, 22.2 | 0.684 \| 0.512 \| −0.172 ± 0.020, 8.44 | 0.0278 \| 0.0229 \| −0.0049 ± 0.0016, 3.00 | 0.0058 \| 0.0031 \| −0.0027 ± 0.0002, 11.6 |
+
+  Counts over (a)'s days: adoptions 12,896 | 17,775; relaxations 3,815 | 7,667; infections of normal
+  susceptibles 4,729 | 2,009; of cautious susceptibles 6,056 | 3,012. Over days 0–120, relaxations 2,730 |
+  2,624.
+- *As figures* (`results/c82/figures/arm1_S1_S2_decomposition.png`, seed means by day):
+  - S1's caution rises earlier (0.92 by day 45).
+  - S2's caution is lower from day 17 to day 82 and higher from day 83 to day 300.
+  - S2 peaks at 0.98 (day 101) and relaxes slowly to 0.72 by day 300; S1 settles at 0.70.
+  - The term falls to 0.32 in S1 (day 39), then recovers to 0.80 by day 300. In S2 it falls to 0.23 (day 74)
+    and stays at or below 0.52 to day 300.
+
+*3. Diagnostic (S2 with the same-seed S1 term; seeds 0–9, n = 10):*
+
+| | S1 | S2 | S2-diagnostic | Δ = S2 − S1 | Δ_diag = S2-diag − S1 | S2-diag − S2 |
+|---|---|---|---|---|---|---|
+| (a) C66 | 0.7284 | 0.7194 | 0.6413 | −0.0090 ± 0.0155 (0.58) | **−0.0871 ± 0.0167 (5.22)** | −0.0781 ± 0.0207 (3.78) |
+| (b) days 0–120 | 0.7059 | 0.6089 | 0.5974 | −0.0969 ± 0.0177 (5.46) | **−0.1084 ± 0.0160 (6.77)** | −0.0115 ± 0.0022 (5.19) |
+
+- *Max's reading:* S2-diagnostic caution falls below S1's under both averages: **Δ_diag < 0**. But on seeds
+  0–9 there is no rise for the S1 term to remove, so the criterion does not discriminate much here: S2 was
+  already at S1's level under (a) and below it under (b). "Share of the rise removed" is not defined.
+- The S1 term's own effect on S2 is −0.0115 over days 0–120 and −0.078 over (a)'s days. The (a) figure also
+  contains a window change, because the diagnostic epidemics run longer:
+  - attack 0.3646 ± 0.0168 vs S2's 0.3354 ± 0.0130;
+  - last day with E + I > 0: 432, 246, 236, 187, 531, 212, 576, 214, 288, 599 vs S2's 242, 244, 228, 225,
+    234, 214, 578, 171, 257, 238.
+- In `results/c82/figures/arm1_S2_diagnostic_caution.png` (seed means), the diagnostic stays within 0.02 of
+  S2 until day 62. It then falls further below it, to 0.58 by day 250 (S2 0.73, S1 0.70).
+
+*4. Arm 2, stored answers (3,922,942; seeds 0–2).*
+- The social-norm figure X is much lower in S2:
+
+| | answers | mean | SD | quartiles | min–max |
+|---|---|---|---|---|---|
+| S1 | 2,147,785 | 48.0 | 17.5 | 29 / 56 / 63 | 17–100 |
+| S2 | 1,775,157 | 29.1 | 8.6 | 23 / 29 / 34 | 19–100 |
+
+  By seed, the S1 means are 46.1 / 49.0 / 49.1 and the S2 means 24.5 / 31.1 / 24.6.
+- **Coefficient on X in C81's fit with the prompt's other numbers: −0.000259 per point** (CR1 SE 0.000032, 3
+  seed clusters, 8.16 SE; with 6 run clusters SE 0.000098, 2.65 SE; n 3,922,942). So a lower "% going about
+  normally" goes with higher stated caution: −10 points → +0.0026.
+- *Offset* (coefficient × (S2 mean − S1 mean)):
+
+| number | S1 mean | S2 mean | part |
+|---|---|---|---|
+| x (past week) | 0.747 | 0.260 | −0.0058 |
+| previous week | 0.735 | 0.257 | −0.0016 |
+| cumulative deaths | 26.9 | 6.6 | +0.0106 |
+| **deaths group** | | | **+0.0032** |
+| **X** | 48.0 | 29.1 | **+0.0049 (± 0.0006 from the coefficient's SE alone)** |
+| day, occupation flexibility, response efficacy | | | −0.0013, −0.0001, −0.0034 (−0.0047) |
+| sum of parts | | | +0.0034 |
+| observed S2 − S1 mean stated caution | 0.7425 | 0.7367 | −0.0058 |
+
+- **C82's offset rule does not apply as defined.** In this fit the deaths group predicts no fall (+0.0032),
+  because the negative coefficient on cumulative deaths (−0.000523 per death) outweighs the two weekly figures.
+- *Labelled breakdown, not in C82's definition:* the two weekly figures alone give −0.0075, and X's part
+  (+0.0049) is 66% of that. So X goes some way, not all the way, towards offsetting the weekly figures.
+  Every part is below 0.011, against a zero-death baseline of about 0.72.
+
+*Addition (Claude Code), arm 2's mean caution (C39), seeds 0–2, n = 3:*
+- (a) C66 = C81: −0.0008 ± 0.0039 (0.21 SE).
+- **(b) days 0–120: S1 0.7730 / 0.7871 / 0.7938, S2 0.7619 / 0.7462 / 0.7596; Δ −0.0287 ± 0.0090 (3.19 SE).**
+- (c), per bin:
+  - zero signal before the first deaths: +0.049 ± 0.035 (n 3, 1.41 SE; 67 / 103 days);
+  - zero signal after the first deaths: +0.043 ± 0.011 (n 3, 4.07 SE; 645 / 525 days);
+  - (0, 0.25]: +0.003 ± 0.012 (n 3, 0.23 SE; 428 / 208 days);
+  - (0.25, 0.5]: n 1 (150 / 5 days), no SE;
+  - higher bins: S2 has no days.
+  - Standardised: **+0.026 ± 0.012 (2.08 SE)**.
+
+*C82's expectations against the outcome:*
+- As expected:
+  - the rise is reversed under (b);
+  - S2 is above S1 at matched death levels;
+  - the term is lower in S2;
+  - the infection parts favour S1;
+  - Δ_diag is smaller than Δ and below zero;
+  - X is lower in S2, with a small negative coefficient.
+- Partly as expected:
+  - relaxation removes less caution in S2 under (b) but not under (a);
+  - adoption's part is smaller in S2 under (b) but not under (a).
+- Not testable as defined: whether X fully offsets the deaths (the deaths group does not fall).
+- Not foreseen in C82: on seeds 0–9 there is no rise under (a) at all.
+
+*5. Which hypothesis the evidence supports.*
+- [Fact] Arm 1's rise does not hold on seeds 0–9. Its C66 mean caution changes by −0.009 ± 0.016 (0.58 SE);
+  C81's +0.016 came from seeds 0–2.
+- [Fact] Over a fixed window (days 0–120) arm 1's caution falls clearly in S2: −0.097 ± 0.018, 5.46 SE,
+  lower in 10/10 seeds, led by less adoption. So arm 1 does react to the lower death level as designed.
+- **H1 is supported for arm 1 [Speculation, medium-high].** The C66 average hides the fall. S2's window is
+  longer (264 vs 162 days); 44% of its days have a zero 7-day death signal (S1 22%), and it has no day above 1
+  death per day (S1 265), while S2's caution stays high from day 83 on.
+- **H2 is the reason those days stay cautious [Speculation, medium].**
+  - The term is lower in S2: 0.47 vs 0.70 over (a)'s days.
+  - Relaxation per cautious agent is about 40% slower.
+  - At matched death levels S2 is more cautious (+0.02 overall; +0.05 to +0.06 between 0.25 and 1 death per
+    day).
+  - Giving S2 the S1 term lowers its caution by 0.012 over days 0–120 and by 0.078 over (a)'s days.
+  - H2 alone produces no rise over a fixed window; it shows up mainly through the long tail that the C66
+    average weights heavily.
+- **H3 is not supported for arm 1 [Fact for the decomposition; interpretation medium-high].** Selection by
+  infection works the other way: it favours S1 by 0.05 (about 9 SE) in both windows.
+- **For arm 2, the same window effect appears [Speculation, medium-low; n = 3].**
+  - Over days 0–120, arm 2's caution falls in S2 (−0.029 ± 0.009, 3.19 SE), against −0.001 under C66's average.
+  - At matched death levels arm 2 is more cautious in S2 (+0.026 ± 0.012, 2.08 SE).
+  - It is also more cautious before any death signal (+0.049 ± 0.035, 1.41 SE, n 3), so [Speculation, low]
+    part of this excess is not about deaths.
+- **X is a candidate for arm 2's excess but a small one [Speculation, low-medium].** In C81's fit the lower
+  social-norm figure predicts +0.005, about two-thirds of what the weekly death figures predict (−0.0075).
+- **[Fact] C76's main test (C81) used the C66 window for both arms and stand-in (b),** so it is subject to H1.
+  Whether that changes how C81 is read is for the planning chat.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
