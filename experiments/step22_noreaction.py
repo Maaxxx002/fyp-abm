@@ -18,6 +18,12 @@ Run in S1, N = 15,000, seeds 0-9, exactly as arm 2 / arm 3; scored with C66/C73'
   --score  measures, paired comparisons with arm 2 (seeds 0-2), shares, the days-0-13 E24 check
 
 Usage:  py -3.14 experiments/step22_noreaction.py --pool | --sim | --score
+        py -3.14 experiments/step22_noreaction.py --sim --scenario S2
+
+--scenario S2 (C76 point 2, plumbing only): stand-in (b), the one C76 names, run in S2 (R0 2, T_H 14) on
+seeds 0-9 with the same code, the same pool (arm 2's S1 zero-signal answers) and the same own random
+stream (seed, 74); written to runs_S2.npz / runs_info_S2.json. With no --scenario everything is S1, as
+before. --pool and --score are S1 only.
 """
 import hashlib
 import json
@@ -43,6 +49,9 @@ from shared_world import DecisionFunction, NORMAL, PRECAUTIONS, STAY_HOME  # noq
 OUT = os.path.join(ROOT, "results", "arm2", "noreaction")
 POOL = os.path.join(OUT, "pool.npz")
 RUNS = os.path.join(OUT, "runs.npz")
+RUN_FILES = {"S1": (RUNS, os.path.join(OUT, "runs_info.json")),
+             "S2": (os.path.join(OUT, "runs_S2.npz"), os.path.join(OUT, "runs_info_S2.json"))}
+SIM_KINDS = {"S1": ("na", "nb"), "S2": ("nb",)}                  # C76 names stand-in (b) only for S2
 SEEDS2, SEEDS10 = s21.SEEDS2, s21.SEEDS10
 KINDS = {"na": "stand-in (a) constant mix", "nb": "stand-in (b) matched resampling"}
 STREAM = 74
@@ -222,18 +231,18 @@ def _run(task):
     from population import build_population
     from shared_world import run_shared_world
     from step5_arm3_runs import waves
-    kind, seed = task
+    kind, seed, sc = task
     if "pop" not in _G:
         _G["pop"] = build_population(N=s19.N, seed=0)
     pop, t0 = _G["pop"], time.time()
     if kind == "na":
         dec = ConstantMix(_G["mix"][0], _G["mix"][1])
     else:
-        dec = Matched(_NoModel(), _MemStore(), pop, f"{s21.SC}|{s19.N}|{seed}", log=lambda *a: None)
+        dec = Matched(_NoModel(), _MemStore(), pop, f"{sc}|{s19.N}|{seed}", log=lambda *a: None)
         dec.setup(_G["cells"], np.random.default_rng([seed, STREAM]))
     o = run_shared_world(N=s19.N, seed=seed, decision=dec, days=600, f_D=pop.vulnerability, window=7,
                          detection_rate=0.7, redecide_prob=0.3, stop_deciding_when_no_infection=True,
-                         **s19.SCEN[s21.SC])
+                         **s19.SCEN[sc])
     rec = s19.make_record(o, kind)
     rec["m1"] = np.array(waves(rec["incidence"]))
     info = dict(fallback_cells=getattr(dec, "fallback_cells", 0), drawn=getattr(dec, "drawn", 0),
@@ -241,24 +250,26 @@ def _run(task):
     return task, rec, info, time.time() - t0
 
 
-def simulate():
+def simulate(scenario="S1"):
+    runs_path, info_path = RUN_FILES[scenario]
     zp, P = load_pool()
     mix = np.column_stack([zp["stay"], zp["prec"], zp["normal"]]).mean(0)
     print(f"pool: {len(zp['day']):,} zero-signal answers of {len(P['day']):,} stored (seeds 0-2: "
           + ", ".join(f"{int((zp['seed'] == s).sum()):,}" for s in SEEDS2) + f"); fallback (None) answers "
           f"{int(np.isnan(zp['stay']).sum())}; (a) mix stay home {mix[0]:.4f}, precautions {mix[1]:.4f}, normal "
           f"{mix[2]:.4f} (sum {mix.sum():.6f})")
-    tasks = [(k, s) for k in KINDS for s in SEEDS10]
+    print(f"scenario {scenario} ({s19.SCEN[scenario]}); stand-ins {SIM_KINDS[scenario]}; seeds 0-9")
+    tasks = [(k, s, scenario) for k in SIM_KINDS[scenario] for s in SEEDS10]
     arr, info, t0 = {}, {}, time.time()
     with mp.Pool(4, initializer=_init) as p:
-        for (k, s), rec, inf, dt in p.imap_unordered(_run, tasks):
+        for (k, s, _), rec, inf, dt in p.imap_unordered(_run, tasks):
             for f, v in rec.items():
                 arr[f"{k}|{s}#{f}"] = v
             info[f"{k}|{s}"] = dict(inf, seconds=dt)
             print(f"  {k} seed {s}: {dt:.0f}s {inf}", flush=True)
-    np.savez_compressed(RUNS, **arr)
-    json.dump(info, open(os.path.join(OUT, "runs_info.json"), "w"), indent=1)
-    print(f"{len(tasks)} runs {(time.time() - t0) / 60:.1f} min; written {os.path.relpath(RUNS, ROOT)}")
+    np.savez_compressed(runs_path, **arr)
+    json.dump(info, open(info_path, "w"), indent=1)
+    print(f"{len(tasks)} runs {(time.time() - t0) / 60:.1f} min; written {os.path.relpath(runs_path, ROOT)}")
 
 
 # ------------------------------------------------------------------ scoring
@@ -378,6 +389,11 @@ def score():
 
 if __name__ == "__main__":
     mp.freeze_support()
-    for flag, fn in (("--pool", pool), ("--sim", simulate), ("--score", score)):
+    sc = sys.argv[sys.argv.index("--scenario") + 1] if "--scenario" in sys.argv else "S1"
+    if sc not in RUN_FILES:
+        raise SystemExit(f"--scenario must be one of {sorted(RUN_FILES)}")
+    if sc != "S1" and ("--pool" in sys.argv or "--score" in sys.argv):
+        raise SystemExit("--pool and --score are S1 only")
+    for flag, fn in (("--pool", pool), ("--sim", lambda: simulate(sc)), ("--score", score)):
         if flag in sys.argv:
             fn()

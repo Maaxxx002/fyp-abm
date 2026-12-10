@@ -29,6 +29,9 @@ Every measure goes through C66's own code; arm 2 has no separate code path:
 
 Usage:  py -3.14 experiments/step21_arm2_s1.py            (B-E; log and JSON in results/arm2/)
         py -3.14 experiments/step21_arm2_s1.py --figures  (F)
+
+S2 (C81): experiments/step23_arm2_s2.py calls Parts B-D and F with the scenario set to S2 (run_dir,
+load_arm2 and make_get take the scenario; with none they use SC = "S1", as before).
 """
 import json
 import os
@@ -55,19 +58,20 @@ OUT_JSON = os.path.join(ARM2_DIR, "step21_scores.json")
 TAIL_FRACS = (0.05, 0.10, 0.20)            # Part E (2), exploratory: I <= this share of the run's own peak I
 
 
-def run_dir(seed):
-    return os.path.join(ARM2_DIR, f"{SC}_N{s19.N}_seed{seed}")
+def run_dir(seed, sc=None):
+    return os.path.join(ARM2_DIR, f"{sc or SC}_N{s19.N}_seed{seed}")
 
 
-def load_arm2():
+def load_arm2(sc=None):
     """Arm 2's stored series per seed, through make_record and waves, after a settings check."""
     from step5_arm3_runs import waves
+    sc = sc or SC
     out = {}
     for s in SEEDS2:
-        summ = json.load(open(os.path.join(run_dir(s), "summary.json")))
-        want = dict(status="complete", scenario=SC, N=s19.N, seed=s, m=3, fallbacks_applied=0)
+        summ = json.load(open(os.path.join(run_dir(s, sc), "summary.json")))
+        want = dict(status="complete", scenario=sc, N=s19.N, seed=s, m=3, fallbacks_applied=0)
         assert all(summ[k] == v for k, v in want.items()), f"seed {s}: {[(k, summ[k]) for k in want]}"
-        z = np.load(os.path.join(run_dir(s), "outputs.npz"))
+        z = np.load(os.path.join(run_dir(s, sc), "outputs.npz"))
         o = {k: z[k] for k in z.files}
         assert all(o[k].shape[0] == 600 for k in s19.FIELDS)
         rec = s19.make_record(o, "arm2")
@@ -76,15 +80,17 @@ def load_arm2():
     return out
 
 
-def make_get():
-    a, c, a2 = dict(np.load(s19.CACHE)), dict(np.load(s19.C55_CACHE)), load_arm2()
+def make_get(sc=None):
+    """get(kind, field, seeds) for one scenario (default SC), fixed when made."""
+    sc = sc or SC
+    a, c, a2 = dict(np.load(s19.CACHE)), dict(np.load(s19.C55_CACHE)), load_arm2(sc)
 
     def get(kind, f, seeds):
         if kind == "arm2":
             return np.array([a2[s][f] for s in seeds])
         if kind in ("arm1", "ctrl"):
-            return np.array([c[f"arm1|{kind}|{SC}|{s}#{f}"] for s in seeds])
-        return np.array([a[f"{kind}|{SC}|{s}#{f}"] for s in seeds])
+            return np.array([c[f"arm1|{kind}|{sc}|{s}#{f}"] for s in seeds])
+        return np.array([a[f"{kind}|{sc}|{s}#{f}"] for s in seeds])
     return get
 
 
@@ -160,7 +166,7 @@ HEAD = ("arm (seeds) | stretch T10-90 ratio of means [95% bootstrap CI] | median
 
 def part_b(get, out):
     from scipy import stats
-    print(f"PART B — arm-2 measures, S1, N = 15,000. Denominators: arm 2 n = 3 (seeds 0-2); others n = 3 (seeds "
+    print(f"PART B — arm-2 measures, {SC}, N = 15,000. Denominators: arm 2 n = 3 (seeds 0-2); others n = 3 (seeds "
           f"0-2) and n = 10 (seeds 0-9, = C66). Controls: same-seed AlwaysNormal (C55 cache).")
     print(HEAD)
     rows = {}
@@ -387,7 +393,7 @@ def figures():
     days = np.arange(600)
     written = []
     for s in SEEDS2:
-        stop = int(json.load(open(os.path.join(run_dir(s), "summary.json")))["last_asking_day"]) + 1
+        stop = int(json.load(open(os.path.join(run_dir(s), "summary.json")))["last_asking_day"]) + 1   # 600: no A55 stop
         # (1) infectious
         fig, ax = plt.subplots(figsize=(9, 4.6), dpi=150)
         for kind, lab in (("ctrl", "No-behaviour control"), ("arm1", "Arm 1 (CBF)"), ("arm2", "Arm 2 (LLM)")):
@@ -401,10 +407,10 @@ def figures():
         ax.set_ylim(0, None)
         ax.set_xlabel("Day", color=INK2, fontsize=9)
         ax.set_ylabel("Infectious people, I (end of day)", color=INK2, fontsize=9)
-        ax.set_title(f"S1, seed {s}, N = 15,000: daily infectious", color=INK, fontsize=11, loc="left")
+        ax.set_title(f"{SC}, seed {s}, N = 15,000: daily infectious", color=INK, fontsize=11, loc="left")
         ax.legend(frameon=False, fontsize=8.5, loc="upper right", labelcolor=INK)
         fig.tight_layout()
-        p = os.path.join(FIG_DIR, f"S1_seed{s}_infectious.png")
+        p = os.path.join(FIG_DIR, f"{SC}_seed{s}_infectious.png")
         fig.savefig(p, facecolor="white")
         plt.close(fig)
         written.append(p)
@@ -415,18 +421,23 @@ def figures():
         a1.plot(days, cau, color=COL["arm2"], linewidth=2, solid_joinstyle="round")
         a1.set_ylim(0, 1)
         a1.set_ylabel("Caution share\n(precautions + stay home\namong S + E deciders)", color=INK2, fontsize=8.5)
-        a1.set_title(f"S1, seed {s}: arm 2's caution and the 7-day death signal", color=INK, fontsize=11, loc="left")
+        a1.set_title(f"{SC}, seed {s}: arm 2's caution and the 7-day death signal", color=INK, fontsize=11, loc="left")
         a2.plot(days, sig, color=COL["arm1"], linewidth=2, solid_joinstyle="round")
         a2.set_ylim(0, None)
         a2.set_ylabel("7-day mean of reported\ndeaths per day (the prompt's)", color=INK2, fontsize=8.5)
         a2.set_xlabel("Day", color=INK2, fontsize=9)
         for ax in (a1, a2):
             _style(ax)
-            ax.axvline(stop, color=INK2, linewidth=1)
-        a1.text(stop + 5, 0.06, f"day {stop}: asking stops (A55,\nno one exposed or infectious);\nactions then stay fixed",
-                fontsize=8, color=INK2, va="bottom")
+            if stop < 600:
+                ax.axvline(stop, color=INK2, linewidth=1)
+        if stop < 600:
+            a1.text(stop + 5, 0.06, f"day {stop}: asking stops (A55,\nno one exposed or infectious);\nactions then stay fixed",
+                    fontsize=8, color=INK2, va="bottom")
+        else:
+            a1.text(590, 0.06, "no A55 stop: agents asked\non every day to day 599", fontsize=8, color=INK2, va="bottom",
+                    ha="right")
         fig.subplots_adjust(left=0.13, right=0.97, top=0.92, bottom=0.09, hspace=0.12)
-        p = os.path.join(FIG_DIR, f"S1_seed{s}_caution_signal.png")
+        p = os.path.join(FIG_DIR, f"{SC}_seed{s}_caution_signal.png")
         fig.savefig(p, facecolor="white")
         plt.close(fig)
         written.append(p)

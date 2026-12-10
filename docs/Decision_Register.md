@@ -4865,6 +4865,208 @@ approval, as reported by Max; recorded 9 Dec 2026.]** No API calls.
   request ($0.00005362; $0.00004077). Reaching the cap pauses the run (C65), so the cap bounds the cost
   unless it is raised. Pay-as-you-go equivalents; Token Plan Credits: not available.
 
+
+**C80 — Arm 2, S2, seed 2: COMPLETE; final arm-2 totals (all paid runs finished). [Measured facts.]**
+Run 9–10 Dec 2026 on Max's PC, `experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 2
+--cap 1215000` (C75 setup, C79 cap; runner unchanged since commit fa785fc); folder
+`results/arm2/S2_N15000_seed2/`. Checked on 10 Dec 2026, before any S2 measure was computed. No API
+calls.
+- *Completion:* all 600 days saved (every daily series has 600 finite values). Agents were asked on
+  112 consecutive days, 0–111; **the A55 stop applied from day 112** (the first day starting with
+  E + I = 0). 500,898 decisions.
+- *Requests:* **244,016 in the ledger = 244,016 answers stored.** No request failed: 0 transport
+  errors, no key has two ledger lines, every request has a recorded response.
+- *Replies:* 244,016/244,016 valid at the first attempt; A61 retries 0; **fallbacks 0**; reasoning text
+  0 characters and finish "stop" on all; model served "qwen3.8-flash"; every answer key starts
+  `S2|15000|2|` (A80).
+- *Replay:* the run replayed from `answers.jsonl` alone (0 requests) is bit-identical to
+  `outputs.npz` (14 arrays).
+- *SHA-256:* `answers.jsonl` `20389112f8721e3a963208c1209629d95b143ddb2686295d1bb0ed67f8f07fc7`;
+  `outputs.npz` `1d98099f26e7335e56f004a33fd96a34b295ad6ed4ccd573224ecef14f4bf2df`.
+- *Cost (pay-as-you-go equivalent):* 76,781,039 input and 3,262,574 output tokens (314.66 and 13.37
+  per reply) = **$13.05** at $0.15 / $0.47 per M (C57) and **$9.92** at $0.113 / $0.382 per M (prices
+  given by Max on 4 Dec 2026, not checked against the price page here). Cached input tokens: 0 on all
+  replies. Token Plan Credits: not available.
+- *Time:* one session, no pause, **22,962 s (6.38 h)**, **10.63 requests per second**; first request
+  9 Dec 23:18:56, last reply 10 Dec 05:41:38.
+- *Information:* 244,016 requests is 0.20 of the cap and 0.50 of C75's scaled estimate for seed 2
+  (485,593).
+- *Final totals:*
+
+| | requests | answers | decisions | input / output tokens | $0.15 / $0.47 | $0.113 / $0.382 | wall |
+|---|---|---|---|---|---|---|---|
+| S2, seed 0 (C77) | 285,018 | 285,017 | 583,967 | 89,701,760 / 3,811,785 | $15.25 | $11.59 | 27,539 s |
+| S2, seed 1 (C78) | 1,246,135 | 1,246,124 | 2,445,245 | 393,191,211 / 16,671,297 | $66.81 | $50.80 | 127,928 s, 2 sessions |
+| S2, seed 2 | 244,016 | 244,016 | 500,898 | 76,781,039 / 3,262,574 | $13.05 | $9.92 | 22,962 s |
+| **S2** | **1,775,169** | **1,775,157** | **3,530,110** | 559,674,010 / 23,745,656 | **$95.11** | **$72.31** | 178,429 s (49.56 h), 9.95 req/s |
+| S1 (C72) | 2,147,800 | 2,147,785 | 3,743,476 | 677,946,868 / 28,798,725 | $115.23 | $87.61 | 227,471 s (63.19 h) |
+| **arm 2** | **3,922,969** | **3,922,942** | **7,273,586** | 1,237,620,878 / 52,544,381 | **$210.34** | **$159.92** | 405,900 s (112.75 h) |
+
+  Against the approvals (C79): S1 $115.23 of US$141; S2 complete, all 3 seeds as approved, $95.11
+  ($52.10 below C79's "at most" of $147.21, because seed 2 stopped at 244,016 requests). The two 20-call
+  model checks add $0.0021. In all six arm-2 runs: 3,922,942 answers; 1 invalid first reply (S2 seed
+  1, valid on its A61 retry); 0 fallbacks; the 27 requests beyond the answer count are 26 re-sent by
+  the client after transport errors (S1 15, S2 11) and the 1 A61 retry.
+
+
+**C81 — Arm-2 S2 results, seeds 0–2 (C75), and C76's pre-registered analysis. [Measured facts; Part
+E's information items and anything outside C76 are labelled.]** Computed 10 Dec 2026, after all three S2
+runs were complete and checked (C80). `py -3.14 experiments/step22_noreaction.py --sim --scenario S2`,
+then `py -3.14 experiments/step23_arm2_s2.py --answers`, `--score`, `--figures`; logs
+`results/arm2/step23.log`, `results/arm2/answers_table.log`, `results/arm2/noreaction/sim_S2.log`;
+scores `results/arm2/step23_scores.json`; figures `results/arm2/figures/S2_*`. No API calls.
+- *Same code as C73.* `step23_arm2_s2.py` calls step21's `part_b`, `part_c`, `part_d` and `figures`
+  with the scenario set to S2. Changes to `step21_arm2_s1.py`: the scenario can be passed to `run_dir`,
+  `load_arm2` and `make_get` (default S1); "S1" in printed text, figure titles and file names becomes the
+  scenario; the caution figure handles a run with no A55 stop. [Measured] With no scenario, step21
+  reproduces C73's `step21.log` and `step21_scores.json` byte for byte. `step22_noreaction.py` gains
+  `--sim --scenario S2` (stand-in (b) only, the one C76 names; seeds 0–9; `runs_S2.npz`); its 20 S1 runs
+  re-made with the edited code are bit-identical to C74's `runs.npz` (220 arrays).
+- *Settings:* as S1 with R0 2, T_H 14 (C75). Controls: C55's same-seed AlwaysNormal runs (seeds 0–2:
+  final S 0.2009 / 0.2115 / 0.2073, peak I 1,821 / 1,717 / 1,668, T10–90 42 / 42 / 43 d).
+
+*Part B — every C73 measure, S2 (columns as C73 Part B; E26 = runs meeting (i) / (ii) / (iii) / all;
+n in brackets):*
+
+| arm (seeds, n) | stretch [CI] | runs > ×1.5 | peak red % | final S (SD) | attack | active d600 | waves | E24 DR (n) | E26 (i)/(ii)/(iii)/all | mean caution | max stay-home share | C42 mark |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **arm 2 (0–2, 3)** | **×4.60 [1.83, 10.17]** | 3/3 | **97.9** | **0.9411 (0.0812)** | 0.059 | 1/3 | 2.33 | **+0.799 (3)** | 3/3/1/1 → **FAIL** | 0.760 | 0.281 | not met |
+| arm 1 (0–2, 3) | ×1.76 [1.47, 1.98] | 2/3 | 70.6 | 0.6772 (0.0095) | 0.323 | 0/3 | 1.00 | +0.823 (3) | 3/3/3/3 → PASS | 0.753 | — | not met |
+| arm 1 (0–9, 10) | ×2.26 [1.52, 3.65] | 6/10 | 69.6 | 0.6646 (0.0412) | 0.335 | 0/10 | 1.40 | +0.833 (10) | 10/10/10/10 → PASS | 0.719 | — | not met |
+| rule 1 (0–2, 3) | ×2.72 [1.88, 3.71] | 3/3 | 98.2 | 0.9726 (0.0115) | 0.027 | 0/3 | 2.33 | +0.039 (3) | 3/3/0/0 → FAIL | 0.765 | 0.273 | not met |
+| rule 1 (0–9, 10) | ×2.21 [1.54, 3.04] | 6/10 | 98.5 | 0.9776 (0.0220) | 0.022 | 0/10 | 1.80 | +0.060 (7) | 7/10/0/0 → FAIL | 0.743 | 0.273 | not met |
+| rule 2 (0–2, 3) | ×0.83 [0.48, 1.40] | 0/3 | 99.0 | 0.9954 (0.0013) | 0.005 | 0/3 | 1.00 | +0.619 (2) | 2/3/0/0 → FAIL | 0.815 | 0.468 | not met |
+| rule 2 (0–9, 10) | ×0.78 [0.48, 1.14] | 1/10 | 99.2 | 0.9964 (0.0014) | 0.004 | 0/10 | 1.10 | +0.457 (5) | 4/10/0/0 → FAIL | 0.792 | 0.468 | not met |
+| rule 3 (0–2, 3) | ×1.02 [1.02, 1.02] | 0/3 | 3.7 | 0.2177 (0.0073) | 0.782 | 0/3 | 1.00 | +0.528 (3) | 3/0/3/0 → FAIL | 0.020 | 0.011 | not met |
+| rule 3 (0–9, 10) | ×1.03 [1.03, 1.04] | 0/10 | 3.6 | 0.2161 (0.0084) | 0.784 | 0/10 | 1.10 | +0.551 (10) | 10/0/10/0 → FAIL | 0.020 | 0.011 | not met |
+| rule 4 (0–2, 3) | ×3.14 [2.83, 3.40] | 3/3 | 78.5 | 0.5484 (0.0042) | 0.452 | 0/3 | 1.33 | +0.105 (3) | 3/0/3/0 → FAIL | 0.426 | 0.234 | not met |
+| rule 4 (0–9, 10) | ×2.87 [2.73, 3.03] | 10/10 | 77.9 | 0.5409 (0.0163) | 0.459 | 0/10 | 1.20 | +0.104 (10) | 10/0/10/0 → FAIL | 0.426 | 0.235 | not met |
+| rule 5 (0–2, 3) | ×1.07 [1.00, 1.19] | 0/3 | 8.0 | 0.2222 (0.0188) | 0.778 | 0/3 | 1.00 | +0.122 (3) | 3/0/3/0 → FAIL | 0.010 | 0.245 | not met |
+| rule 5 (0–9, 10) | ×1.10 [1.06, 1.14] | 0/10 | 11.4 | 0.2250 (0.0129) | 0.775 | 0/10 | 1.10 | +0.220 (10) | 10/0/10/0 → FAIL | 0.011 | 0.263 | not met |
+
+- *Arm 2 per seed (0 / 1 / 2; mean ± SE, n = 3):* stretch ×1.83 / ×10.17 / ×1.86 (4.62 ± 2.77; T10–90
+  77 / 427 / 80 d); peak reduction 98.9 / 96.0 / 98.9% (97.9 ± 1.0); peak I 21 / 68 / 18 on day 9 / 60 /
+  5; final S 0.9867 / 0.8473 / 0.9893 (0.9411 ± 0.0469); attack 0.013 / 0.153 / 0.011; E + I > 0 until day
+  129 / 599 / 110, **seed 1 still active at day 600**; waves 1 / 4 / 2 (information; D9); E24 DR
+  +0.869 / +0.719 / +0.809 (+0.799 ± 0.044, defined 3/3).
+- *Information-only measures, arm 2:* DR vs the 7-day signal +0.552 / +0.421 / +0.453 (+0.475 ± 0.039,
+  3/3); E26 max-lag DR +0.869 / +0.727 / +0.809, best lag 0 / +1 / 0 d; caution SD 0.109 / 0.051 / 0.119
+  (all ≥ 0.05); **attack ≥ 0.10 in 1/3 (seed 1)**; mean caution 0.763 / 0.758 / 0.759; largest stay-home
+  share 0.281 / 0.244 / 0.269; mean people in H in the main phase 0.32 (arm 1 2.65, seeds 0–2).
+- **Pass mark (a), arm 2 vs the same-seed controls: PASS.** Peak I −1,699.7 ± 50.2 (−33.88 SEM, n = 3);
+  final S +0.7345 ± 0.0494 (+14.88 SEM, n = 3); both also beyond 4.30. Every other arm passes on seeds
+  0–2 and 0–9, **except rule 5 on seeds 0–2: FAIL** (peak I −1.95 SEM, final S +1.56 SEM; it passes on
+  seeds 0–9, −5.00 / +5.18 SEM).
+- *Caveats:* arm 2's stretch rests on seed 1 (×10.17, the run still active at day 600); at n = 3 the
+  bootstrap CI [1.83, 10.17] is the range of the three per-run values and every stretch difference in
+  Part C is within 2 SE. E26 FAILS for arm 2 on criterion (iii) alone (attack ≥ 0.10, met by seed 1
+  only): (i) and (ii) hold in 3/3.
+
+*Part C — paired on seeds 0–2, arm 2 minus X (mean, SE = SD/√3, |mean|/SE; n = 3 runs, except n = 2 for
+E24 DR against rule 2, whose E24 DR is undefined in 1 run). Graded by C76's rule (second note): **C**
+clear evidence (> 4.30 SE), **W** weak (> 2 SE), **N** no evidence either way (≤ 2 SE):*
+
+| measure | − arm 1 | − rule 1 | − rule 2 | − rule 3 | − rule 4 | − rule 5 |
+|---|---|---|---|---|---|---|
+| peak reduction | +0.274 (0.018) 15.1 C | −0.003 (0.009) 0.30 N | −0.011 (0.010) 1.10 N | +0.942 (0.020) 47.5 C | +0.193 (0.024) 8.15 C | +0.898 (0.041) 21.8 C |
+| final S | +0.264 (0.051) 5.16 C | −0.032 (0.041) 0.77 N | −0.054 (0.047) 1.15 N | +0.723 (0.051) 14.3 C | +0.393 (0.045) 8.83 C | +0.719 (0.046) 15.8 C |
+| stretch | +2.86 (2.74) 1.04 N | +1.89 (2.29) 0.82 N | +3.80 (2.90) 1.31 N | +3.60 (2.77) 1.30 N | +1.48 (2.64) 0.56 N | +3.55 (2.80) 1.27 N |
+| E24 DR | −0.024 (0.040) 0.60 N | +0.760 (0.100) 7.58 C | +0.220 (0.010) 22.4 C (n 2) | +0.271 (0.003) 79.3 C | +0.694 (0.034) 20.5 C | +0.677 (0.145) 4.68 C |
+
+  No difference falls in the weak band. Clear evidence that arm 2's peak reduction and final S are higher
+  than arm 1's and rules 3, 4 and 5's, and its E24 DR higher than every rule's. No evidence either way:
+  arm 2 vs rules 1 and 2 on peak reduction and final S (the two rules that almost stop the epidemic);
+  arm 2 vs every arm on stretch; arm 2 vs arm 1 on E24 DR. *Reference (arms 1 and 3, arm 1 minus each
+  rule, 20 differences):* on seeds 0–9, 16 beyond 2 SE and 15 beyond t(0.975, 9) = 2.26 SE (the 4 not
+  beyond 2 SE and the 1 between are all stretch); on seeds 0–2, 20 beyond 2 SE and 16 beyond 4.30 SE.
+
+*Part D — ranks of the seven, seeds 0–2 for all (1 = largest):*
+- Curve measures. Stretch: arm 2 ×4.60 > rule 4 ×3.14 > rule 1 ×2.72 > arm 1 ×1.76 > rule 5 ×1.07 > rule
+  3 ×1.02 > rule 2 ×0.83 (**arm 2 1st**, also with the others on seeds 0–9; no stretch difference
+  involving arm 2 is beyond 2 SE). Peak reduction: rule 2 99.0% > rule 1 98.2% > arm 2 97.9% > rule 4
+  78.5% > arm 1 70.6% > rule 5 8.0% > rule 3 3.7% (**arm 2 3rd**, also with the others on seeds 0–9;
+  within 2 SE of rules 1 and 2).
+- Mechanism measures. E24 DR: arm 1 +0.823 > arm 2 +0.799 > rule 2 +0.619 (n 2) > rule 3 +0.528 > rule 5
+  +0.122 > rule 4 +0.105 > rule 1 +0.039 (**arm 2 2nd**, 0.60 SE behind arm 1; also 2nd with the others on
+  seeds 0–9). E26: **PASS for arm 1 only** (3/3; 10/10 on seeds 0–9); FAIL for arm 2 (1/3) and all five
+  rules (0/3; 0/10). Rules 1 and 2 fail on (iii) (attack < 0.10), rules 3–5 on (ii) (caution SD < 0.05).
+  Information: E26's max-lag DR puts arm 2 3rd (+0.802, behind arm 1 +0.894 and rule 3 +0.848).
+- **Plainly: in S2 the two kinds of measure do not agree about arm 2 as they did in S1.** On the curve
+  measures arm 2 is 1st (stretch) and 3rd (peak reduction); on the mechanism measures it is 2nd on E24 DR
+  but **fails E26**. The E26 failure comes from criterion (iii) alone: arm 2 kept the attack below 0.10
+  in two of its three runs (0.013 and 0.011), and E26 counts such runs as failing; criteria (i) and (ii)
+  hold in 3/3. Read with C74, the remaining agreement (high curve effect, high E24 DR) does not show that
+  arm 2's caution is driven by deaths.
+
+*Part E — C76, PRE-REGISTERED, exactly as written there and in its two notes.*
+
+(2) *Main test.* Per-run mean caution as C66 (`step21.per_seed`; C39 caution for arm 2 and stand-in (b),
+C55's S^B share for arm 1), averaged over days with end-of-day E + I > 0. Stand-in (b) in S2: seeds 0–9,
+no empty cell used, 107,161–1,255,841 answers drawn per run.
+
+| | S1, seeds 0 / 1 / 2 | S2, seeds 0 / 1 / 2 | Δ = S2 − S1 | mean Δ ± SE (n = 3) |
+|---|---|---|---|---|
+| arm 2 | 0.7592 / 0.7666 / 0.7560 | 0.7625 / 0.7581 / 0.7588 | +0.0032 / −0.0085 / +0.0029 | −0.0008 ± 0.0039 |
+| stand-in (b) | 0.7256 / 0.7241 / 0.7257 | 0.7287 / 0.6777 / 0.7189 | +0.0031 / −0.0465 / −0.0068 | −0.0167 ± 0.0152 |
+| arm 1 (reference) | 0.7660 / 0.7303 / 0.7153 | 0.7725 / 0.7576 / 0.7303 | +0.0065 / +0.0273 / +0.0150 | +0.0163 ± 0.0060 |
+
+- **D(s) = Δ_arm2 − Δ_(b) = +0.0001 / +0.0380 / +0.0096; mean D +0.0159, SE 0.0114, 1.40 SE → no
+  evidence either way** (C76: this does not show that the two falls are equal). The sign is the opposite
+  of the predicted one: arm 2's caution did not fall from S1 to S2, while the stand-in's fell slightly.
+- *Information (C76 sets no threshold; not graded):* with days 0–13 left out, Δ arm 2 +0.0249 / −0.0128 /
+  +0.0304 (+0.0142 ± 0.0136), (b) −0.0084 / −0.0188 / −0.0102 (−0.0125 ± 0.0032), arm 1 −0.0298 / +0.0211 /
+  +0.0011 (−0.0025 ± 0.0148); D +0.0333 / +0.0059 / +0.0407, mean +0.0266 ± 0.0106 (2.52 SE, same sign as
+  the main test). Stand-in (b)'s Δ on seeds 0–9: −0.0173 ± 0.0106 (n = 10; per seed in the log).
+
+(3) *Answer-level check.*
+- *Data:* 3,922,942 stored answers (S1 2,147,785; S2 1,775,157; seeds 0–2), each counted once; all six
+  replays from stored answers are bit-identical to `outputs.npz`; fallback answers 0. Each answer's
+  prompt numbers are read from the prompt text, and for every prompt the death figure read equals the
+  renderer's (asserted). S1's zero-figure counts equal C74's zero-signal pool (412,081 / 269,964 /
+  436,789). x (deaths in the past week, as shown): mean 0.527, median 0, max 8; **x = 0 on 2,442,510
+  answers (62.3%)**; 79,573 answers on days 0–6, where the figure is deaths since the outbreak began.
+- **Slope: +0.0147 per death in the past week (CR1 SE 0.0015, 3 seed clusters, n = 3,922,942), 9.77 SE →
+  clear evidence that the stated caution rises with the death figure, among questions with the same
+  current action and age band (30 cells).** [Measured] On a 300,000-answer subsample, `fe_ols` gives the
+  same slope and SE as an explicit regression with 30 dummies (to 8 decimals).
+- *Levels:* the 90th percentile of x is 1, so "the highest-death tenth" is every answer with x ≥ 1:
+  **1,480,432 answers (37.7%), not a tenth** (the ties C76 anticipated). Mean stated caution 0.7196 at
+  x = 0 (2,442,510 answers) and 0.7735 at x ≥ 1; raw difference +0.0539. Cell-adjusted difference
+  +0.0280 (CR1 SE 0.0027, 10.3 SE; C76 sets no threshold for this, not graded).
+- *Information (not graded):* slope in S1 only +0.0157 (SE 0.0026), in S2 only +0.0200 (SE 0.0003); with
+  6 run clusters SE 0.0019 (7.70 SE); with the prompt's other numbers, x +0.0120 (SE 0.0005), the
+  previous week's figure +0.0034, cumulative deaths −0.0005 per death, social norm −0.0003 per point,
+  day −0.00006, occupation flexibility +0.0005 per point, response efficacy +0.0278 per point (0–10).
+  With 3 clusters the SE is fragile, as C76 notes; S2's SE of 0.0003 and efficacy's of 0.00002 show how
+  small it can come out.
+
+*Predictions (C76 point 4) against the outcome:*
+
+| C76 prediction [confidence] | outcome |
+|---|---|
+| (2) arm 2's mean caution falls from S1 to S2 by about 0.01–0.05 | **not as predicted**: −0.0008 ± 0.0039 (no fall) |
+| (2) stand-in (b)'s falls by about 0–0.02 | as predicted: −0.0167 ± 0.0152 |
+| (2) D < 0 beyond 2 SE [medium-low] | **not as predicted**: D = +0.0159, 1.40 SE, no evidence either way, opposite sign |
+| (2) D < 0 beyond 4.30 SE [low] | not as predicted |
+| (2) arm 1's caution falls clearly, by more than arm 2's [medium] | **not as predicted**: arm 1's rose, +0.0163 ± 0.0060 |
+| (3) slope positive, beyond 2 SE [medium] | as predicted: +0.0147, 9.77 SE |
+| (3) beyond 4.30 SE [low-medium] | as predicted |
+| (3) caution at x = 0 about 0.70–0.72 | as predicted: 0.7196 |
+| (3) highest-death tenth higher by about 0.05–0.10 [medium-low] | raw +0.054, within the range at its low end; cell-adjusted +0.028, below it; the group is 37.7% of answers (x ≥ 1), not a tenth |
+| (3) other prompt numbers shrink the slope but keep it positive [low-medium] | as predicted: +0.0147 → +0.0120 |
+
+- [Speculation, medium] The two results fit together if Qwen's stated caution does respond to the death
+  figure, but only weakly at the figures this world produces: 0–8 deaths in a week, zero in 62% of
+  answers. The response, about +0.015 per weekly death or +0.03 between zero and any deaths, is small
+  next to a zero-death baseline of about 0.72 (0.7196 here; C74: 0.71 in S1). A difference that small
+  would not show in a run-level test at n = 3, so the run-level caution barely moved between S1 and S2.
+  Not tested.
+
+*Part F — figures* (`results/arm2/figures/`, seeds 0, 1, 2): `S2_seed{s}_infectious.png` (daily I for
+arm 2, arm 1 and the control) and `S2_seed{s}_caution_signal.png` (arm 2's caution, with the 7-day death
+signal in a panel below on the same days axis; the A55 stop day marked for seeds 0 and 2; seed 1 is
+labelled "no A55 stop: agents asked on every day to day 599").
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
