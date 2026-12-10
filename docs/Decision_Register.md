@@ -5067,6 +5067,13 @@ arm 2, arm 1 and the control) and `S2_seed{s}_caution_signal.png` (arm 2's cauti
 signal in a panel below on the same days axis; the A55 stop day marked for seeds 0 and 2; seed 1 is
 labelled "no A55 stop: agents asked on every day to day 599").
 
+*Note 10 Dec:* C82 shows that the C66 averaging window used in C76's main test is confounded by epidemic
+length (S2 epidemics last far longer and include many zero-death days). Arm 1, which reacts to deaths by
+design, falls clearly from S1 to S2 only in a fixed window. C81's pre-registered result ('no evidence
+either way') stands as the pre-registered result; see C82–C83 for the exploratory fixed-window reading.
+C81's arm-1 reference change (+0.0163 ± 0.0060) came from seeds 0–2 and does not hold on 10 seeds: on
+seeds 0–9 it is −0.0090 ± 0.0155 (C82).
+
 **C82 — Why did arm 1's mean caution rise from S1 to S2, and does the same explain arm 2's? EXPLORATORY,
 NOT PRE-REGISTERED.** Asked by Max on 10 Dec 2026, after C81's results were seen. The hypotheses and
 definitions below were written into this entry before anything in it was computed (written 10 Dec 2026, 21:54 (+08:00); the
@@ -5370,6 +5377,52 @@ after the text above: `py -3.14 experiments/step24_c82_caution.py --runs`, `--sc
   social-norm figure predicts +0.005, about two-thirds of what the weekly death figures predict (−0.0075).
 - **[Fact] C76's main test (C81) used the C66 window for both arms and stand-in (b),** so it is subject to H1.
   Whether that changes how C81 is read is for the planning chat.
+
+**C83 — C76's main test in C82's fixed window (days 0–120). EXPLORATORY, NOT PRE-REGISTERED.** Asked by
+Max on 10 Dec 2026, after C81 and C82. The window was defined in C82 before anything there was computed.
+Arm 2's fixed-window values were already reported in C82; stand-in (b)'s had not been computed before this
+entry. Command: `py -3.14 experiments/step24_c82_caution.py --c83`. Log: `results/c82/c83.log`. Scores:
+`results/c82/c83_scores.json`. No API calls.
+- *Method:* C76's main test, changed only in its averaging window. Each run's mean caution is taken over days
+  0–120 in place of C66's days with end-of-day E + I > 0.
+  - Caution: C39's for arm 2 and stand-in (b); C55's for arm 1, which is the reference.
+  - Data and code are those of C81: step21's `make_get`, and stand-in (b) from step22's S1 and S2 runs,
+    seeds 0–9.
+  - Δ(s) = S2 − S1, same seed; D(s) = Δ_arm2(s) − Δ_(b)(s), seeds 0–2; SE = SD/√3.
+  - Graded by C76's rule (second note).
+- *Checks:* with C66's window, the same code reproduces C81's D(s) exactly (+0.0001 / +0.0380 / +0.0096).
+  Arm 1 equals C82 in both windows. Stand-in (b)'s C66-window change on seeds 0–9 equals C81's
+  information value.
+
+*Seeds 0–2, days 0–120:*
+
+| | S1, seeds 0 / 1 / 2 | S2, seeds 0 / 1 / 2 | Δ = S2 − S1 | mean Δ ± SE (n = 3) |
+|---|---|---|---|---|
+| arm 2 | 0.7730 / 0.7871 / 0.7938 | 0.7619 / 0.7462 / 0.7596 | −0.0111 / −0.0408 / −0.0342 | −0.0287 ± 0.0090 |
+| stand-in (b) | 0.7111 / 0.7115 / 0.7120 | 0.6997 / 0.7004 / 0.7023 | −0.0114 / −0.0112 / −0.0097 | −0.0108 ± 0.0005 |
+| arm 1 (reference) | 0.7500 / 0.7001 / 0.7144 | 0.6738 / 0.6702 / 0.6469 | −0.0761 / −0.0299 / −0.0675 | −0.0579 ± 0.0142 |
+
+- **D(s) = +0.0003 / −0.0296 / −0.0245; mean D −0.0179, SE 0.0092, 1.94 SE → no evidence either way**
+  (C76's grading; just inside 2 SE).
+- The sign is now the one C76 predicted: arm 2's caution falls more than the stand-in's. In C66's window it
+  was the opposite (+0.0159, 1.40 SE; C81).
+- *Reference, seeds 0–9 (n = 10):*
+
+| | days 0–120 | C66 window |
+|---|---|---|
+| stand-in (b) | −0.0090 ± 0.0006 (14.8 SE) | −0.0173 ± 0.0106 (1.63 SE; = C81) |
+| arm 1 | −0.0969 ± 0.0177 (5.46 SE) | −0.0090 ± 0.0155 (0.58 SE; = C82) |
+
+- [Fact] In the fixed window, arm 2's fall on seeds 0–2 (−0.029) is about 2.7 times stand-in (b)'s (−0.011)
+  and about half of arm 1's on the same seeds (−0.058). Seed 0 shows no difference from the stand-in
+  (+0.0003); seeds 1 and 2 show arm 2 falling more.
+- [Fact] At n = 3 the difference stays within 2 SE (1.94), so by C76's grading the fixed window also gives no
+  evidence either way. The estimate moves from +0.0159 to −0.0179, towards the predicted direction.
+- *Caveat:* days 0–120 cover different stages of the two epidemics. S2's epidemics are slower: in arm 1's
+  runs (C82, seeds 0–9), days 0–120 hold 98% of S1's total 7-day death signal (per-seed mean) but 83% of S2's.
+  The seed-mean signal last exceeds 0.05 on day 132 in S1 and day 164 in S2. So the fixed window removes the
+  length confound but not the difference in timing. [Speculation] Whether that matters for D is untested.
+- C81's pre-registered result stands; a dated note was added to C81.
 
 ## D. Reversals and corrections
 

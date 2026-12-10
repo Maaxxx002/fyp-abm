@@ -717,6 +717,76 @@ class warnings_off:
         return self._c.__exit__(*a)
 
 
+C83_JSON = os.path.join(OUT_DIR, "c83_scores.json")
+
+
+def c83():
+    """C83 (EXPLORATORY, NOT PRE-REGISTERED): C76's main test in C82's fixed window (days 0-120). Same data and
+    code as C81 (step21's make_get; stand-in (b) from step22's runs; caution C39 for arm 2 and (b), C55 for
+    arm 1); only the averaging window changes. Check: with C66's window it reproduces C81's D."""
+    from scipy import stats
+    import step21_arm2_s1 as s21
+    import step22_noreaction as s22
+    import step23_arm2_s2 as s23
+    t2 = stats.t.ppf(0.975, 2)
+    nb = {"S1": dict(np.load(s22.RUNS)), "S2": dict(np.load(s22.RUN_FILES["S2"][0]))}
+    get = {sc: s23._with_nb(s21.make_get(sc), nb[sc]) for sc in ("S1", "S2")}
+
+    def mc(sc, kind, seeds, w):
+        if w == "a":
+            return s23._mean_caution(get[sc], kind, seeds)
+        cau = get[sc](kind, "caution", seeds)[:, :FIXED_WINDOW]
+        assert np.isfinite(cau).all(), (sc, kind)
+        return cau.mean(1)
+
+    c81 = json.load(open(s23.OUT_JSON))["partE2"]
+    c82 = json.load(open(OUT_JSON))
+    name = {"arm2": "arm 2", "nb": "stand-in (b)", "arm1": "arm 1"}
+    out = {}
+    print("C83 — EXPLORATORY, NOT PRE-REGISTERED. C76's main test with C82's fixed window (days 0-120) in place of "
+          "C66's (days with end-of-day E + I > 0). Delta(s) = S2 - S1, same seed; D(s) = Delta_arm2(s) - Delta_b(s), "
+          "seeds 0-2; SE = SD / sqrt(n). C76 grading: beyond 2 SE weak, beyond 4.30 SE clear, within 2 SE none.")
+    for w, lab in (("a", "C66 window (check: = C81)"), ("b", "FIXED WINDOW, days 0-120")):
+        print(f"\n  {lab}:")
+        dl, res = {}, {}
+        for kind in ("arm2", "nb", "arm1"):
+            s1, s2 = mc("S1", kind, SEEDS3, w), mc("S2", kind, SEEDS3, w)
+            dl[kind] = s2 - s1
+            m, se, n = ms(dl[kind])
+            print(f"    {name[kind]:13s} S1 " + " ".join(f"{v:.4f}" for v in s1) + " | S2 " + " ".join(f"{v:.4f}" for v in s2)
+                  + " | Delta " + " ".join(f"{v:+.4f}" for v in dl[kind]) + f" | mean {m:+.4f} +/- {se:.4f} (n {n})")
+            res[kind] = dict(S1=s1.tolist(), S2=s2.tolist(), delta=dl[kind].tolist(), mean=m, se=se, n=n)
+        D = dl["arm2"] - dl["nb"]
+        m, se, n = ms(D)
+        t = abs(m) / se
+        gr = s23.grade(t, t2)
+        direction = ("arm 2's caution falls MORE than the stand-in's (D < 0)" if m < 0 else
+                     "arm 2's caution falls LESS than the stand-in's (D > 0)")
+        print("    D(s) " + " ".join(f"{v:+.4f}" for v in D) + f" | mean D {m:+.4f}, SE {se:.4f}, n {n}, |mean D|/SE "
+              f"{t:.2f} vs 2 and {t2:.2f} -> {gr}" + ("" if gr.startswith("no") else f": {direction}"))
+        res["D"] = dict(D=D.tolist(), mean=m, se=se, n=n, t=t, grade=gr)
+        if w == "a":
+            assert np.allclose(D, c81["D|0"]["D"], rtol=0, atol=1e-15), "C81's D not reproduced"
+            print("    check: D(s) equals C81's for all three seeds")
+        out[w] = res
+    print("\n  REFERENCE, seeds 0-9, same windows:")
+    ref = {}
+    for kind in ("nb", "arm1"):
+        for w, lab in (("a", "C66 window"), ("b", "days 0-120")):
+            d = mc("S2", kind, SEEDS10, w) - mc("S1", kind, SEEDS10, w)
+            m, se, n = ms(d)
+            print(f"    {name[kind]:13s} {lab:11s} Delta " + " ".join(f"{v:+.4f}" for v in d)
+                  + f" | mean {m:+.4f} +/- {se:.4f} (n {n}; |mean|/SE {abs(m) / se:.2f})")
+            ref[f"{kind}|{w}"] = dict(delta=d.tolist(), mean=m, se=se, n=n)
+    assert np.isclose(ref["arm1|b"]["mean"], c82["part1"]["b"]["delta"]["mean"], rtol=0, atol=1e-15)
+    assert np.isclose(ref["arm1|a"]["mean"], c82["part1"]["a"]["delta"]["mean"], rtol=0, atol=1e-15)
+    assert np.isclose(ref["nb|a"]["mean"], c81["nb_delta_10"]["mean"], rtol=0, atol=1e-15)
+    print("    check: arm 1 equals C82 (both windows); stand-in (b) in C66's window equals C81's information value")
+    out["reference_0_9"] = ref
+    json.dump(out, open(C83_JSON, "w"), indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+    print(f"\nwritten {os.path.relpath(C83_JSON, ROOT)}")
+
+
 def score():
     out = {}
     part1_3(out)
@@ -734,3 +804,5 @@ if __name__ == "__main__":
         score()
     if "--figures" in sys.argv:
         figures()
+    if "--c83" in sys.argv:
+        c83()
