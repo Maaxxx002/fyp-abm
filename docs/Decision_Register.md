@@ -5424,6 +5424,129 @@ entry. Command: `py -3.14 experiments/step24_c82_caution.py --c83`. Log: `result
   length confound but not the difference in timing. [Speculation] Whether that matters for D is untested.
 - C81's pre-registered result stands; a dated note was added to C81.
 
+**C84 — Model comparison across Qwen model sizes (A75 (3); supervisor, Meeting 5: the same prompts, different
+models, as Haiku vs Sonnet vs Opus). PRE-REGISTRATION, written 12 Dec 2026 before any comparison call.
+Descriptive only: no pass/fail.**
+
+*Part A — availability, run 12 Dec 2026* (Max approved at most 3 calls, about $0.001).
+- Command: `py -3.14 experiments/step25_model_compare.py --check`. Ledger:
+  `results/model_compare/availability/requests.jsonl` (2 lines); `run.json`; `check.log`.
+- One raw request per model, with no A61 or transport retry, using the first model-check prompt (`early0`,
+  SHA-256 `ae55f3d9dc1a1f87…`).
+- The client and A79 settings are unchanged; only the model name differs. `QwenArm2` gains an optional
+  `model` argument whose default is qwen3.8-flash, so arm-2 requests and their recorded settings are
+  unchanged (`tests/test_qwen_client.py` and `tests/test_model_check.py`: 10/10 pass). An offline run with a
+  fake client checked the models and settings sent before the live requests.
+- **qwen3.8-plus: not available.** HTTP 404, code `model_not_found`, "Model not exist." It is not on the
+  pricing page either.
+- **qwen3.8-max: available, thinking off.**
+  - HTTP 200; model returned "qwen3.8-max".
+  - Reply "A=5, B=10, C=85": valid at the first attempt (A64); finish "stop"; 0.85 s.
+  - Reasoning text 0 characters, `completion_tokens_details` null, 13 completion tokens.
+  - Tokens in 306 (flash: 319 for the same prompt).
+- *Listed prices,* US$ per million input / output tokens (Model Studio pricing page,
+  https://www.alibabacloud.com/help/en/model-studio/model-pricing, read 12 Dec 2026 through a page fetch; no
+  last-updated date shown):
+  - qwen3.8-max: $2 / $6 International; $1.650 / $4.951 Global.
+  - qwen3.8-flash: $0.15 / $0.47 International (= C57); $0.113 / $0.382 Global. The Global pair is the
+    second price pair this register has used since C71.
+  - qwen3.8-plus: not listed.
+- *Cost of Part A:* qwen3.8-max $0.00069 International ($0.00057 Global); the 404 returned no token usage. One
+  of the 3 approved calls is unused. Token Plan Credits: not available (as before).
+
+*Models.*
+- qwen3.8-flash is the reference: its existing repeats only, **no new flash calls**.
+- qwen3.8-max is the new model.
+- qwen3.8-plus does not exist on the endpoint. **Whether to use a mid-size model in its place, and which, is
+  Max's decision; not made here.** Candidates listed on the same page (International, per million in / out):
+  `qwen-plus` $0.4 / $1.2 (non-thinking output, ≤ 256K tier), `qwen3.8-27b` $0.5 / $3, `qwen3.5-plus` $0.4 /
+  $2.4. A chosen model is added by a dated note before its calls, with this design unchanged, after one
+  availability request.
+- Not decided here: whether the key owner's approval (A76, C79) covers these requests.
+
+*Prompts: 34, frozen v2.* Both files are hash-checked, and every prompt is re-rendered with the v2 renderer and
+compared before sending (`step17.load_situations`, as C62). Per-prompt SHA-256 are in the files
+(`prompt_sha256`); their first 16 hex digits are given below.
+- **The 20 model-check prompts** = the repeat-pilot situations: `results/pilot/situations_repeat.json`, SHA-256
+  `8ce24dc03aee1340e407485c3c223e81f041c61c82b47a74ea637601d7f327c0`.
+  - Flash reference: C62 step 3c, 20 repeats each (`results/pilot/step3c/run.json`).
+  - early0 `ae55f3d9dc1a1f87`, early1 `e90f7a6bdbce03f8`, early2 `935dc6727af38360`, early3
+    `2aaedadcc244cd19`, rising0 `79bdd031f79be72d`, rising1 `6481f56df5b95db9`, rising2 `c85693c80b03c829`,
+    rising3 `0ca18bd3af81cd9b`, peak0 `67ef7ab9293d86bb`, peak1 `963c9631bc97e400`, peak2 `2be652da1c6c5bdf`,
+    peak3 `5dd5ed66144b5762`, falling0 `f188eafd19a19f0f`, falling1 `7ee09c1d1b7ee7b5`, falling2
+    `3115a44384f9abea`, falling3 `0a40d24147cc2cbf`, late0 `6038735d82ab5bad`, late1 `252dd7df61ddb203`, late2
+    `c24eac3412af1334`, late3 `17448b0c418a6e7c`.
+- **The 14 A62 situations:** `results/pilot/situations_a62.json`, SHA-256
+  `5ba91ee7bf9e31121f7398a9f4696928030b3f842730f5e62d88a693b8a50f70`.
+  - Flash reference: C63's 20 fresh repeats each (`results/pilot/step3a_rescore/run.json`). C62's 3 earlier
+    step-3a repeats are not used.
+  - D0_b2 `6607a769c13c4922`, D0_b8 `18e80ffd505c14f7`, D4_b2 `95a0041e52096df5`, D4_b8 `234d42a90ac8e308`,
+    D15_b2 `ec5708ba63cd1e1c`, D15_b8 `9a2b6118d40d9654`, D63_b2 `43d657f0339ec005`, D63_b8
+    `fe4265b2b28b5700`, D125_b2 `e9b65d1cd69b1e5b`, D125_b8 `f630438e3239af56`, Trise_b2 `a346cd640da6fdfa`,
+    Trise_b8 `8a700236a92d0036`, Tfall_b2 `d81b52717c80af37`, Tfall_b8 `37901ee91f64562d`.
+- The model checks' single flash replies (C68, C77) are not used either.
+
+*Design.*
+- **10 repeats per prompt for each new model = 340 decisions.**
+- Order: `numpy.random.default_rng(20261212).permutation(340)` over the (prompt, repeat) pairs, listed prompt
+  by prompt. Concurrency 4.
+- **Same settings:** the unchanged client with A79's settings (temperature 0.7, top_p 0.8, presence_penalty
+  1.5, `extra_body` enable_thinking False and top_k 20), max_tokens 1024, no system prompt; only the model
+  name differs.
+- Retries: A61's (up to 2 after an invalid reply) and the client's transport retries, as in the pilot.
+- **Hard cap: 374 requests per model** (340 + 10%), counted in `results/model_compare/<model>/requests.jsonl`.
+- Every reply is stored: the ledger, its responses file and `run.json`. If the cap is reached, the model's run
+  stops; unanswered decisions are reported, not re-sent.
+
+*Measures, per model.* Flash uses its 20 reference repeats per prompt; a new model its 10.
+1. *Validity:*
+   - decisions valid at the first attempt ÷ decisions (A64);
+   - retries, fallbacks and transport errors;
+   - reasoning text characters and reasoning-token details on every reply;
+   - finish reasons and the model name returned.
+2. *Per prompt:* mean stay-home share A and mean caution A + B (= 1 − P(normal), the A62 checks' c) over
+   valid replies, with n.
+3. *Spread across repeats:* per prompt, the SD (ddof 1) of A and of A + B, summarised as the mean and the
+   median over the 34 prompts. Flash's SDs rest on 20 repeats, the new model's on 10.
+4. *A62 effects,* computed exactly as in the A62 checks (C59/C63: `step17.score_3a` and `diff_se` on the 14
+   A62 situations):
+   - death level, (i): c(D125) − c(D0), bands 2 and 8;
+   - age, (ii): c(band 8) − c(band 2) in each of the 7 histories, and how many of the 7 are ≥ 0;
+   - rising vs falling, (iii): c(Trise) − c(Tfall), bands 2 and 8.
+   - Each is a difference in mean caution with SE = √(s₁²/n₁ + s₂²/n₂). Each effect's difference between
+     models (new − flash) is also given, with SE = √(SE_new² + SE_flash²). These are described, not passed or
+     failed.
+5. *Agreement with flash* across the 34 prompts:
+   - Pearson and Spearman correlation of per-prompt mean caution (A + B), new model vs flash; the same for
+     mean A;
+   - the mean over prompts of (new − flash), in A + B and in A.
+6. *Cost per call:* mean prompt and completion tokens per request × the listed prices (International and
+   Global); the run's total.
+7. *Chart for the slides* (PNG in `results/model_compare/`):
+   - mean caution per prompt for each model, with prompts ordered by flash's caution;
+   - the death-level effect (i) per model and band, with ±1.96 SE bars.
+
+*Predictions (Claude Code), [Speculation]:*
+- qwen3.8-max is valid at the first attempt on ≥ 339 of 340 (high), and reasoning text is 0 on every reply
+  (high).
+- Per-prompt mean caution correlates with flash's at Pearson r ≥ 0.8 (medium): the current action and the
+  death figures drive both models.
+- Mean caution over the 34 prompts differs from flash's by less than 0.10 (medium). Max is lower (low-medium,
+  about 55%): its one check reply gave 0.15, against flash's 0.198 on that prompt.
+- Max's spread across repeats is smaller: its mean per-prompt SD of A + B is below flash's (medium).
+- Death level: max's D125 − D0 is positive in both bands (medium-high) and larger than flash's (low-medium).
+- Age: band 8 ≥ band 2 in at least 6 of the 7 histories (medium).
+- Rising vs falling: max's Trise − Tfall > 0 in both bands (low-medium; flash showed none, C63).
+- Cost: about $0.0007 per call at International prices, about 13 times flash's (high).
+
+*Planned calls and cost (`--plan`, log `results/model_compare/plan.log`):*
+- **qwen3.8-max: 340 calls, cap 374.** Per call $0.000688 International / $0.000567 Global (input tokens =
+  flash's per-prompt count − 13, as measured on early0; output 13.5). $0.234 / $0.193 for 340; at most $0.257
+  / $0.212 at the cap.
+- No new flash calls.
+- Mid-size candidates, for Max's decision only (same token estimate, International): qwen-plus about $0.047,
+  qwen3.8-27b about $0.065, qwen3.5-plus about $0.052 for 340 calls.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

@@ -111,10 +111,11 @@ class Ledger:
 
 
 class QwenArm2:
-    def __init__(self, client, max_requests, ledger_path, sleep=time.sleep, max_tokens=MAX_TOKENS):
+    def __init__(self, client, max_requests, ledger_path, sleep=time.sleep, max_tokens=MAX_TOKENS, model=MODEL):
         self.client, self.max_requests, self.sleep = client, max_requests, sleep
         self.max_tokens = max_tokens                       # arm 3 uses 8192 (C59 step 3b)
-        self.settings = dict(SETTINGS, max_tokens=max_tokens)
+        self.model = model                                 # only the C84 model comparison passes another model
+        self.settings = dict(SETTINGS, max_tokens=max_tokens, model=model)
         self.ledger = Ledger(ledger_path)
         self.requests = []          # this session's request records, in completion order
 
@@ -132,7 +133,7 @@ class QwenArm2:
         t0 = time.perf_counter()
         try:
             raw = self.client.chat.completions.with_raw_response.create(
-                model=MODEL, messages=[{"role": "user", "content": prompt}], max_tokens=self.max_tokens,
+                model=self.model, messages=[{"role": "user", "content": prompt}], max_tokens=self.max_tokens,
                 **SAMPLING, extra_body=EXTRA_BODY)
             r = raw.parse()
             rec["seconds"] = time.perf_counter() - t0
