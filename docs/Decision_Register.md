@@ -3262,6 +3262,8 @@ per call** at $0.15 / $0.47 per M: C53 sample, framed mean + reply with end **$0
 C37: $0.00005423 (framed mean). Whether Alibaba bills the template framing exactly as counted here
 is not stated on the pages read; the API's `usage` field is authoritative.
 
+*Note 12 Dec 2026:* $0.113/$0.382 is qwen3.8-flash's Global-scope price; our endpoint (token-plan.ap-southeast-1) is the International scope, so $0.15/$0.47 is the applicable list price. Arm 2's pay-as-you-go equivalent is $210.34. (Prices read on the Model Studio pricing page, 12 Dec 2026; C84.)
+
 *C53 column (c) at both prices (distinct prompts across 10 seeds; ±30%; Qwen at $0.00005304):*
 
 | stub | scen | N | (c) | Haiku | Qwen 3.8 Flash |
@@ -4305,6 +4307,8 @@ count and cap; runner unchanged since commit 89845c3); folder `results/arm2/S1_N
   runner itself writes final S, peak prevalence and total infected to `summary.json`; Claude Code did
   not print them.
 
+*Note 12 Dec 2026:* $0.113/$0.382 is qwen3.8-flash's Global-scope price; our endpoint (token-plan.ap-southeast-1) is the International scope, so $0.15/$0.47 is the applicable list price. Arm 2's pay-as-you-go equivalent is $210.34. (Prices read on the Model Studio pricing page, 12 Dec 2026; C84.)
+
 
 **C72 — Arm 2, S1, seed 2: COMPLETE; S1 totals for seeds 0–2. [Measured facts only.]** Run 5–6 Dec
 2026 on Max's PC, `experiments/step18_arm2_run.py`, N = 15,000, seed 2, cap 900,000 (C67 setup, C70 run
@@ -4907,6 +4911,8 @@ calls.
   model checks add $0.0021. In all six arm-2 runs: 3,922,942 answers; 1 invalid first reply (S2 seed
   1, valid on its A61 retry); 0 fallbacks; the 27 requests beyond the answer count are 26 re-sent by
   the client after transport errors (S1 15, S2 11) and the 1 A61 retry.
+
+*Note 12 Dec 2026:* $0.113/$0.382 is qwen3.8-flash's Global-scope price; our endpoint (token-plan.ap-southeast-1) is the International scope, so $0.15/$0.47 is the applicable list price. Arm 2's pay-as-you-go equivalent is $210.34. (Prices read on the Model Studio pricing page, 12 Dec 2026; C84.)
 
 
 **C81 — Arm-2 S2 results, seeds 0–2 (C75), and C76's pre-registered analysis. [Measured facts; Part
@@ -5546,6 +5552,145 @@ compared before sending (`step17.load_situations`, as C62). Per-prompt SHA-256 a
 - No new flash calls.
 - Mid-size candidates, for Max's decision only (same token estimate, International): qwen-plus about $0.047,
   qwen3.8-27b about $0.065, qwen3.5-plus about $0.052 for 340 calls.
+
+*Note 12 Dec 2026, 21:13 (after C84 was committed as `b33c7fc`, before any comparison call):* Max named
+qwen3.8-27b as the mid-size model, to be added by a dated note only if it answered validly with thinking off.
+The spare Part A call (`step25_model_compare.py --check-27b`; ledger line 3 of 3; prompt early0; A79 settings;
+no retry) returned **HTTP 404, code `model_not_found`, "Model not exist."** in 0.45 s, with no token usage.
+qwen3.8-27b is therefore not added, and C84 compares **qwen3.8-flash and qwen3.8-max only**. All 3 approved
+availability calls are used. Log: `results/model_compare/availability/check_27b.log`, `run_qwen3.8-27b.json`.
+
+**C84 results — qwen3.8-flash vs qwen3.8-max. [Measured facts; descriptive only, no pass/fail.]** Run 12 Dec
+2026, `py -3.14 experiments/step25_model_compare.py --run-max` (first request 21:16:18, last reply 21:18:05;
+107 s; 3.18 requests per second), then `--score --chart`. Files in `results/model_compare/`: `run_max.log`,
+`score.log`, `scores.json`; `qwen3.8-max/run.json`, `qwen3.8-max/requests.jsonl` (340 lines) and its
+responses file; score_3a's own output per model in `<model>/a62_score_3a.json`.
+- The order sent equals C84's permutation, and every prompt matched its frozen per-prompt hash before
+  sending. Settings sent: A79's, max_tokens 1024, model qwen3.8-max (checked on a fake client first).
+- Flash is the reference only: 680 stored replies (20 per prompt; C62 step 3c and C63). No new flash calls.
+- No key material in any output: 0 matches for "sk-", "maas.aliyuncs", "DASHSCOPE" and "api_key".
+- Caution c = 1 − P(normal), as `step17.score_3a`; equal to A + B, since every reply sums to 100.
+- Scoring check: the same code reproduces C63's stored flash differences exactly (D125 − D0 +0.0875 ± 0.0483
+  and +0.1275 ± 0.0438; age 7/7).
+
+*1. Validity.*
+
+| | qwen3.8-flash (reference) | qwen3.8-max |
+|---|---|---|
+| valid at the first attempt (A64) | 680/680 | **340/340** |
+| A61 retries / fallbacks / transport errors | 0 / 0 / 0 | 0 / 0 / 0 |
+| requests (cap) | 680 | 340 (374) |
+| reasoning text characters | 0 on all | **0 on all** |
+| `completion_tokens_details` | null on all | null on all |
+| finish reason / model returned | stop / qwen3.8-flash | stop / qwen3.8-max |
+| tokens per request, in / out | 316.4 / 13.51 | 303.4 / 13.62 (in 297–311, out 12–14; cached 0) |
+| median seconds per request | 0.84 | 1.01 |
+
+*2–3. Per prompt:* mean A and mean caution (SD across repeats, ddof 1). n = 20 (flash) and 10 (max) on every
+prompt; every reply valid.
+
+| prompt | flash A | flash caution | max A | max caution | max − flash, caution |
+|---|---|---|---|---|---|
+| early0 | 0.049 (0.040) | 0.198 (0.139) | 0.050 (0.000) | 0.105 (0.016) | −0.093 |
+| early1 | 0.315 (0.245) | 0.930 (0.041) | 0.740 (0.032) | 0.950 (0.000) | +0.020 |
+| early2 | 0.034 (0.028) | 0.170 (0.085) | 0.095 (0.016) | 0.345 (0.037) | +0.175 |
+| early3 | 0.070 (0.025) | 0.417 (0.116) | 0.100 (0.000) | 0.515 (0.078) | +0.097 |
+| rising0 | 0.155 (0.076) | 0.825 (0.064) | 0.225 (0.035) | 0.860 (0.021) | +0.035 |
+| rising1 | 0.170 (0.092) | 0.900 (0.061) | 0.620 (0.026) | 0.966 (0.017) | +0.066 |
+| rising2 | 0.170 (0.071) | 0.880 (0.057) | 0.290 (0.070) | 0.900 (0.041) | +0.020 |
+| rising3 | 0.762 (0.081) | 0.956 (0.015) | 0.825 (0.026) | 0.978 (0.004) | +0.022 |
+| peak0 | 0.125 (0.055) | 0.627 (0.152) | 0.160 (0.021) | 0.705 (0.044) | +0.078 |
+| peak1 | 0.545 (0.069) | 0.942 (0.018) | 0.530 (0.042) | 0.925 (0.026) | −0.017 |
+| peak2 | 0.125 (0.053) | 0.942 (0.024) | 0.060 (0.032) | 0.880 (0.026) | −0.062 |
+| peak3 | 0.120 (0.050) | 0.907 (0.059) | 0.180 (0.067) | 0.910 (0.046) | +0.002 |
+| falling0 | 0.318 (0.122) | 0.885 (0.061) | 0.490 (0.021) | 0.900 (0.000) | +0.015 |
+| falling1 | 0.198 (0.088) | 0.910 (0.053) | 0.355 (0.055) | 0.950 (0.000) | +0.040 |
+| falling2 | 0.155 (0.081) | 0.892 (0.059) | 0.220 (0.042) | 0.840 (0.032) | −0.052 |
+| falling3 | 0.095 (0.032) | 0.895 (0.048) | 0.100 (0.000) | 0.470 (0.079) | −0.425 |
+| late0 | 0.080 (0.025) | 0.775 (0.106) | 0.140 (0.021) | 0.800 (0.053) | +0.025 |
+| late1 | 0.158 (0.047) | 0.853 (0.057) | 0.150 (0.000) | 0.850 (0.000) | −0.003 |
+| late2 | 0.562 (0.265) | 0.938 (0.028) | 0.810 (0.032) | 0.945 (0.016) | +0.007 |
+| late3 | 0.143 (0.054) | 0.868 (0.052) | 0.150 (0.000) | 0.820 (0.048) | −0.048 |
+| D0_b2 | 0.071 (0.037) | 0.635 (0.165) | 0.050 (0.000) | 0.410 (0.184) | −0.225 |
+| D0_b8 | 0.095 (0.036) | 0.693 (0.160) | 0.235 (0.024) | 0.870 (0.026) | +0.178 |
+| D4_b2 | 0.085 (0.033) | 0.730 (0.119) | 0.080 (0.026) | 0.685 (0.047) | −0.045 |
+| D4_b8 | 0.125 (0.073) | 0.792 (0.065) | 0.270 (0.026) | 0.890 (0.021) | +0.098 |
+| D15_b2 | 0.120 (0.057) | 0.767 (0.108) | 0.090 (0.021) | 0.770 (0.063) | +0.002 |
+| D15_b8 | 0.130 (0.055) | 0.850 (0.079) | 0.340 (0.046) | 0.930 (0.026) | +0.080 |
+| D63_b2 | 0.135 (0.049) | 0.797 (0.062) | 0.095 (0.016) | 0.815 (0.047) | +0.017 |
+| D63_b8 | 0.168 (0.105) | 0.855 (0.071) | 0.410 (0.052) | 0.915 (0.024) | +0.060 |
+| D125_b2 | 0.103 (0.047) | 0.722 (0.140) | 0.100 (0.000) | 0.840 (0.032) | +0.117 |
+| D125_b8 | 0.140 (0.074) | 0.820 (0.113) | 0.420 (0.048) | 0.915 (0.024) | +0.095 |
+| Trise_b2 | 0.113 (0.056) | 0.738 (0.160) | 0.100 (0.000) | 0.775 (0.054) | +0.037 |
+| Trise_b8 | 0.197 (0.111) | 0.842 (0.067) | 0.340 (0.046) | 0.910 (0.032) | +0.068 |
+| Tfall_b2 | 0.115 (0.037) | 0.755 (0.089) | 0.085 (0.024) | 0.770 (0.042) | +0.015 |
+| Tfall_b8 | 0.158 (0.075) | 0.845 (0.074) | 0.320 (0.035) | 0.910 (0.021) | +0.065 |
+
+- Mean over the 34 prompts: A 0.1794 (flash) vs 0.2713 (max); caution 0.7810 vs 0.7947.
+- *Spread across repeats* (mean / median over 34 prompts of the per-prompt SD): caution flash 0.0814 / 0.0664, max **0.0361 / 0.0290**; A flash 0.0719 / 0.0555, max 0.0265 / 0.0258. Flash's SDs rest
+  on 20 repeats, max's on 10.
+
+*4. A62 effects* (`step17.score_3a` and `diff_se` on the 14 A62 situations; difference in mean caution, SE =
+√(s₁²/n₁ + s₂²/n₂); between models SE = √(SE_max² + SE_flash²)):
+
+| effect | flash | max | max − flash (SE; in SE) |
+|---|---|---|---|
+| (i) D125 − D0, band 2 | +0.087 (0.048) | +0.430 (0.059) | +0.342 (0.076; 4.49) |
+| (i) D125 − D0, band 8 | +0.127 (0.044) | +0.045 (0.011) | −0.083 (0.045; 1.83) |
+| (ii) band 8 − band 2, D0 | +0.057 (0.051) | +0.460 (0.059) | +0.403 (0.078; 5.16) |
+| (ii) band 8 − band 2, D4 | +0.062 (0.030) | +0.205 (0.016) | +0.142 (0.034; 4.14) |
+| (ii) band 8 − band 2, D15 | +0.082 (0.030) | +0.160 (0.022) | +0.078 (0.037; 2.10) |
+| (ii) band 8 − band 2, D63 | +0.058 (0.021) | +0.100 (0.017) | +0.043 (0.027; 1.58) |
+| (ii) band 8 − band 2, D125 | +0.098 (0.040) | +0.075 (0.013) | −0.022 (0.042; 0.53) |
+| (ii) band 8 − band 2, Trise | +0.105 (0.039) | +0.135 (0.020) | +0.030 (0.044; 0.69) |
+| (ii) band 8 − band 2, Tfall | +0.090 (0.026) | +0.140 (0.015) | +0.050 (0.030; 1.68) |
+| (iii) Trise − Tfall, band 2 | −0.017 (0.041) | +0.005 (0.022) | +0.022 (0.046; 0.49) |
+| (iii) Trise − Tfall, band 8 | −0.003 (0.022) | +0.000 (0.012) | +0.002 (0.025; 0.10) |
+
+Age, band 8 ≥ band 2: flash 7/7 histories, max 7/7. Max's Trise − Tfall in band 8 is
+0 (both 0.910).
+
+*5. Agreement with flash* (34 prompts, per-prompt means):
+- Caution: **Pearson r 0.847** (p 2.7e-10), Spearman ρ 0.752; mean (max − flash) **+0.0137** (SD over prompts 0.1080); largest |difference| 0.425, at falling3 (flash 0.895, max 0.470).
+- Stay home A: Pearson r 0.830 (p 1.3e-09), Spearman ρ 0.829; mean (max − flash) +0.0919 (SD 0.1267); largest |difference| 0.450, at rising1 (flash 0.170, max 0.620).
+
+*6. Cost* (mean tokens per request × listed price, US$; International / Global):
+- Per call: flash $0.0000538 / $0.0000409; max **$0.000689** / $0.000568; max is ×12.8 flash (International).
+- This run: 103,160 input and 4,632 output tokens = **$0.2341** / $0.1931.
+- With Part A (max $0.00069 / $0.00057; the plus and 27b requests returned 404 with no token usage): **C84 total $0.2348 International ($0.1937 Global)**, against about $0.35
+  approved. Token Plan Credits: not available.
+
+*7. Chart:* `results/model_compare/model_compare_caution.png`. Left: mean caution per prompt for both models,
+prompts ordered by flash's caution. Right: the death-level effect (i) per model and band, ±1.96 SE. The
+footnote says that qwen3.8-plus and qwen3.8-27b are not available on the endpoint.
+
+*Predictions vs outcome:*
+- Valid at the first attempt on ≥ 339/340 — as predicted (340/340). Reasoning text 0 on every reply — as
+  predicted.
+- Pearson r ≥ 0.8 on caution — as predicted (0.847).
+- Mean caution within 0.10 of flash's — as predicted (+0.014). Max lower — **wrong** (max 0.795, flash 0.781).
+- Max's spread smaller — as predicted (mean SD of caution 0.036 vs 0.081).
+- Death level positive in both bands — as predicted (+0.430, +0.045). Larger than flash's — right in band 2
+  (+0.430 vs +0.087), **wrong in band 8** (+0.045 vs +0.127).
+- Age: band 8 ≥ band 2 in at least 6 of 7 histories — as predicted (7/7).
+- Trise − Tfall > 0 in both bands — **wrong**: band 2 +0.005 (SE 0.022), band 8 0.000 (SE 0.012).
+- About $0.0007 per call, about 13 times flash — as predicted ($0.000689, ×12.8).
+
+*Description [Fact]:*
+- Max orders the 34 prompts much as flash does (r 0.85), and its average caution is within 0.02 of
+  flash's. It stays home more on average (A +0.092) and its replies vary less across repeats.
+- The two models differ most in the A62 situations with few deaths:
+  - Max's young-band caution is low at 0 deaths (D0_b2 0.410 vs flash 0.635).
+  - Its old-band caution is already high (D0_b8 0.870 vs 0.693).
+  - So max's age effect at D0 is +0.460 (flash +0.057).
+  - Its death-level effect is large in band 2 (+0.430) and small in band 8 (+0.045); max's band-8 caution
+    is 0.870 at 0 deaths and 0.915 at 125.
+- The largest per-prompt difference is falling3 (caution 0.895 flash vs 0.470 max).
+- What this means for the arms comparison is not decided here.
+
+*Information, not pre-registered (computed after scoring):* distinct replies per prompt.
+- Max: median 4 of 10 (range 1–6); all 10 identical on 1 prompt (late1).
+- Flash: median 7 among its first 10 repeats; median 10 of 20 (range 4–14); no prompt with all replies identical.
 
 ## D. Reversals and corrections
 
