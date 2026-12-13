@@ -11,8 +11,8 @@ Labels: **[Fact]** verified · **[Speculation]** with confidence · **[Suggestio
 
 ## 1. Design principles
 
-**P1 — One canonical vector, four consumers.** A single typed numeric structure is produced by
-the simulator each time an agent in arms 2–4 decides. Arms 3 and 4 read the structure. Arm 2
+**P1 — One canonical vector, three consumers.** A single typed numeric structure is produced by
+the simulator each time an agent in arms 2–3 decides. Arm 3 reads the structure. *[13 Dec 2026: was "four consumers", "arms 2–4" and "Arms 3 and 4 read"; arm 4 dropped, register A83.]* Arm 2
 reads a deterministic text rendering of the same structure. Arm 1 (CBF) has no discrete decision
 points: it runs CBF's continuous per-sub-step rates on the same world signals (register A37,
 A41). Nothing reaches any arm that is not in the vector.
@@ -204,7 +204,7 @@ money is spent on arm 2**:
 > perception vector at every decision point, and count distinct states.
 
 (Arm 1 has no discrete decision points under A37/A41; read "decision point" as one per day per
-never-ill agent, the agents who would be asked in arms 2–4.)
+never-ill agent, the agents who would be asked in arms 2–3.) *[13 Dec 2026: was "arms 2–4"; arm 4 dropped, register A83.]*
 
 That is the measurement that decides whether caching is worth building. Do it before
 committing the arm-2 budget, not after.
@@ -218,7 +218,7 @@ but does not vanish] Multinomial sampling of 1,000 agents
 from New York's age structure gives a mean IFR of 0.970% with SD 0.057% — a 5.9% relative
 swing, because 60+ agents are 22.7% of the population but produce 88.3% of deaths, and the
 80+ band is only 42 agents. Quota sampling removes this noise entirely at no cost, and a frozen
-population is required anyway so that all four arms face identical agents.
+population is required anyway so that all three arms face identical agents. *[13 Dec 2026: was "all four arms"; arm 4 dropped, register A83.]*
 
 ### Step 1 — age (sourced)
 
@@ -293,7 +293,7 @@ must concede into a number you already measured.
 | 1 | Exact prompt wording | sketch only; needs drafting and a pilot |
 | 2 | Number of bins per dynamic field | provisional; settle with the §5 state-count run |
 | 3 | Persona count | still open — the distributions above may make explicit personas redundant |
-| 4 | Re-decision cadence *p* | p = 0.3/day provisional for arms 2–4, unsourced (A41); sweep p ∈ {0.1, 0.3, 1} with **arm 3** once built, not arm 1 or a stand-in (E2). Arm 1 keeps continuous rates |
+| 4 | Re-decision cadence *p* | p = 0.3/day provisional for arms 2–3 *[13 Dec 2026: was "arms 2–4"; arm 4 dropped, register A83.]*, unsourced (A41); sweep p ∈ {0.1, 0.3, 1} with **arm 3** once built, not arm 1 or a stand-in (E2). Arm 1 keeps continuous rates |
 | 5 | Scenario definitions (the three runs) | not yet specified anywhere |
 
 ⚠️ Item 3 deserves attention. Steps 1–4 above already generate heterogeneous agents from a

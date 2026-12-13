@@ -97,6 +97,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A81 | **If m = 3 fails A78:** use the smallest m that passes, with min(m, k) calls for a prompt shared by k agents (never more calls than agents). Report Σ min(m, k) over C53's runs for m = 1, m = 3 and the chosen m | [Decision, Max, 27 Nov 2026] |
 | A82 | **Arm-2 reuse stays at m = 3 everywhere.** The variant with m = 3 for stay-home groups only and m = 1 for all others (C66 Part C: ×1.088 / ×1.442 of one answer per prompt) is **not adopted** | [Decision, Max, 1 Dec 2026] A78/A81 decided m = 3 on the repeat pilot (C62); C64 and C66 Part C were information only |
 | A83 | **Arm 4 is dropped from the report.** The project compares arms 1–3 against the referent. The arm-4 stretch goal (a model distilled from arm 2's logs) is not built. **Supersedes A18.** Where the register or a spec says "four arms" or "arms 2–4", read arms 1–3 and arms 2–3 | [Decision, Max, 2 Dec 2026] Recorded 13 Dec 2026 |
+| A84 | **E24 and E26 are reported under both the 28-day and the 7-day death signal, side by side, with neither as the main one.** The report says that the 28-day version was defined first (E24 as implemented in C39; E26, C46/C50), when agents read a 28-day signal (A8), and that the 7-day version matches what agents read now (A71). Where a verdict or grade differs between the two (C87: rule 1's E26 in S3; 10 of the 30 E24 grades; the sign of arm 2 − rule 3 in S2), the difference is reported as a finding about the measure itself | [Decision, Max, 13 Dec 2026] Evidence C87. Recorded 13 Dec 2026 |
 
 ## B. Sources — extraction status
 
@@ -6109,19 +6110,32 @@ run stopped while loading the cases, before scoring anything.
 - The ceiling verdicts cannot flip: they fail (ii) with caution constant at 1, so E24 is undefined under any
   signal.
 
-*Note 13 Dec 2026, 19:50 (+08:00), after the second run, before any C87 result was written:* that run printed
-"REBUILD ACCEPTED: False" because of a mistake in my own ceiling identity check.
-- The C31 ceiling cache was written at C46, before the C49 whole-agent fix. Its caution is the old fractional
-  value: in S1, 252 of 18,000 finite days hold 1.0000000000000002 or 0.9999999999999999 where the fresh run gives
-  1.0.
-- My check compared the fresh caution with that raw value. It should have used the value after
-  `step8.convert`, as the rule-2 check and C50 itself do.
-- Against the converted value, the fresh caution is bit-identical on all 600 days of all 60 runs. Prevalence,
-  exposed, S and the awareness signal were already bit-identical.
-- Both conditions Max set were met in that run: the 28-day signal matched on every active day of every run, and
-  every C50 known-case row was reproduced.
-- The ceiling rows were scored on the converted caution in both runs, so no number changes. The check is
-  corrected and the script re-run. The results below come from that third run.
+*Note 13 Dec 2026, 19:50 (+08:00), written after the second run and before the third (reworded 21:50 at Max's
+request: the first wording said "before any C87 result was written", which hid that the second run had already
+scored every case):*
+- **What the second run computed and printed.** It ran to the end:
+  - it re-ran the ceilings and rule 2, and scored all 30 cases under both signals;
+  - it printed every check, the reproduction list, the full side-by-side table, the 30 comparisons and the
+    changes list, and saved them to `c87.log` and `c87.json`;
+  - it also printed "REBUILD ACCEPTED: False".
+- **I saw every result value before writing this note.** The run's whole output was on screen, including the
+  table, the comparisons and the changes list.
+- **Why it printed False: a mistake in my own ceiling identity check.**
+  - The C31 ceiling cache was written at C46, before the C49 whole-agent fix. Its caution is the old fractional
+    value: in S1, 252 of 18,000 finite days hold 1.0000000000000002 or 0.9999999999999999 where the fresh run
+    gives 1.0.
+  - My check compared the fresh caution with that raw value. It should have used the value after
+    `step8.convert`, as the rule-2 check and C50 itself do.
+  - Against the converted value, the fresh caution is bit-identical on all 600 days of all 60 runs. Prevalence,
+    exposed, S and the awareness signal were already bit-identical.
+- Both conditions Max set were met in the second run: the 28-day signal matched on every active day of every
+  run, and every C50 known-case row was reproduced.
+- **The fix changed no number.** The ceiling rows were scored on the converted caution in both runs. After the
+  third run I compared it with the second:
+  - the logs differ only in this check's line and the acceptance line (timings aside);
+  - in `c87.json`, the rows, comparisons, changes list, per-run values and reproductions are identical, and only
+    this check (renamed, False → True) and the acceptance flag differ.
+- The results below come from that third run.
 
 **C87 results. [Measured facts.]** Run 13 Dec 2026, 19:50, `py -3.14 experiments/step26_methods.py --e26` (third
 run, after the 19:46 and 19:50 notes). The 60 ceiling and 90 rule-2 runs at N = 3,000 were re-run first (about 14 s).
@@ -6270,6 +6284,8 @@ Then 386 runs in 30 cases were scored under both signals (about 20 s). No API ca
   - Qwen rule 2 also fails under both: (iii) is met in 3, 0 and 3 runs of 10 (S1–S3).
 - **Not decided here:** which signal the report's E24 and E26 should use. The N = 15,000 agents read the 7-day
   signal; E24 and E26 were defined on the 28-day signal. This is a design question for Max (CLAUDE.md).
+  *Note 13 Dec 2026:* decided by Max: report both signals side by side, neither as the main one
+  (A84).
 
 *Predictions vs outcome:*
 - Every rebuild accepted — **as predicted**, once my ceiling check was corrected (19:50 note).

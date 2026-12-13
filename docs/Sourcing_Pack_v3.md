@@ -284,7 +284,7 @@ note that it says nothing either way about your diversity metric.
 |---|---|---|
 | Number of venues | 1 | One transmission process to parameterise; smallest model carrying the mechanism |
 | Agent count N | 3,000 (register A7/A30) | **Empirically defended** — measured floor, see Part 5 and register C5/C7/D3 |
-| Re-decision cadence | p ≈ 0.3/day | Provisional for arms 2–4 (register A41); sweep with arm 3 once built, not arm 1 (E2); report sensitivity. Arm 1 keeps CBF's continuous rates |
+| Re-decision cadence | p ≈ 0.3/day | Provisional for arms 2–3 *[13 Dec 2026: was "arms 2–4"; arm 4 dropped, register A83.]* (register A41); sweep with arm 3 once built, not arm 1 (E2); report sensitivity. Arm 1 keeps CBF's continuous rates |
 | Persona count | TBD | Minimalism plus the diversity metric — report, don't assert |
 
 The general answer remains ablation. Every remaining feature now has a source, so the ablation
