@@ -5,13 +5,14 @@ anything here conflicts with it, the register wins and this file should be corre
 
 ## What this project is
 
-NTU Final Year Project comparing four ways of encoding agent decision-making in an epidemic
-ABM, measured against an external referent that sits outside all four arms.
+NTU Final Year Project comparing three ways of encoding agent decision-making in an epidemic
+ABM, measured against an external referent that sits outside all three arms (arm 4 dropped,
+register A83).
 
 - **Arm 1** — rule-based (Gozzi's CBF)
 - **Arm 2** — an LLM makes each decision
 - **Arm 3** — an LLM writes the decision function once, with no simulation data
-- **Arm 4** — a model distilled from arm 2's logs (stretch goal; may be dropped)
+- ~~**Arm 4** — a model distilled from arm 2's logs~~ — **dropped** by Max on 2 Dec 2026 (register A83)
 - **Referent** — Weitz et al. 2020 signature: awareness-driven behaviour shifts epidemics away
   from a single peak. Not an arm. Measured as the shift *relative to a no-behaviour control*.
 
@@ -29,7 +30,7 @@ never stay home) and is bit-identical to `run_cbf_behaviour` (C31).
 
 1. **Never invent a parameter value.** Every constant traces to `docs/Sourcing_Pack_v3.md`.
    If a value is needed that isn't there, stop and say so rather than picking a plausible number.
-2. **All four arms read the same `Perception` dataclass.** Arm 2 reads a deterministic text
+2. **All three arms read the same `Perception` dataclass.** Arm 2 reads a deterministic text
    rendering of it. The renderer is total — every field appears exactly once, covered by a test.
 3. **Ablation = removing a field from the dataclass**, which must propagate to rule and prompt
    together. Never implement ablation separately in two places.
@@ -51,7 +52,7 @@ never stay home) and is bit-identical to `run_cbf_behaviour` (C31).
 | Initial infected | 10 agents | register D8 — larger seeds destroy the growth phase |
 | Integration | **48 sub-steps/day**, `1 − exp(−rate·dt)` | measured convergence, register C9 (Gozzi's own default of 12 is insufficient for this model's extra H-compartment chain) |
 | R₀ / latent / infectious | 3.0 / 2 d / 6 d | Weitz Table 1 |
-| f_D | **per-agent** `IFR_10age[age_band]` (mean 0.009718); 0.01 flat only in the DDE/aggregate reference for flat-f_D checks | Gozzi; register A26 |
+| f_D | **per-agent** `IFR_10age[age_band]` (mean 0.009721 in the N = 15,000 population; 0.009718 in the N = 3,000 one); 0.01 flat only in the DDE/aggregate reference for flat-f_D checks | Gozzi; register A26 |
 | T_H | 14 d default | Weitz Fig 6 |
 | Awareness signal | **7-day rolling mean** of reported deaths for all further work (was 28-day, A24 reverted); Gozzi's one-day signal rejected | register A71, D17 |
 | Detection rate | 0.7, **plain multiplier** on realised deaths, no integer truncation (deviation from Gozzi's code) | Gozzi; register A25 |
@@ -61,7 +62,7 @@ never stay home) and is bit-identical to `run_cbf_behaviour` (C31).
 | Scenarios | S1 R₀=3/T_H=14 · S2 R₀=2 · S3 T_H=28 | `docs/Scenario_Spec.md` |
 | Actions | normal ×1 / precautions ×r=0.5 / stay home ×0, own susceptibility only | register A37, A39, A29 |
 | Who decides | never-ill agents only (not ill, not recovered, not H/D) | register A38, A42 |
-| Re-decision cadence | p = 0.3/day, arms 2–4, **provisional and UNSOURCED**; arm 1 continuous | register A41 |
+| Re-decision cadence | p = 0.3/day, arms 2–3, **provisional and UNSOURCED**; arm 1 continuous | register A41 |
 | `social_norm` | (S_normal + R)/N, CBF's exact term; wording "About X% of people in your town are going about their lives normally." | register A44, A48 |
 | LLM (arms 2, 3) | `qwen3.8-flash`, lab's Qwen account (Token Plan key, pilot only, A76/A77); every request sends temperature 0.7, top_p 0.8, presence_penalty 1.5 and `extra_body={"enable_thinking": False, "top_k": 20}`; pay-as-you-go $0.15 / $0.47 per M input / output tokens (C57). Replaces Claude Haiku 5.5 (A63) | register A72, A79 |
 | Arm-2 answer reuse | stored answers keyed by (scenario, N, seed, SHA-256 of the exact prompt, answer index); never shared between runs, so reuse is only among agents asked the same day in the same run; call estimates use C53 column (b) | register A78, A80, A81 |
@@ -90,7 +91,8 @@ once. Fails if a field is added to the dataclass and not to the renderer.
 
 ## Known unsolved problem
 
-**There is no working shape metric.** The referent is a curve shape, and every peak-referenced
+*Superseded by register A33 (frozen shape-metric list: primary M3, duration T10–90; secondary M1, wave
+count; safety net peak I and final S). The paragraph is kept for history.* **There is no working shape metric.** The referent is a curve shape, and every peak-referenced
 metric tried so far fails on stochastic output — Weitz's symmetry coefficient is undefined on
 roughly half of awareness runs, because it is measured relative to a peak and the awareness
 regime is defined by the absence of one. Peak height and final susceptible fraction are robust
@@ -106,8 +108,8 @@ the integration scheme. Register E11/G3.
 
 **Update:** switching integration schemes (12, then 24, then 48 sub-steps) did NOT close the
 oscillation discrepancy (D6) — that hypothesis is disconfirmed (register G3). Separately, D9
-shows the wave-count metric itself is unsourced and threshold-fragile even on the ODE. There is
-currently no working shape metric of any kind. Do not attempt to fix D6 by further
+shows the wave-count metric itself is unsourced and threshold-fragile even on the ODE. There was
+then no working shape metric of any kind (*superseded by A33*). Do not attempt to fix D6 by further
 integration-scheme changes; the cause is unknown.
 
 **Resolved:** the substep count is now 48, not Gozzi's default of 12 (register C9). Measured

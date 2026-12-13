@@ -35,6 +35,10 @@ distils from arm 2's logs. A single scenario cannot distinguish "captured the me
 held-out.** This makes arm 4 a genuine generalisation test rather than a fit check, and it costs
 nothing to arrange.
 
+> *Note 13 Dec 2026:* **arm 4 was dropped by Max on 2 Dec 2026 (register A83, superseding A18).** The arm-4
+> sentences above are kept as written. Elsewhere in this file, "all four arms" reads as arms 1–3 and "arms 2–4"
+> as arms 2–3. Arm 3 still writes its decision function once, with no simulation data.
+
 ## 3. The three scenarios
 
 | | S1 — Baseline | S2 — Milder | S3 — Delayed |

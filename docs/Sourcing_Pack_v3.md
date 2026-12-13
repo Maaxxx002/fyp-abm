@@ -265,7 +265,7 @@ note that it says nothing either way about your diversity metric.
 | Feature | Type | Source status |
 |---|---|---|
 | health state (S/E/I/R) | dynamic | Weitz **[Extracted]** — used by the world to decide who decides; not a perceived field in the main design (register A43) |
-| 28-day mean reported deaths (`deaths_28day_mean`; the sources smooth over 7 days, the 28-day length is register A8) | dynamic | Weitz Methods; Gozzi `D_rep`; Urmi et al. lag-0 **[Extracted]** |
+| 28-day mean reported deaths (`deaths_28day_mean`; the sources smooth over 7 days, the 28-day length is register A8) | dynamic | Weitz Methods; Gozzi `D_rep`; Urmi et al. lag-0 **[check]** **[Extracted]** ⚠️ *Flag 13 Dec 2026 (register A8 and C7 notes):* Weitz Methods does not source the smoothing: Weitz's agents react to the current death rate, δ(t) = γ_H·H(t) (D10), and the paper's 7-day average is applied to mobility data. That reading of the paper is still to be checked against the PDF. Gozzi's `D_rep` is yesterday's deaths, not a mean (A24); line 107 above prints `D_rep(t−1)`. So "the sources smooth over 7 days" is not supported by Weitz or Gozzi. The Urmi et al. citation is left as it was, marked [check]. The flag applies equally to `deaths_7day_mean` (register A71, A74) |
 | the same 28-day mean 7 days earlier (`deaths_28day_mean_7d_ago`, register A47) | dynamic | **[Unsourced]** horizon |
 | cumulative reported deaths | dynamic | Weitz model C `D_c`; Gozzi EFB long-term term **[Extracted]** |
 | social norm = `(S_normal + R)/N` (register A44; a share NOT taking precautions — LLM wording open, E22) | dynamic | CBF relaxation `(S+R)/N` **[Extracted]** |

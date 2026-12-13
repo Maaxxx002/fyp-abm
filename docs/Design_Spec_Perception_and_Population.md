@@ -67,7 +67,7 @@ class Perception:
 | ~~`own_health`~~ | observation model, §2a | **Not in the main design (A43)**: constant `never_ill` for every deciding agent under A38 + A42. Kept in code for variant A (E21) |
 | `current_action` | world state, not a determinant (A40) | **[Unsourced]** — needed so a re-asked agent knows its current choice; arm 1 ignores it |
 
-| `deaths_28day_mean` | smoothing sourced (Weitz Methods, Gozzi `D_rep`, Urmi lag-0); **28-day length is a finite-population correction, not sourced** | partly sourced |
+| `deaths_28day_mean` | smoothing sourced (Weitz Methods, Gozzi `D_rep`, Urmi lag-0 **[check]**); **28-day length is a finite-population correction, not sourced** ⚠️ *Flag 13 Dec 2026 (register A8 and C7 notes):* Weitz Methods does not source the smoothing: Weitz's agents react to the current death rate, δ(t) = γ_H·H(t) (D10), and the paper's 7-day average is applied to mobility data. That reading of the paper is still to be checked against the PDF. Gozzi's `D_rep` is yesterday's deaths, not a mean (A24). The Urmi citation is left as it was, marked [check]. The flag applies equally to `deaths_7day_mean` (A71, A74) | partly sourced |
 | `deaths_cumulative` | Weitz model C `D_c`; Gozzi EFB long-term term | **sourced** |
 | `deaths_28day_mean_7d_ago` | trend for anchoring, §4; replaces `deaths_prev_period` (28-day mean lagged 28 days, reaching back 56 days) — E13 resolved by A47 | **[Unsourced]** 7-day horizon (motivation: S1's T10–90 ≈ 23 d, so a 28-day lag is too blunt); no normal-times baseline |
 | ~~`local_deaths_7d`~~ | Gozzi CBF *local* mechanism (contact-weighted) | **Dropped (A46)**: well-mixed model, agents have no contacts |
