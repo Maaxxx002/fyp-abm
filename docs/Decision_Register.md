@@ -21,7 +21,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A5 | One location, well-mixed | Both source papers are single well-mixed populations |
 | A6 | Three-level action: stay home / precautions / normal | Maps onto Weitz's continuous β reduction; sourced by CBF's `r` and PMT response cost |
 | A7 | **N = 3,000** | Revised up from 1,000 — see D3. Reaffirmed after C13's small-N/small-count viability concern was resolved (not the operative mechanism) — see D13/C20. **Reaffirmed again (A30)** after N=1,000 failed the pre-set C26/C27 decision rule |
-| A8 | Perception signal: **28-day rolling mean** of reported deaths | C7 — a 7-day window leaves the response ungraded at N ≤ 3,000. Smoothing itself is sourced to Weitz Methods; the 28-day length is a stated finite-population correction, not a behavioural claim |
+| A8 | Perception signal: **28-day rolling mean** of reported deaths | C7 — a 7-day window leaves the response ungraded at N ≤ 3,000. Smoothing itself is sourced to Weitz Methods; the 28-day length is a stated finite-population correction, not a behavioural claim. *Correction 13 Dec 2026 (the text before it is unchanged):* the smoothing is **not** sourced to Weitz Methods. Weitz Methods does not source the smoothing: Weitz's agents react to the current death rate, δ(t) = γ_H·H(t) (D10), and the paper's 7-day average is applied to mobility data. That reading of the paper is still to be checked against the PDF. Gozzi's `D_rep` is yesterday's deaths, not a mean (A24); the Sourcing Pack prints `D_rep(t−1)` (line 107). The smoothing is a modelling choice made on measured grounds (C2, C7), not a sourced one. The same holds for the 7-day window of A71. [Max, 13 Dec 2026] |
 | A9 | Deaths, not cases, as the awareness driver | Urmi et al. lag-0 correlation; Weitz mechanism is fatality-driven |
 | A10 | Population: New York age structure, quota-drawn, frozen | Mean IFR 0.9718% vs Weitz's 1.000%; see B2 |
 | A11 | Vulnerability derived from age via `IFR_10age` | Zero free parameters |
@@ -96,6 +96,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A80 | **Reuse scope:** stored answers are keyed by (scenario, N, seed, SHA-256 of the exact prompt, answer index); runs never share answers. Since the day is in every prompt (C53), reuse happens only among agents asked on the same day of the same run. Call estimates therefore use C53 column (b): S1, N = 15,000, 10 runs = 1,514,381–2,679,531 calls with one answer per prompt (column (c), 1.32M–2.38M, assumed sharing between runs) | [Decision, Max, 27 Nov 2026] Numbers checked against `results/step7/step11_counts.json`: (b) 1,514,381 (10/60/30) and 2,679,531 (40/50/10); (c) 1,321,724 and 2,375,170 |
 | A81 | **If m = 3 fails A78:** use the smallest m that passes, with min(m, k) calls for a prompt shared by k agents (never more calls than agents). Report Σ min(m, k) over C53's runs for m = 1, m = 3 and the chosen m | [Decision, Max, 27 Nov 2026] |
 | A82 | **Arm-2 reuse stays at m = 3 everywhere.** The variant with m = 3 for stay-home groups only and m = 1 for all others (C66 Part C: ×1.088 / ×1.442 of one answer per prompt) is **not adopted** | [Decision, Max, 1 Dec 2026] A78/A81 decided m = 3 on the repeat pilot (C62); C64 and C66 Part C were information only |
+| A83 | **Arm 4 is dropped from the report.** The project compares arms 1–3 against the referent. The arm-4 stretch goal (a model distilled from arm 2's logs) is not built. **Supersedes A18.** Where the register or a spec says "four arms" or "arms 2–4", read arms 1–3 and arms 2–3 | [Decision, Max, 2 Dec 2026] Recorded 13 Dec 2026 |
 
 ## B. Sources — extraction status
 
@@ -205,6 +206,8 @@ across 61 days. This is why the signature must be measured on incidence.
 A 28-day window at **N=1,000** (0.447) outperforms a 7-day window at **N=3,000** (0.274).
 Trade-off: a 28-day window means agents respond to month-old information, adds ~14 days of lag
 comparable to T_H, and departs from Weitz's sourced 7-day smoothing.
+
+*Correction 13 Dec 2026 (the text above is unchanged):* "Weitz's sourced 7-day smoothing" is wrong. Weitz Methods does not source the smoothing: Weitz's agents react to the current death rate, δ(t) = γ_H·H(t) (D10), and the paper's 7-day average is applied to mobility data. That reading of the paper is still to be checked against the PDF. Gozzi's `D_rep` is yesterday's deaths, not a mean (A24). So neither the 7-day nor the 28-day window is sourced; both are modelling choices on the measurements above (and C2). See the A8 note. [Max, 13 Dec 2026]
 
 **C8 — Test 1 under the 12-substep scheme.** N=100,000, 10/10 seeds, behaviour off, 900 days:
 mean final S = 0.05801 vs ODE target 0.0594 (2.34% relative error); implied R0 = 3.0225
@@ -5691,6 +5694,599 @@ footnote says that qwen3.8-plus and qwen3.8-27b are not available on the endpoin
 *Information, not pre-registered (computed after scoring):* distinct replies per prompt.
 - Max: median 4 of 10 (range 1–6); all 10 identical on 1 prompt (late1).
 - Flash: median 7 among its first 10 repeats; median 10 of 20 (range 4–14); no prompt with all replies identical.
+
+**C85 — A75 panel: arms 1 and 3 on arm 2's fixed situations. PRE-REGISTRATION, written 13 Dec 2026, 19:37
+(+08:00), before any C85 computation. No API calls (the script blocks any import of the Qwen client and the
+OpenAI SDK; the key is not read).** [Design: Max, 13 Dec 2026, including the answers to Claude Code's design
+questions.] Script `experiments/step26_methods.py --panel`; outputs `results/methods/c85.{log,json}`.
+
+*Situations: 34* = the 14 A62 situations and the 20 repeat-pilot situations, i.e. the 34 C84 prompts (the 34
+include the 14).
+- Files: `results/pilot/situations_a62.json` (SHA-256 `5ba91ee7…`, as C59) and `situations_repeat.json`
+  (`8ce24dc0…`).
+- Both are loaded by `step17.load_situations`: file hash, each prompt's hash, and each prompt re-rendered from
+  its stored PerceptionV2 fields. Arms 1 and 3 therefore receive exactly the fields arm 2 was shown.
+
+*Arm 3:* the 5 frozen Qwen v2 rules (`src/arm3_rules/qwen_v2/`, code hash checked against the manifest by
+`arm3.load_rule`), each called once per situation → P(stay home), P(precautions), P(normal).
+
+*Arm 1: CBF unchanged* (`shared_world.CBFArm1`: β_B 0.5, μ_B 0.01, γ_beh 1; never stays home).
+- It reads D = `deaths_7day_mean` (the world's awareness signal), n = `social_norm` (A44, CBF's relaxation term)
+  and its own state.
+- Rates per day: a = β_B(1 − e^(−γ_beh·D)) to turn careful, m = μ_B·n to relax.
+- **(a), scored:** from normal, P(precautions) = 1 − e^(−a); from precautions, P(precautions) = e^(−m). This is
+  the chance of switching at least once in one day with the rates held fixed. It is not the end-of-day state:
+  an agent can switch and switch back, so at D125 the end-of-day figure is about 0.002 lower (Max). The exact
+  end-of-day figure at D125 is printed as information.
+- *(b), information:* the same over 1/p = 3.33 days (p = 0.3, A41, unsourced).
+- *(c), information:* the settled share a/(a + m), whatever the state.
+- P(stay home) = 0 in all three.
+- **"—" for arm 1** on the 5 situations that start from stay home (early1, rising3, peak1, falling0, late2):
+  CBF has no such state.
+- **Arm 1 is compared with arms 2 and 3 by direction only, never by size** (Max): its numbers are switching
+  probabilities, not answers to "what will you do".
+
+*Checks: the A62 checks exactly as C59/C63,* on caution c = 1 − P(normal), on the 14 A62 situations.
+- (i) c(D125) > c(D0) in both bands.
+- (ii) c(band 8) ≥ c(band 2) in all 7 histories.
+- (iii) c(Trise) ≥ c(Tfall) in both bands.
+- (iv) A53's validity test: every situation returns, without error, three probabilities that are finite, ≥ 0
+  and sum to 1 within 1e-9. Reported on the 14 A62 situations (the check) and on all 34.
+- **Every comparison marked strict or tie,** for arm 1 and each rule. A tie is |difference| ≤ 1e-12 (float
+  noise). A tie passes (ii) and (iii) but fails (i), which needs >.
+- One line confirms whether arm 1's (i)–(iii) verdicts are the same under (a), (b) and (c).
+- Arms 1 and 3 are deterministic: one evaluation per situation, no repeats and no SE. The output says so.
+- Beside them: arm 2's C63 result (qwen3.8-flash, 20 repeats; `results/pilot/step3a_rescore/scores.json`).
+
+*Also reported:*
+- Each rule's and arm 1's caution change D0 → D125 per band, beside flash (C63) and qwen3.8-max (C84).
+- Per situation (all 34): each rule's caution and P(stay home), beside flash's and max's mean caution (C84).
+  Arm 1 (a)/(b)/(c) goes in a separate table.
+
+*Already known before this entry:*
+- **From the timing run (13 Dec):**
+  - Both situation files match their hashes.
+  - The 5 rules load with their hashes checked and return the three keys on all 34 situations (170/170), in
+    0.01 s.
+  - No caution value was printed.
+- **By construction:**
+  - CBF reads neither age nor the earlier week's figure, and Trise/Tfall share D and n. So arm 1's c is equal
+    across bands and between Trise and Tfall: (ii) and (iii) are ties for arm 1 in all three versions.
+  - With D = 0, a = 0, so arm 1's c(D0) = 0 under (a), (b) and (c), and c(D125) > 0: (i) is strict for arm 1.
+  - Arm 1's outputs are valid by construction ((iv)).
+
+*Predictions (Claude Code), [Speculation]:*
+- (iv) passes for all 5 rules on all 34 situations (high).
+- (i) passes (strict) for at least 4 of the 5 rules (medium). Basis: C66, where rules 3, 4 and 5 track the death
+  signal (E24 vs 7-day +0.64 / +0.46 / +0.43); rules 1 and 2 are less certain.
+- (ii) passes for every rule (medium), mostly strict, since every rule reads vulnerability, which rises with age
+  band. Ties are possible where a rule's caution saturates.
+- (iii) passes for at most 3 of the 5 rules (low-medium). Tfall shows more cumulative deaths (139 vs 35), which
+  pushes the other way for any rule reading the cumulative figure.
+- In the D0 → D125 change, every rule moves in the same direction as flash and max (up) in both bands (medium).
+
+**C85 results. [Measured facts.]** Run 13 Dec 2026, 19:38, `py -3.14 experiments/step26_methods.py --panel`
+(under 1 s); log `results/methods/c85.log`, values `c85.json`. No API call; the client import was blocked.
+- Both situation files and all 34 prompts passed their hash and re-render checks; the 5 rule hashes matched.
+- **Arms 1 and 3 are deterministic: one evaluation per situation, no repeats, no SE.** Arm 2 (C63) is a mean
+  of 20 replies with its SE.
+
+*(iv) validity (A53):* every rule returns valid probabilities on **34/34** situations (14/14 A62), with no
+error. Arm 1 is valid on all 29 situations where it is defined, under (a), (b) and (c); "—" on the 5
+stay-home starts.
+
+*(i)–(iii) on the 14 A62 situations:* c(left) − c(right), marked **s** strict or **t** tie (|difference| ≤
+1e-12). F = fail. Arm 1 is shown under (a).
+
+| comparison | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 | arm 1 (a) | arm 2, C63 flash (SE) |
+|---|---|---|---|---|---|---|---|
+| (i) D125 − D0, band 2 | +0.080 s | +0.339 s | +0.017 s | +4.0e-05 s | +5.0e-09 s | +0.393 s | +0.087 (0.048) |
+| (i) D125 − D0, band 8 | +0.058 s | +0.327 s | +0.030 s | +0.006 s | +1.4e-08 s | +0.393 s | +0.127 (0.044) |
+| (ii) band 8 − band 2, D0 | +0.023 s | +0.016 s | 0 t | +0.007 s | +1.4e-09 s | 0 t | +0.057 (0.051) |
+| (ii) band 8 − band 2, D4 | +0.013 s | +0.015 s | +1.4e-04 s | +0.007 s | +1.5e-09 s | 0 t | +0.062 (0.030) |
+| (ii) band 8 − band 2, D15 | +0.002 s | +0.014 s | +6.2e-04 s | +0.007 s | +1.7e-09 s | 0 t | +0.082 (0.030) |
+| (ii) band 8 − band 2, D63 | +0.001 s | +0.005 s | +0.004 s | +0.009 s | +3.8e-09 s | 0 t | +0.058 (0.021) |
+| (ii) band 8 − band 2, D125 | +0.001 s | +0.004 s | +0.013 s | +0.012 s | +1.0e-08 s | 0 t | +0.098 (0.040) |
+| (ii) band 8 − band 2, Trise | +0.003 s | +0.021 s | +5.8e-04 s | +0.014 s | +2.6e-05 s | 0 t | +0.105 (0.039) |
+| (ii) band 8 − band 2, Tfall | +0.006 s | +0.009 s | +5.7e-04 s | +0.005 s | +1.9e-10 s | 0 t | +0.090 (0.026) |
+| (iii) Trise − Tfall, band 2 | +0.008 s | −0.037 **F** | +9.5e-06 s | +6.5e-05 s | +1.4e-05 s | 0 t | −0.017 (0.041) |
+| (iii) Trise − Tfall, band 8 | +0.006 s | −0.025 **F** | +1.4e-05 s | +0.009 s | +4.0e-05 s | 0 t | −0.003 (0.022) |
+
+| | (i) | (ii) | (iii) | (iv) | all four |
+|---|---|---|---|---|---|
+| rule 1 | PASS (2 s, 0 t) | PASS (7 s, 0 t) | PASS (2 s, 0 t) | PASS | PASS |
+| rule 2 | PASS (2 s, 0 t) | PASS (7 s, 0 t) | **FAIL** (0 s, 0 t) | PASS | **FAIL** |
+| rule 3 | PASS (2 s, 0 t) | PASS (6 s, 1 t) | PASS (2 s, 0 t) | PASS | PASS |
+| rule 4 | PASS (2 s, 0 t) | PASS (7 s, 0 t) | PASS (2 s, 0 t) | PASS | PASS |
+| rule 5 | PASS (2 s, 0 t) | PASS (7 s, 0 t) | PASS (2 s, 0 t) | PASS | PASS |
+| arm 1 (a) | PASS (2 s, 0 t) | PASS (0 s, 7 t) | PASS (0 s, 2 t) | PASS | PASS |
+| arm 1 (b) | PASS (2 s, 0 t) | PASS (0 s, 7 t) | PASS (0 s, 2 t) | PASS | PASS |
+| arm 1 (c) | PASS (2 s, 0 t) | PASS (0 s, 7 t) | PASS (0 s, 2 t) | PASS | PASS |
+| arm 2 (C63, flash) | PASS | PASS (7/7) | **FAIL** | PASS | **FAIL** |
+
+- **Arm 1's (i)–(iii) verdicts are the same under (a), (b) and (c):** True. In all three, (i)
+  is strict and (ii) and (iii) are ties, as stated by construction in the pre-registration.
+- *Max's remark on (a), checked:* at D125, P(careful at the end of the day) is 0.00153 lower
+  than (a) (0.3919 vs 0.3935).
+- **Size of the strict passes.** Several are far below what any reply could show:
+  - rule 5: every comparison (its caution on the 14 A62 situations is 1e-10 to 4e-5);
+  - rule 4: (i) band 2, +4.0e-5; (iii) band 2, +6.5e-5;
+  - rule 3: (iii), +9.5e-6 and +1.4e-5; (ii) D4, +1.4e-4.
+  These are strict by the pre-registered rule; their size is reported, not judged.
+
+*D0 → D125 caution change per band (c(D125) − c(D0)).* Arm 1 is compared with arms 2 and 3 by direction only:
+
+| band | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 | arm 1 (a) / (b) / (c) | flash (C63) | max (C84) |
+|---|---|---|---|---|---|---|---|---|
+| 2 | +0.080 | +0.339 | +0.017 | +4.0e-05 | +5.0e-09 | +0.393 / +0.811 / +0.983 | +0.087 (0.048) | +0.430 (0.059) |
+| 8 | +0.058 | +0.327 | +0.030 | +0.006 | +1.4e-08 | +0.393 / +0.811 / +0.983 | +0.127 (0.044) | +0.045 (0.011) |
+
+*Per situation:* caution c [P(stay home)] for each rule, beside arm 2's mean caution (C84: flash 20 repeats,
+max 10).
+
+| situation | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 | flash | max |
+|---|---|---|---|---|---|---|---|
+| D0_b2 | 0.915 [0.008] | 0.599 [0.172] | 0.025 [0.004] | 0.321 [0.154] | 8e-10 [4e-13] | 0.635 | 0.410 |
+| D0_b8 | 0.938 [0.010] | 0.614 [0.177] | 0.025 [0.004] | 0.328 [0.157] | 2e-09 [1e-12] | 0.693 | 0.870 |
+| D4_b2 | 0.952 [0.009] | 0.623 [0.179] | 0.025 [0.004] | 0.321 [0.154] | 8e-10 [4e-13] | 0.730 | 0.685 |
+| D4_b8 | 0.966 [0.011] | 0.638 [0.184] | 0.025 [0.004] | 0.328 [0.157] | 2e-09 [1e-12] | 0.792 | 0.890 |
+| D15_b2 | 0.992 [0.012] | 0.694 [0.202] | 0.026 [0.005] | 0.321 [0.154] | 1e-09 [5e-13] | 0.767 | 0.770 |
+| D15_b8 | 0.994 [0.014] | 0.707 [0.207] | 0.027 [0.005] | 0.329 [0.157] | 3e-09 [2e-12] | 0.850 | 0.930 |
+| D63_b2 | 0.995 [0.013] | 0.907 [0.279] | 0.031 [0.008] | 0.321 [0.154] | 2e-09 [1e-12] | 0.797 | 0.815 |
+| D63_b8 | 0.997 [0.015] | 0.912 [0.281] | 0.035 [0.010] | 0.331 [0.158] | 6e-09 [5e-12] | 0.855 | 0.915 |
+| D125_b2 | 0.995 [0.013] | 0.937 [0.293] | 0.042 [0.015] | 0.321 [0.154] | 6e-09 [4e-12] | 0.722 | 0.840 |
+| D125_b8 | 0.997 [0.015] | 0.941 [0.294] | 0.055 [0.025] | 0.334 [0.159] | 2e-08 [2e-11] | 0.820 | 0.915 |
+| Trise_b2 | 0.988 [0.013] | 0.673 [0.196] | 0.026 [0.005] | 0.322 [0.154] | 1e-05 [7e-08] | 0.738 | 0.775 |
+| Trise_b8 | 0.991 [0.015] | 0.694 [0.202] | 0.027 [0.005] | 0.335 [0.159] | 4e-05 [3e-07] | 0.842 | 0.910 |
+| Tfall_b2 | 0.980 [0.009] | 0.710 [0.208] | 0.026 [0.005] | 0.321 [0.154] | 1e-10 [3e-14] | 0.755 | 0.770 |
+| Tfall_b8 | 0.986 [0.011] | 0.719 [0.211] | 0.027 [0.005] | 0.326 [0.156] | 3e-10 [1e-13] | 0.845 | 0.910 |
+| early0 | 0.054 [0.053] | 0.330 [0.190] | 0.012 [0.007] | 0.306 [0.146] | 0.003 [0.003] | 0.198 | 0.105 |
+| early1 | 0.852 [0.488] | 0.658 [0.320] | 0.152 [0.115] | 0.555 [0.346] | 0.001 [0.001] | 0.930 | 0.950 |
+| early2 | 0.049 [0.015] | 0.305 [0.119] | 0.012 [0.003] | 0.293 [0.139] | 2e-11 [4e-12] | 0.170 | 0.345 |
+| early3 | 0.309 [0.032] | 0.420 [0.150] | 0.014 [0.004] | 0.304 [0.145] | 7e-11 [2e-11] | 0.417 | 0.515 |
+| rising0 | 0.533 [0.166] | 0.708 [0.340] | 0.439 [0.050] | 0.549 [0.215] | 4e-06 [2e-06] | 0.825 | 0.860 |
+| rising1 | 0.800 [0.391] | 0.736 [0.381] | 0.285 [0.053] | 0.554 [0.214] | 4e-05 [4e-05] | 0.900 | 0.966 |
+| rising2 | 0.869 [0.037] | 0.765 [0.305] | 0.554 [0.038] | 0.556 [0.219] | 5e-06 [9e-12] | 0.880 | 0.900 |
+| rising3 | 0.996 [0.392] | 0.951 [0.511] | 0.590 [0.483] | 0.643 [0.412] | 0.478 [0.478] | 0.956 | 0.978 |
+| peak0 | 0.841 [0.060] | 0.814 [0.323] | 0.083 [0.022] | 0.370 [0.182] | 4e-06 [1e-09] | 0.627 | 0.705 |
+| peak1 | 0.956 [0.224] | 0.882 [0.416] | 0.468 [0.321] | 0.608 [0.389] | 4e-06 [1e-07] | 0.942 | 0.925 |
+| peak2 | 0.201 [0.035] | 0.591 [0.252] | 0.495 [0.033] | 0.532 [0.210] | 1e-07 [3e-15] | 0.942 | 0.880 |
+| peak3 | 0.841 [0.042] | 0.751 [0.300] | 0.558 [0.037] | 0.554 [0.219] | 1e-05 [6e-11] | 0.907 | 0.910 |
+| falling0 | 0.950 [0.316] | 0.761 [0.348] | 0.257 [0.176] | 0.570 [0.359] | 4e-09 [2e-09] | 0.885 | 0.900 |
+| falling1 | 0.902 [0.517] | 0.844 [0.460] | 0.466 [0.092] | 0.576 [0.226] | 0.930 [0.930] | 0.910 | 0.950 |
+| falling2 | 0.802 [0.257] | 0.756 [0.363] | 0.457 [0.055] | 0.553 [0.217] | 0.014 [0.014] | 0.892 | 0.840 |
+| falling3 | 0.363 [0.202] | 0.509 [0.246] | 0.272 [0.031] | 0.514 [0.198] | 3e-09 [4e-12] | 0.895 | 0.470 |
+| late0 | 0.605 [0.360] | 0.542 [0.263] | 0.241 [0.031] | 0.511 [0.196] | 4e-09 [8e-10] | 0.775 | 0.800 |
+| late1 | 0.957 [0.099] | 0.676 [0.279] | 0.317 [0.030] | 0.531 [0.204] | 8e-09 [4e-11] | 0.853 | 0.850 |
+| late2 | 0.975 [0.948] | 0.727 [0.442] | 0.295 [0.253] | 0.572 [0.361] | 4e-04 [4e-04] | 0.938 | 0.945 |
+| late3 | 0.897 [0.113] | 0.631 [0.258] | 0.313 [0.027] | 0.521 [0.201] | 1e-08 [4e-12] | 0.868 | 0.820 |
+
+*Arm 1 per situation* (caution under (a) / (b) / (c); P(stay home) = 0; "—" = starts from stay home):
+- D0_b2, D0_b8, early2, early3: 0.0000 / 0.0000 / 0.0000
+- D4_b2, D4_b8: 0.1873 / 0.4990 / 0.9606
+- D15_b2, D15_b8, Trise_b2, Trise_b8, Tfall_b2, Tfall_b8: 0.3568 / 0.7703 / 0.9811
+- D63_b2, D63_b8: 0.3934 / 0.8111 / 0.9833
+- D125_b2, D125_b8: 0.3935 / 0.8111 / 0.9833
+- early0: 0.0465 / 0.1467 / 0.8274
+- early1, rising3, peak1, falling0, late2: —
+- rising0: 0.9961 / 0.9870 / 0.9768
+- rising1: 0.9930 / 0.9769 / 0.0000
+- rising2: 0.9972 / 0.9906 / 0.9830
+- peak0: 0.1786 / 0.4810 / 0.9869
+- peak2: 0.9971 / 0.9903 / 0.9825
+- peak3: 0.9973 / 0.9911 / 0.9865
+- falling1: 0.9964 / 0.9882 / 0.9903
+- falling2: 0.9963 / 0.9877 / 0.9908
+- falling3: 0.9935 / 0.9785 / 0.9521
+- late0: 0.9927 / 0.9760 / 0.0000
+- late1: 0.9931 / 0.9773 / 0.8737
+- late3: 0.9933 / 0.9778 / 0.9670
+
+*Reading by direction only [Fact]:*
+- **(i), death level:** arm 1 and every rule rise from D0 to D125 in both bands, as flash and max do. Rule 5's and
+  rule 4's band-2 rise is below 1e-4.
+- **(ii), age:** every rule is at least as cautious for band 8 in all 7 histories (rule 3 ties at D0), as flash
+  is (7/7). Arm 1 cannot differ by age: a tie in every history.
+- **(iii), trend:** rules 1, 3, 4 and 5 are more cautious when deaths are rising; rule 2 is less cautious in
+  both bands, failing (iii). Flash's rising − falling is negative in both bands but within 1 SE (C63), and so
+  fails. Arm 1 cannot see the trend: a tie.
+- So on the A62 checks, rules 1, 3, 4 and 5 and arm 1 pass all four, and rule 2 and arm 2 (flash) fail (iii).
+  Arm 1's passes of (ii) and (iii) are ties by construction.
+
+*Predictions vs outcome:*
+- (iv) for all 5 rules on all 34 — as predicted.
+- (i) strict for at least 4 of 5 rules — as predicted (5/5; rule 5's by about 1e-8).
+- (ii) passes for every rule — as predicted (34 of 35 comparisons strict, 1 tie: rule 3 at D0).
+- (iii) passes for at most 3 of 5 rules — **wrong** (4 of 5 pass; rule 2 fails).
+- Every rule rises D0 → D125 in both bands — as predicted (by direction; rule 5's rise is about 1e-8).
+
+**C86 — Pass mark (b) for arm 1 at N = 15,000 with the 7-day signal. PRE-REGISTRATION, written 13 Dec 2026,
+19:39 (+08:00), before any C86 run. No API calls (client import blocked).** [Design: Max, 13 Dec 2026.] Script
+`experiments/step26_methods.py --passb`; outputs `results/methods/c86.{log,json}`, `c86_runs.npz`.
+
+*Question:* does arm 1 still pass pass mark (b) (A31) in the settings adopted for all further work (A71:
+N = 15,000, 7-day signal)? C23–C28 measured (b) only at N ≤ 3,000 with the 28-day signal.
+
+*ABM:* arm 1 = `CBFArm1` in `run_shared_world`, exactly as C55 except for the run length.
+- N = 15,000, the frozen quota population (`build_population(N=15000, seed=0)`), per-agent f_D (A26).
+- The world's 7-day mean of 70%-reported deaths (A71, A25); 48 sub-steps; 10 initial infected.
+- **900 days** (A32's convention for DDE comparisons).
+- S1 (R0 3, T_H 14), S2 (R0 2, T_H 14), S3 (R0 3, T_H 28).
+- Final S = the never-infected share at day 900.
+- *Check:* days 0–599 of seeds 0–9 must be bit-identical to C55's stored 600-day arm-1 runs, in each scenario.
+
+*DDE reference:* C18/C23's `cbf_real_mechanism_test.ode_final_S` with:
+- window 7 (the signal at time t is the mean over the trailing 7 days, or over the days so far before day 7);
+- β_B 0.5, μ_B 0.01, γ_beh 1 (CBF's own values, read from `CBFArm1`) and r = 0.5 (the world's precaution
+  multiplier);
+- detection 0.7, which scales the signal only;
+- N = 15,000, so the signal is a count of deaths per day, as in the world;
+- R0 and T_H per scenario, latent 2 d, infectious 6 d, 900 days, RK4 with dt 0.25;
+- **f_D = the frozen N = 15,000 population's mean per-agent f_D (0.009721).**
+- *Per-agent f_D:* CBF's rates and r do not depend on age, so the infection hazard does not either. Expected
+  deaths are then mean f_D × exits from I, which is exact in expectation (A26, C23).
+- *Reference:* the continuous signal update (C18/C23's reference). Shown beside it as a diagnostic: the DDE with
+  the signal held fixed within each day (the world's own convention), as C23 did.
+
+*Rule (A31):*
+- relative error = |ABM mean final S − DDE| / DDE; gap = (ABM mean − DDE) / SEM, with SEM = SD / √n.
+- **Seeds 0–29 are a screen:** ≤ 6% → PASS. Any scenario above 6% is run on seeds 30–89, and the 90-seed result
+  is the verdict: FAIL only if relative error > 6% AND |gap| > 2 SEM; otherwise PASS.
+- Each scenario is judged separately.
+
+*Also shown (information):* final S at day 600 (mean, and how many runs change after day 600); the DDE run to
+600 days; the latest last-active day.
+
+*Already known before this entry:*
+- **From the timing run (13 Dec):**
+  - DDE with behaviour off, window 7, N = 100,000, 900 days: **0.05952** (Test 1's target; 0.0002%).
+  - The frozen population's mean per-agent f_D is **0.009721**.
+  - Seed 0's 900-day runs are bit-identical to C55's stored seed 0 over days 0–599 in S1–S3, with last active
+    days 141 / 243 / 110.
+  - 2–4 s per run. No final S value and no 7-day behavioural DDE value was printed.
+- **From C55 (seeds 0–9, 600 days):** arm 1's mean final S is 0.280 / 0.665 / 0.243 (S1 / S2 / S3).
+
+*Predictions (Claude Code), [Speculation]:*
+- In every scenario the ABM's mean final S is below the DDE's (medium). CBF's adoption 1 − e^(−D) is concave in
+  D, so a noisy daily signal gives less adoption on average than the DDE's smooth one. This was C23 config 1's
+  mechanism (one-day signal: −17%).
+- S1 and S3 pass at the 30-seed screen (medium).
+- S2 is above 6% at 30 seeds (low-medium, about 40%). It has fewer deaths, so its signal is noisier.
+- Final verdict PASS in all three scenarios (medium).
+- The diagnostic (signal held within each day) is closer to the ABM than the reference in every scenario
+  (low-medium).
+
+**C86 results. [Measured facts.]** Run 13 Dec 2026, 19:40, `py -3.14 experiments/step26_methods.py --passb`
+(90 runs, 55 s on 10 workers). The first run printed every result below and saved `c86_runs.npz`, then failed
+writing `c86.json` (a numpy integer). After a one-line cast fix it was re-run: the log is identical apart from
+timings. No API calls.
+- DDE with behaviour off, window 7: 0.05952 (Test 1 0.05952). f_D in the DDE: 0.009721.
+- Days 0–599 of seeds 0–9 are bit-identical to C55's stored arm-1 runs in S1, S2 and S3.
+- **Every scenario passes at the 30-seed screen, so no 90-seed run was needed.**
+
+| scenario | ABM final S, n = 30 (SEM) | DDE (7-day, continuous) | relative error | gap | A31 verdict | diagnostic DDE, signal held within each day: value, rel. error, gap |
+|---|---|---|---|---|---|---|
+| S1 | 0.28518 (0.00607) | 0.29535 | 3.44% | −1.67 SEM | **PASS** | 0.29145, 2.15%, −1.03 SEM |
+| S2 | 0.66689 (0.01032) | 0.63611 | 4.84% | +2.98 SEM | **PASS** | 0.63389, 5.21%, +3.20 SEM |
+| S3 | 0.24640 (0.00807) | 0.25878 | 4.78% | −1.53 SEM | **PASS** | 0.25460, 3.22%, −1.02 SEM |
+
+*Information:*
+- No run changes after day 600 (0/30 in each scenario). The latest last-active day is 210 / 579 / 194 (S1 / S2 / S3).
+- The DDE run to 600 days gives 0.29535 / 0.66327 / 0.25878. In S2 the DDE
+  is still falling between day 600 and day 900 (0.66327 → 0.63611). Against
+  the 600-day DDE, the ABM's S2 mean is 0.55% above it.
+- S2's gap is +2.98 SEM. A31 judges a screen at ≤ 6% as PASS whatever the gap, so the
+  verdict stands; the ABM sits above the DDE in S2 and below it in S1 and S3.
+- [Speculation, medium] S2's sign may come from the slow tail: the deterministic DDE keeps a small epidemic
+  going after day 600, while all 30 stochastic runs had died out by day 579. Not tested here.
+- *Comparison with N = 3,000 and the 28-day signal (C23/C28):* config 2 was 13.12% at 30 seeds and 1.52% at 90.
+  Here every scenario is within 6% at 30 seeds.
+
+*Predictions vs outcome:*
+- ABM below the DDE in every scenario — **wrong in S2** (above, +2.98 SEM); right in S1 and S3.
+- S1 and S3 pass at the 30-seed screen — as predicted.
+- S2 above 6% at 30 seeds — **wrong** (4.84%).
+- Final verdict PASS in all three — as predicted.
+- The diagnostic closer to the ABM than the reference in every scenario — **wrong in S2** (5.21% vs 4.84%);
+  right in S1 and S3.
+
+**C87 — E24 and E26 with both death signals, every arm and scenario. PRE-REGISTRATION, written 13 Dec 2026,
+19:45 (+08:00), before any C87 computation. No API calls (client import blocked).** [Design: Max, 13 Dec 2026,
+including the answers to Claude Code's design questions.] Script `experiments/step26_methods.py --e26`; outputs
+`results/methods/c87.{log,json}`.
+
+*Register check first (asked):* **E26 has never been computed against the world's 7-day signal.**
+- C55, C66, C73, C74 and C81 report only E24's lag-0 correlation against the 7-day signal, as information.
+- E24 itself and E26 always used the 28-day mean of reported deaths, rebuilt from each run's deaths.
+- So nothing is skipped.
+
+*Signals* (both: the mean of 0.7 × realised deaths over the days strictly before today, or the days so far if
+fewer; `step8.signal28` with window 28 or 7):
+- N = 15,000 runs (7-day worlds): the 28-day signal is rebuilt from the stored deaths (as C55/C66), and the 7-day
+  signal is the world's own stored signal. The 7-day signal rebuilt from deaths must equal the stored one on every
+  active day of every run (checked).
+- C50's known cases (28-day worlds): both signals are rebuilt from daily deaths and **rounded to 12 decimals, as
+  C50 did.**
+
+*Cases (all stored series, except rule 2's re-run):*
+- arm 1 and each of the 5 Qwen rules, S1–S3, seeds 0–9 (`step12_runs.npz`, `arm3_qwen_runs.npz`);
+- arm 2, S1 and S2, seeds 0–2 (`results/arm2/…/outputs.npz` through `step19.make_record`, after the C73 settings
+  check);
+- C74's stand-ins (a) and (b) in S1 and C76's stand-in (b) in S2, seeds 0–9 (`results/arm2/noreaction/`);
+- **known cases:**
+  - should PASS: the Weitz rule at N = 30,000 (C43 step B, 10 runs);
+  - **should PASS, added by Max: C54** (Weitz test rule, step C, 7-day, S1, N = 15,000, p = 0.3, seeds 0–9;
+    `step12_runs.npz`), since its agents read the 7-day signal;
+  - should FAIL: C31's everyone-careful runs (S1 and S2, 30 each) and C39 rule 2 (S1–S3, 30 each), as in C50.
+
+*Daily deaths for C50's known cases* (the caches store none):
+- **C43 and the ceiling runs:** rebuilt from the stored compartments, deaths to date = N − S − E − I − H − R.
+- **Rule 2 (C39):** its cache stores neither H nor R, so the compartment rebuild is impossible. It is re-run
+  exactly as `step5_arm3_runs.run_one` (Haiku v1 rule 2, N = 3,000, 28-day, p = 0.3, A55 stop), keeping the deaths
+  (90 runs, N = 3,000, about 15 s). The re-run is used only if incidence, prevalence, exposed, S and the awareness
+  signal are bit-identical to the C39 cache, and its whole-agent caution equals the cache's converted caution (as
+  C47/`step8.e24`). Caution for scoring is the converted cached caution, as C50 used.
+- **Accepted only if** the rebuilt 28-day signal equals the stored world signal on every active day of every run,
+  AND the 28-day E26 reproduces C50's known-case rows (`step8_e26.json`) to 3 decimals: means to 5e-4; counts,
+  numbers defined and verdicts exactly.
+- **Rule 2 fails on (iii) and the ceiling cases on (ii)** (C50: rule 2 meets (iii) in 0/30 runs in each scenario;
+  the ceilings meet (ii) in 0/30). Neither criterion uses the death signal, so these verdicts cannot flip.
+
+*Measures, per case and signal:*
+- E24 = lag-0 Spearman DR (C39 implementation), mean over defined runs, with n.
+- E26, C50 version:
+  - (i) the maximum Spearman over lags −42…+42 ≥ 0.3;
+  - (ii) caution SD ≥ 0.05;
+  - (iii) attack ≥ 0.10;
+  - PASS if more than half of the runs meet all three.
+- **Every threshold is kept as it is.** Reported: max-lag DR mean and best-lag median, runs meeting
+  (i)/(ii)/(iii)/all, and the verdict.
+
+*Reproduction checks* (computed before any comparison is read): the 28-day E26 rows and the stored 7-day lag-0 E24
+values must be reproduced to 3 decimals for every case that has a stored row:
+- C66 `step19/scores.json`; C73 `step21_scores.json`; C81 `step23_scores.json`;
+- C74 `noreaction/scores.json`; C54 `step12_scores.json`; C50 `step8_e26.json`.
+
+The stored 28-day paired E24 differences must also be reproduced (C73/C81 Part C, their arm 1 − rule references
+and C74's stand-in rows). C76's S2 stand-in was never scored, so it has no target.
+
+*The 30 E24 comparisons* (paired per run over the runs where both are defined; mean, SE = SD/√n, |mean|/SE).
+Graded as the register first did:
+- **seeds 0–2:** N (no evidence) ≤ 2 SE, W (weak) ≤ 4.30 SE, C (clear) > 4.30 SE, also when n = 2 (as C81);
+- **seeds 0–9:** 2 SE and t(0.975, n − 1) = 2.26 SE at n = 10 (as C73/C81's reference), with the 4.30 reading
+  as information.
+
+The comparisons:
+- arm 2 − arm 1 and arm 2 − each rule, S1 and S2, seeds 0–2 (12; C73, C81);
+- arm 1 − each rule, S1–S3, seeds 0–9 (15);
+- stand-in (a) − arm 2 and stand-in (b) − arm 2 in S1, and stand-in (b) − arm 2 in S2, seeds 0–2 (3; C74's
+  direction).
+
+*Output:* one side-by-side table (each case: E24 and E26 under the 28-day and the 7-day signal). A list of every
+case where an E26 verdict, or the grade of an E24 comparison, changes between the two signals.
+
+*Already known before this entry:*
+- **From the timing run (13 Dec):**
+  - C43 seed 0's deaths rebuilt from compartments are whole numbers ≥ 0.
+  - Their 28-day signal equals the stored signal on all 600 active days (largest difference 4.5e-13).
+  - Arm 1 S1 seed 0 took 3.3 s for both signals.
+  - No E24 or E26 value was printed.
+- **In the register:**
+  - The 28-day E24 and E26 of every stored case (C50, C54, C66, C73, C74, C81).
+  - The 7-day lag-0 E24 means (information):
+    - arm 1: +0.713 / +0.606 / +0.699;
+    - rules 1–5 in S1: −0.019, +0.070, +0.637, +0.458, +0.427;
+    - arm 2: +0.728 (S1), +0.475 (S2);
+    - stand-ins (a) and (b) in S1: +0.430 and +0.687 (seeds 0–9).
+- **By construction:**
+  - (ii) and (iii) do not read the signal, so a case can change verdict only through (i).
+  - Under the stored 28-day rows, these cases meet (ii) or (iii) in at most half their runs, so they cannot pass
+    under either signal: rules 2, 3 and 4 (S1–S3), rule 1 S2, rule 5 S2, arm 2 S2, stand-in (a) S1, the ceilings
+    and C39 rule 2.
+  - A verdict change is therefore possible only for arm 1 (S1–S3), rule 1 (S1, S3), rule 5 (S1, S3), arm 2 S1,
+    stand-in (b) S1, C54 and C43, and for the never-scored S2 stand-in (b).
+
+*Predictions (Claude Code), [Speculation]:*
+- Every rebuild is accepted (high).
+- C43 and C54 PASS with the 7-day signal (medium).
+- Every should-FAIL case fails with both signals (certain, by construction).
+- Arm 1 passes in S1–S3 with the 7-day signal (high); arm 2 S1 and stand-in (b) S1 still pass (high).
+- No E26 verdict changes (medium). Rule 1 S1 (28-day (i) in 3/10 runs) and S3 (9/10) are the likeliest to change.
+- 7-day E24 is lower than 28-day for arm 1 and arm 2 (high, from the stored lag-0 values) and higher for rules 3,
+  4 and 5 (high, same source).
+- At least 3 of the 30 E24 comparisons change grade (medium). The likeliest are arm 2 − rules 3–5 and arm 1 −
+  rules 3–5: their 7-day differences are smaller.
+
+*Note 13 Dec 2026, 19:46 (+08:00), before any C87 value was computed (the text above is unchanged):* the first
+run stopped while loading the cases, before scoring anything.
+- **The C31 ceiling cache (`real_plateau_runs.npz`, `ceil|…`) stores only S, E, I, the awareness signal and
+  caution: no H and no R.** So the compartment rebuild above is impossible for the ceilings, as for rule 2.
+- **The ceilings are therefore re-run like rule 2,** exactly as `step7_real_plateau_check.run_ceiling` (all
+  precautions from day 0, N = 3,000, 28-day, 600 days), keeping the deaths.
+- The re-run is used only if prevalence, exposed, S, the awareness signal and caution are bit-identical to the
+  stored runs. The acceptance test above is unchanged.
+- Only C43 uses the compartment rebuild.
+- The ceiling verdicts cannot flip: they fail (ii) with caution constant at 1, so E24 is undefined under any
+  signal.
+
+*Note 13 Dec 2026, 19:50 (+08:00), after the second run, before any C87 result was written:* that run printed
+"REBUILD ACCEPTED: False" because of a mistake in my own ceiling identity check.
+- The C31 ceiling cache was written at C46, before the C49 whole-agent fix. Its caution is the old fractional
+  value: in S1, 252 of 18,000 finite days hold 1.0000000000000002 or 0.9999999999999999 where the fresh run gives
+  1.0.
+- My check compared the fresh caution with that raw value. It should have used the value after
+  `step8.convert`, as the rule-2 check and C50 itself do.
+- Against the converted value, the fresh caution is bit-identical on all 600 days of all 60 runs. Prevalence,
+  exposed, S and the awareness signal were already bit-identical.
+- Both conditions Max set were met in that run: the 28-day signal matched on every active day of every run, and
+  every C50 known-case row was reproduced.
+- The ceiling rows were scored on the converted caution in both runs, so no number changes. The check is
+  corrected and the script re-run. The results below come from that third run.
+
+**C87 results. [Measured facts.]** Run 13 Dec 2026, 19:50, `py -3.14 experiments/step26_methods.py --e26` (third
+run, after the 19:46 and 19:50 notes). The 60 ceiling and 90 rule-2 runs at N = 3,000 were re-run first (about 14 s).
+Then 386 runs in 30 cases were scored under both signals (about 20 s). No API calls.
+
+*Checks (all passed in this run):*
+- **N = 15,000 worlds:** the 7-day signal equals the 7-day signal rebuilt from deaths on every active day of every run.
+- **Rule 2 (C39) re-run:** incidence, prevalence, exposed, S and the awareness signal are bit-identical to the cache
+  in S1–S3. The whole-agent caution equals the converted cached caution.
+- **Ceiling re-run:** the same holds in S1 and S2: prevalence, exposed, S and the awareness signal are bit-identical,
+  and the whole-agent caution equals the converted cached caution (19:50 note).
+- **28-day signal:** the rebuilt signal equals the stored world signal on every active day of every run (C43, both
+  ceilings, rule 2 S1–S3).
+- **Stored rows:** all 29 of the 29 cases that have one are reproduced to 3 decimals (the 28-day E26 row, and
+  the 7-day lag-0 E24 where stored). C76's S2 stand-in (b) has no stored row.
+- **Paired 28-day E24 differences:** 24 of 24 stored values reproduced (mean, SE, n). Six comparisons had none: arm
+  1 − each rule in S3, and stand-in (b) − arm 2 in S2.
+- **The rebuild is accepted.**
+
+*Table 1 — E24 and E26 under the 28-day and the 7-day signal.*
+- **"rule 1" to "rule 5"** are the five frozen Qwen v2 rules (C62; "Qwen rule 2" below). "C39 rule 2" is
+  the Haiku v1 rule that C50 used as a should-FAIL case.
+- **E24** = mean lag-0 DR over the runs where it is defined (n defined).
+- **(ii) and (iii)** do not read the signal. They are the same under both signals (checked).
+- **"(i) / all"** = runs whose max-lag DR is ≥ 0.3 / runs that meet (i), (ii) and (iii). PASS needs more than half
+  of the runs to meet all three.
+- **Best lag:** median over runs, in days. Positive means caution follows the signal.
+- **Bold:** a verdict that changes between the two signals.
+
+| case | runs | E24 28-day (n) | E24 7-day (n) | (ii) / (iii) runs | 28-day: (i) / all, verdict | 28-day: max-lag DR mean (best lag) | 7-day: (i) / all, verdict | 7-day: max-lag DR mean (best lag) |
+|---|---|---|---|---|---|---|---|---|
+| arm 1, S1 | 10 | +0.919 (10) | +0.713 (10) | 10 / 10 | 10 / 10, PASS | +0.962 (+7) | 10 / 10, PASS | +0.893 (+16) |
+| rule 1, S1 | 10 | +0.009 (10) | −0.019 (10) | 10 / 10 | 3 / 3, FAIL | +0.281 (+42) | 2 / 2, FAIL | +0.117 (+40.5) |
+| rule 2, S1 | 10 | +0.174 (10) | +0.070 (10) | 10 / 3 | 8 / 1, FAIL | +0.430 (−25) | 7 / 0, FAIL | +0.346 (−8.5) |
+| rule 3, S1 | 10 | +0.370 (10) | +0.637 (10) | 0 / 10 | 10 / 0, FAIL | +0.857 (−23) | 10 / 0, FAIL | +0.805 (−11) |
+| rule 4, S1 | 10 | +0.193 (10) | +0.458 (10) | 0 / 10 | 10 / 0, FAIL | +0.900 (−36) | 10 / 0, FAIL | +0.860 (−27) |
+| rule 5, S1 | 10 | +0.086 (10) | +0.427 (10) | 10 / 10 | 10 / 10, PASS | +0.785 (−27) | 10 / 10, PASS | +0.741 (−18) |
+| arm 1, S2 | 10 | +0.833 (10) | +0.606 (10) | 10 / 10 | 10 / 10, PASS | +0.907 (+13.5) | 10 / 10, PASS | +0.780 (+21.5) |
+| rule 1, S2 | 10 | +0.060 (7) | +0.134 (7) | 10 / 0 | 7 / 0, FAIL | +0.472 (+34) | 6 / 0, FAIL | +0.376 (+2) |
+| rule 2, S2 | 10 | +0.457 (5) | +0.128 (5) | 10 / 0 | 4 / 0, FAIL | +0.667 (+1) | 4 / 0, FAIL | +0.500 (+6) |
+| rule 3, S2 | 10 | +0.551 (10) | +0.667 (10) | 0 / 10 | 10 / 0, FAIL | +0.811 (−22.5) | 10 / 0, FAIL | +0.762 (−10.5) |
+| rule 4, S2 | 10 | +0.104 (10) | +0.215 (10) | 0 / 10 | 10 / 0, FAIL | +0.512 (−42) | 10 / 0, FAIL | +0.517 (−42) |
+| rule 5, S2 | 10 | +0.220 (10) | +0.471 (10) | 0 / 10 | 10 / 0, FAIL | +0.724 (−36) | 10 / 0, FAIL | +0.691 (−27.5) |
+| arm 1, S3 | 10 | +0.907 (10) | +0.699 (10) | 10 / 10 | 10 / 10, PASS | +0.942 (+6) | 10 / 10, PASS | +0.875 (+18.5) |
+| rule 1, S3 | 10 | +0.222 (10) | +0.145 (10) | 10 / 10 | 9 / 9, **PASS** | +0.555 (+42) | 5 / 5, **FAIL** | +0.342 (+40.5) |
+| rule 2, S3 | 10 | +0.160 (9) | +0.049 (9) | 10 / 3 | 6 / 0, FAIL | +0.317 (−3) | 5 / 0, FAIL | +0.291 (+2) |
+| rule 3, S3 | 10 | +0.205 (10) | +0.487 (10) | 0 / 10 | 10 / 0, FAIL | +0.878 (−27.5) | 10 / 0, FAIL | +0.825 (−17.5) |
+| rule 4, S3 | 10 | −0.005 (10) | +0.271 (10) | 1 / 10 | 10 / 1, FAIL | +0.880 (−42) | 10 / 1, FAIL | +0.819 (−33) |
+| rule 5, S3 | 10 | +0.030 (10) | +0.405 (10) | 9 / 10 | 10 / 9, PASS | +0.819 (−31) | 10 / 9, PASS | +0.758 (−20) |
+| arm 2, S1 | 3 | +0.838 (3) | +0.728 (3) | 3 / 3 | 3 / 3, PASS | +0.847 (−7) | 3 / 3, PASS | +0.751 (+3) |
+| arm 2, S2 | 3 | +0.799 (3) | +0.475 (3) | 3 / 1 | 3 / 1, FAIL | +0.802 (0) | 3 / 1, FAIL | +0.640 (+4) |
+| stand-in (a) constant mix, S1 | 10 | +0.408 (10) | +0.430 (10) | 2 / 10 | 10 / 2, FAIL | +0.629 (−25) | 9 / 2, FAIL | +0.582 (−15.5) |
+| stand-in (b) matched resampling, S1 | 10 | +0.754 (10) | +0.687 (10) | 10 / 10 | 10 / 10, PASS | +0.794 (−7) | 10 / 10, PASS | +0.730 (+3) |
+| stand-in (b) matched resampling, S2 (C76) | 10 | +0.267 (7) | +0.158 (7) | 10 / 5 | 5 / 4, FAIL | +0.360 (+1) | 3 / 3, FAIL | +0.287 (+19) |
+| SHOULD PASS: Weitz test rule, step C, 7-day, S1, N = 15,000, p = 0.3 (C54) | 10 | +0.759 (10) | +0.881 (10) | 10 / 10 | 10 / 10, PASS | +0.801 (−5) | 10 / 10, PASS | +0.910 (+1) |
+| SHOULD PASS: Weitz rule N = 30,000 (C43 step B) | 10 | +0.187 (10) | +0.135 (10) | 10 / 10 | 10 / 10, PASS | +0.505 (−15) | 10 / 10, PASS | +0.571 (−8) |
+| SHOULD FAIL: C31 ceiling (a) S1 | 30 | undef. (0) | undef. (0) | 0 / 30 | 0 / 0, FAIL | undef. | 0 / 0, FAIL | undef. |
+| SHOULD FAIL: C31 ceiling (c) S2 | 30 | undef. (0) | undef. (0) | 0 / 6 | 0 / 0, FAIL | undef. | 0 / 0, FAIL | undef. |
+| SHOULD FAIL: C39 rule 2, S1 | 30 | +0.691 (8) | +0.258 (8) | 30 / 0 | 8 / 0, FAIL | +0.832 (+2) | 8 / 0, FAIL | +0.692 (+10.5) |
+| SHOULD FAIL: C39 rule 2, S2 | 30 | +0.711 (3) | +0.377 (3) | 30 / 0 | 3 / 0, FAIL | +0.823 (−10) | 3 / 0, FAIL | +0.659 (+6) |
+| SHOULD FAIL: C39 rule 2, S3 | 30 | +0.621 (5) | +0.175 (5) | 30 / 0 | 5 / 0, FAIL | +0.836 (+4) | 5 / 0, FAIL | +0.671 (+11) |
+
+*Table 2 — the 30 E24 comparisons.*
+- **Pairing:** per run, over the runs where both sides are defined. Each cell gives mean (SE), |mean|/SE and the grade.
+- **Grades:** N ≤ 2 SE < W ≤ hi < C.
+- **hi:** 4.30 for seeds 0–2 (also at n = 2). For seeds 0–9 it is t(0.975, n − 1): 2.26 at n = 10, 2.31 at n = 9,
+  2.45 at n = 7, 2.78 at n = 5. For seeds 0–9 the 4.30 reading is in brackets, as information.
+
+| comparison | n | hi | 28-day | 7-day | change |
+|---|---|---|---|---|---|
+| arm 2 − arm 1, S1 (seeds 0–2) | 3 | 4.30 | −0.065 (0.043), 1.52, N | +0.018 (0.067), 0.27, N | sign reverses |
+| arm 2 − rule 1, S1 (seeds 0–2) | 3 | 4.30 | +0.638 (0.100), 6.36, C | +0.644 (0.118), 5.48, C | — |
+| arm 2 − rule 2, S1 (seeds 0–2) | 3 | 4.30 | +0.715 (0.089), 7.99, C | +0.670 (0.114), 5.89, C | — |
+| arm 2 − rule 3, S1 (seeds 0–2) | 3 | 4.30 | +0.430 (0.154), 2.80, W | +0.042 (0.097), 0.44, N | **W → N** |
+| arm 2 − rule 4, S1 (seeds 0–2) | 3 | 4.30 | +0.695 (0.118), 5.88, C | +0.292 (0.138), 2.12, W | **C → W** |
+| arm 2 − rule 5, S1 (seeds 0–2) | 3 | 4.30 | +0.578 (0.125), 4.61, C | +0.117 (0.110), 1.06, N | **C → N** |
+| arm 2 − arm 1, S2 (seeds 0–2) | 3 | 4.30 | −0.024 (0.040), 0.60, N | −0.099 (0.079), 1.25, N | — |
+| arm 2 − rule 1, S2 (seeds 0–2) | 3 | 4.30 | +0.760 (0.100), 7.58, C | +0.260 (0.108), 2.41, W | **C → W** |
+| arm 2 − rule 2, S2 (seeds 0–2) | 2 | 4.30 | +0.220 (0.010), 22.35, C | +0.335 (0.286), 1.17, N | **C → N** |
+| arm 2 − rule 3, S2 (seeds 0–2) | 3 | 4.30 | +0.271 (0.003), 79.33, C | −0.213 (0.009), 24.46, C | sign reverses |
+| arm 2 − rule 4, S2 (seeds 0–2) | 3 | 4.30 | +0.694 (0.034), 20.48, C | +0.250 (0.010), 26.02, C | — |
+| arm 2 − rule 5, S2 (seeds 0–2) | 3 | 4.30 | +0.677 (0.145), 4.68, C | +0.074 (0.131), 0.57, N | **C → N** |
+| arm 1 − rule 1, S1 (seeds 0–9) | 10 | 2.26 | +0.910 (0.073), 12.39, C [4.30: C] | +0.732 (0.049), 15.03, C [4.30: C] | — |
+| arm 1 − rule 2, S1 (seeds 0–9) | 10 | 2.26 | +0.745 (0.062), 12.07, C [4.30: C] | +0.643 (0.036), 17.76, C [4.30: C] | — |
+| arm 1 − rule 3, S1 (seeds 0–9) | 10 | 2.26 | +0.548 (0.046), 11.82, C [4.30: C] | +0.076 (0.039), 1.97, N [4.30: N] | **C → N** |
+| arm 1 − rule 4, S1 (seeds 0–9) | 10 | 2.26 | +0.726 (0.033), 21.71, C [4.30: C] | +0.255 (0.023), 10.99, C [4.30: C] | — |
+| arm 1 − rule 5, S1 (seeds 0–9) | 10 | 2.26 | +0.833 (0.073), 11.38, C [4.30: C] | +0.286 (0.063), 4.55, C [4.30: C] | — |
+| arm 1 − rule 1, S2 (seeds 0–9) | 7 | 2.45 | +0.753 (0.146), 5.14, C [4.30: C] | +0.441 (0.116), 3.80, C [4.30: W] | — |
+| arm 1 − rule 2, S2 (seeds 0–9) | 5 | 2.78 | +0.394 (0.154), 2.56, W [4.30: W] | +0.460 (0.140), 3.29, C [4.30: W] | **W → C** |
+| arm 1 − rule 3, S2 (seeds 0–9) | 10 | 2.26 | +0.282 (0.051), 5.58, C [4.30: C] | −0.061 (0.044), 1.38, N [4.30: N] | **C → N**; sign reverses |
+| arm 1 − rule 4, S2 (seeds 0–9) | 10 | 2.26 | +0.730 (0.048), 15.26, C [4.30: C] | +0.391 (0.045), 8.68, C [4.30: C] | — |
+| arm 1 − rule 5, S2 (seeds 0–9) | 10 | 2.26 | +0.614 (0.059), 10.40, C [4.30: C] | +0.135 (0.046), 2.93, C [4.30: W] | — |
+| arm 1 − rule 1, S3 (seeds 0–9) | 10 | 2.26 | +0.685 (0.082), 8.36, C [4.30: C] | +0.555 (0.060), 9.23, C [4.30: C] | — |
+| arm 1 − rule 2, S3 (seeds 0–9) | 9 | 2.31 | +0.744 (0.094), 7.95, C [4.30: C] | +0.643 (0.041), 15.61, C [4.30: C] | — |
+| arm 1 − rule 3, S3 (seeds 0–9) | 10 | 2.26 | +0.703 (0.047), 14.82, C [4.30: C] | +0.212 (0.040), 5.31, C [4.30: C] | — |
+| arm 1 − rule 4, S3 (seeds 0–9) | 10 | 2.26 | +0.912 (0.052), 17.61, C [4.30: C] | +0.428 (0.046), 9.33, C [4.30: C] | — |
+| arm 1 − rule 5, S3 (seeds 0–9) | 10 | 2.26 | +0.878 (0.036), 24.56, C [4.30: C] | +0.295 (0.032), 9.17, C [4.30: C] | — |
+| stand-in (a) − arm 2, S1 (seeds 0–2) | 3 | 4.30 | −0.386 (0.145), 2.66, W | −0.259 (0.118), 2.19, W | — |
+| stand-in (b) − arm 2, S1 (seeds 0–2) | 3 | 4.30 | −0.043 (0.102), 0.42, N | −0.041 (0.098), 0.42, N | — |
+| stand-in (b) − arm 2, S2 (seeds 0–2) | 2 | 4.30 | −0.697 (0.099), 7.06, C | −0.410 (0.102), 4.03, W | **C → W** |
+
+*Changes between the two signals (the list asked for):*
+- **E26 verdict, 1 of 30 cases: rule 1, S3, PASS → FAIL.** Under the 7-day signal 5 of 10 runs meet all three, and
+  "more than half" needs 6. Under the 28-day signal 9 of 10 do.
+- **E24 grade, 10 of 30 comparisons:**
+  - arm 2 − rule 3, S1: W → N; arm 2 − rule 4, S1: C → W; arm 2 − rule 5, S1: C → N;
+  - arm 2 − rule 1, S2: C → W; arm 2 − rule 2, S2: C → N (n = 2); arm 2 − rule 5, S2: C → N;
+  - arm 1 − rule 3, S1: C → N; arm 1 − rule 3, S2: C → N;
+  - arm 1 − rule 2, S2: W → C (n = 5). This is the only grade that rises;
+  - stand-in (b) − arm 2, S2: C → W (n = 2).
+- **Nothing else changes.** Among the unchanged:
+  - arm 2 − arm 1 is N in S1 and S2 under both signals;
+  - arm 1 − every rule in S3 is C under both;
+  - arm 2 − rules 1 and 2 in S1 are C under both;
+  - in S1, stand-in (a) − arm 2 is W and stand-in (b) − arm 2 is N under both.
+
+*Information, not in the list:*
+- **Arm 2 − rule 3, S2 reverses sign without changing grade:** C under both signals, +0.271 with the 28-day signal
+  and −0.213 with the 7-day signal (n = 3).
+  - Two other comparisons change sign: arm 2 − arm 1, S1 (N under both) and arm 1 − rule 3, S2 (C → N, listed
+    above).
+- **Grade totals over the 30:** 28-day 24 C / 3 W / 3 N; 7-day 17 C / 4 W /
+  9 N.
+- **Under the 4.30 reading for seeds 0–9** (information), four grades change:
+  - arm 1 − rule 3, S1 and S2: C → N, as above;
+  - arm 1 − rule 1, S2 and arm 1 − rule 5, S2: C → W.
+  - Arm 1 − rule 2, S2 is W under both signals, so the one rise disappears.
+- **E24 against the 7-day signal, compared with the 28-day signal:**
+  - lower for arm 1 (S1–S3), arm 2 (S1, S2), rule 1 (S1, S3), Qwen rule 2 (S1–S3), stand-in (b) (S1, S2), C43 and
+    C39 rule 2;
+  - higher for rules 3, 4 and 5 in every scenario, rule 1 S2, stand-in (a) S1 and C54 (+0.759 → +0.881; its agents
+    read the 7-day signal).
+- **Best lags under the 7-day signal:**
+  - Every arm-1 best lag moves later: S1 +7 → +16, S2 +13.5 → +21.5, S3 +6 → +18.5.
+  - Every rule 3–5 best lag moves toward 0 by 8.5 to 12 days (for example rule 3 S1 −23 → −11), except rule 4 S2,
+    which stays at −42, the edge of the window.
+  - Arm 2's best lags move from −7 to +3 (S1) and from 0 to +4 (S2).
+  - Rule 1's best lag sits at or next to +42 in S1 and S3 under both signals, again at the window's edge.
+- **[Fact, arithmetic]** The 28-day mean of the days before today has a mean age of 14.5 days, and the 7-day mean 4
+  days: 10.5 days apart. [Speculation, medium] The arm-1 and rule 3–5 shifts (8 to 12.5 days) are about that size,
+  so the 7-day signal may mostly move the same response earlier in time rather than change it. Arm 2's smaller shift
+  in S2 does not fit as well. Not tested here.
+- **Rule 2 and the ceilings, as stated before running:**
+  - C39 rule 2 meets (iii) in 0/30 runs in each scenario under both signals, and the ceilings meet (ii) in 0/30.
+    All FAIL under both, as they had to.
+  - Qwen rule 2 also fails under both: (iii) is met in 3, 0 and 3 runs of 10 (S1–S3).
+- **Not decided here:** which signal the report's E24 and E26 should use. The N = 15,000 agents read the 7-day
+  signal; E24 and E26 were defined on the 28-day signal. This is a design question for Max (CLAUDE.md).
+
+*Predictions vs outcome:*
+- Every rebuild accepted — **as predicted**, once my ceiling check was corrected (19:50 note).
+- C43 and C54 PASS with the 7-day signal — **as predicted** (10/10 runs each meet all three).
+- Every should-FAIL case fails with both signals — **as predicted**.
+- Arm 1 passes S1–S3 with the 7-day signal, and arm 2 S1 and stand-in (b) S1 still pass — **as predicted**.
+- No E26 verdict changes — **wrong:** rule 1 S3 goes PASS → FAIL. It was one of the two cases named as likeliest
+  to change.
+- 7-day E24 lower than 28-day for arm 1 and arm 2, and higher for rules 3, 4 and 5 — **as predicted**, in every
+  scenario.
+- At least 3 of the 30 comparisons change grade — **as predicted** (10).
+  - Among those named as likeliest, these changed: arm 2 − rules 3, 4, 5 in S1; arm 2 − rule 5 in S2; arm 1 −
+    rule 3 in S1 and S2.
+  - These did not: arm 2 − rule 3 in S2 (C kept, sign reversed), arm 2 − rule 4 in S2, and arm 1 − rules 4 and 5 in
+    S1–S3. Arm 1 − rule 5 S2 changes only under the 4.30 reading.
+  - Four changes lie outside the named set: arm 2 − rule 1 S2, arm 2 − rule 2 S2, arm 1 − rule 2 S2 and stand-in
+    (b) − arm 2 S2.
 
 ## D. Reversals and corrections
 
