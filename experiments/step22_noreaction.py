@@ -19,11 +19,13 @@ Run in S1, N = 15,000, seeds 0-9, exactly as arm 2 / arm 3; scored with C66/C73'
 
 Usage:  py -3.14 experiments/step22_noreaction.py --pool | --sim | --score
         py -3.14 experiments/step22_noreaction.py --sim --scenario S2
+        py -3.14 experiments/step22_noreaction.py --sim --scenario S3
 
 --scenario S2 (C76 point 2, plumbing only): stand-in (b), the one C76 names, run in S2 (R0 2, T_H 14) on
 seeds 0-9 with the same code, the same pool (arm 2's S1 zero-signal answers) and the same own random
 stream (seed, 74); written to runs_S2.npz / runs_info_S2.json. With no --scenario everything is S1, as
-before. --pool and --score are S1 only.
+before. --scenario S3 (C89 Parts A and C, plumbing only): the same, in S3 (R0 3, T_H 28); runs_S3.npz /
+runs_info_S3.json. --pool and --score are S1 only.
 """
 import hashlib
 import json
@@ -50,8 +52,9 @@ OUT = os.path.join(ROOT, "results", "arm2", "noreaction")
 POOL = os.path.join(OUT, "pool.npz")
 RUNS = os.path.join(OUT, "runs.npz")
 RUN_FILES = {"S1": (RUNS, os.path.join(OUT, "runs_info.json")),
-             "S2": (os.path.join(OUT, "runs_S2.npz"), os.path.join(OUT, "runs_info_S2.json"))}
-SIM_KINDS = {"S1": ("na", "nb"), "S2": ("nb",)}                  # C76 names stand-in (b) only for S2
+             "S2": (os.path.join(OUT, "runs_S2.npz"), os.path.join(OUT, "runs_info_S2.json")),
+             "S3": (os.path.join(OUT, "runs_S3.npz"), os.path.join(OUT, "runs_info_S3.json"))}   # C89, plumbing only
+SIM_KINDS = {"S1": ("na", "nb"), "S2": ("nb",), "S3": ("nb",)}   # C76 names stand-in (b) only for S2; C89 for S3
 SEEDS2, SEEDS10 = s21.SEEDS2, s21.SEEDS10
 KINDS = {"na": "stand-in (a) constant mix", "nb": "stand-in (b) matched resampling"}
 STREAM = 74

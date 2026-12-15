@@ -6481,6 +6481,106 @@ which gains S3 in its scenario option, plumbing only):
 - Arm 2's S3 `summary.json` and `outputs.npz` are not opened until all three seeds have finished.
 - Then Parts A–D run with C81's code and are reported against each prediction above.
 
+*Results, part 1 (computed before any arm-2 S3 data was opened), 16 Dec 2026. [Measured facts, except where
+labelled.]*
+- *Source:* `experiments/step28_s3_arm2.py --pre`, output in `results/arm2/s3_plan/pre.{log,json}`.
+- *Stand-in (b)'s S3 runs:* `experiments/step22_noreaction.py --sim --scenario S3` (10 runs, seeds 0–9).
+- Arm 1's and the rules' runs are C55's and C66's caches.
+- Nothing under `results/arm2/S3_N15000_seed*` was opened, and no API call was made.
+
+**Part A, first prediction: stand-in (b) in S3 against its S1 runs (C74), seeds 0–9, all 600 days.**
+- Bit-identical in all 10 runs: incidence, prevalence, exposed, S, recovered, caution, stay-home share and wave count
+  (m1).
+- Different in all 10 runs: only H, deaths and the awareness signal, which is what T_H = 28 should change.
+- Total decisions and total answers drawn are equal in 10/10 runs.
+- **Deviation from C89's wording:** stand-in runs do not store daily decision counts. Only the totals were compared,
+  not the counts day by day.
+- Δ is exactly 0 in every run and in both windows (SE 0, so not graded).
+- **Prediction (Δ exactly 0): holds.**
+
+**Part A: arm 1 and the rules.**
+- Mean caution over the window, all days; Δ = S3 − S1, same seed.
+- No run had a day without deciders in either window (0 days skipped).
+- The "clear" bar is 4.30 at n = 3 and 2.26 at n = 10.
+
+| Arm, seeds (role) | Days 0–60: mean Δ ± SE (n) | \|mean\|/SE → grade | Days 0–120 (information): mean Δ ± SE (n) | \|mean\|/SE → grade |
+|---|---|---|---|---|
+| arm 1, 0–2 (positive control) | −0.0831 ± 0.0591 (3) | 1.41 → no evidence either way | −0.0371 ± 0.0336 (3) | 1.11 → no evidence either way |
+| arm 1, 0–9 (information) | −0.0480 ± 0.0175 (10) | 2.74 → clear | −0.0197 ± 0.0098 (10) | 2.00 (2.005) → weak |
+| rule 1, 0–9 (information) | −0.0009 ± 0.0003 (10) | 3.13 → clear | −0.0066 ± 0.0011 (10) | 6.04 → clear |
+| rule 2, 0–9 (information) | +0.0001 ± 0.0001 (10) | 0.81 → no evidence either way | +0.0001 ± 0.0002 (10) | 0.75 → no evidence either way |
+| rule 3, 0–9 (information) | −0.0001 ± 0.0002 (10) | 0.58 → no evidence either way | +0.0001 ± 0.0003 (10) | 0.33 → no evidence either way |
+| rule 4, 0–9 (information) | −0.0000 ± 0.0002 (10) | 0.02 → no evidence either way | +0.0002 ± 0.0004 (10) | 0.60 → no evidence either way |
+| rule 5, 0–9 (information) | −0.0078 ± 0.0054 (10) | 1.45 → no evidence either way | −0.0043 ± 0.0034 (10) | 1.28 → no evidence either way |
+
+- Arm 1's per-seed Δ for seeds 0–2:
+  - days 0–60: −0.2013 / −0.0249 / −0.0231;
+  - days 0–120: −0.1042 / −0.0017 / −0.0055.
+- **Prediction (arm 1's Δ negative, beyond 4.30 SE): fails.**
+  - The sign is right.
+  - Seeds 0–2: −0.0831 ± 0.0591, 1.41 SE, no evidence either way.
+  - Seeds 0–9 (information): −0.0480 ± 0.0175, 2.74 SE, clear.
+  - So the reading rule's condition (arm 1 beyond 2 SE, negative, on seeds 0–2) is not met; see the note below.
+- Arm 2's Part A row and the plot of S3 − S1 caution by day wait for arm 2's runs.
+
+**Part C: stand-in (b) in S3, seeds 0–9, with C87's code.**
+- Check: the 7-day signal rebuilt from deaths equals the world's stored signal on every active day.
+
+| Death signal | E24 mean DR (runs defined) | E26: runs meeting (i), (ii), (iii), all | E26 verdict | Max-lag DR mean (best-lag median) |
+|---|---|---|---|---|
+| 28-day | +0.723 (10/10) | 10, 10, 10, 10 of 10 | PASS | +0.830 (−18.5 d) |
+| 7-day | +0.682 (10/10) | 10, 10, 10, 10 of 10 | PASS | +0.742 (−9 d) |
+
+- **Prediction (stand-in (b) passes E26 under both signals): holds.**
+- By Part A's identity these rows are not independent of C74 (as C89 states).
+- The paired comparisons with arm 2 wait for arm 2's runs.
+
+**Information, requested by Max with the note below: why arm 1's Δ is large in seed 0 and small in seeds 1–2. Not
+graded.**
+- *Source:* `experiments/step28_s3_arm2.py --info`, output in `results/arm2/s3_plan/info_arm1_timing.{log,json}`.
+- *Data:* arm 1 (7-day signal, N = 15,000), C55's cache.
+- *Columns:*
+  - "First death" is the first day with a realised death. Reported = 0.7 × realised (A25, plain multiplier), so this
+    is also the first reported death.
+  - "Reported by day 60" covers days 0–60.
+  - Caution is C55's S^B share of S + E.
+
+| Seed | First death S1 → S3 (shift) | Reported deaths by day 60, S1 / S3 | Caution day 30, S1 / S3 | Caution day 45, S1 / S3 | Caution day 60, S1 / S3 | Δ days 0–60 |
+|---|---|---|---|---|---|---|
+| 0 | 10 → 31 (+21 d) | 42.0 / 43.4 | 0.6487 / 0.0000 | 0.9323 / 0.8663 | 0.9578 / 0.9576 | −0.2013 |
+| 1 | 17 → 17 (0) | 53.2 / 33.6 | 0.3231 / 0.2945 | 0.9225 / 0.8947 | 0.9576 / 0.9558 | −0.0249 |
+| 2 | 20 → 20 (0) | 37.8 / 26.6 | 0.5470 / 0.4374 | 0.9246 / 0.9108 | 0.9587 / 0.9514 | −0.0231 |
+| 3 | 18 → 18 (0) | 32.2 / 32.2 | 0.4095 / 0.3017 | 0.9275 / 0.8777 | 0.9488 / 0.9472 | −0.0413 |
+| 4 | 30 → 30 (0) | 43.4 / 26.6 | 0.0000 / 0.0000 | 0.8819 / 0.8169 | 0.9553 / 0.9476 | −0.0186 |
+| 5 | 19 → 19 (0) | 33.6 / 26.6 | 0.3645 / 0.3645 | 0.9188 / 0.9019 | 0.9541 / 0.9509 | −0.0079 |
+| 6 | 19 → 19 (0) | 24.5 / 21.7 | 0.4643 / 0.3639 | 0.8850 / 0.8388 | 0.9463 / 0.9415 | −0.0468 |
+| 7 | 16 → 20 (+4 d) | 32.9 / 30.8 | 0.5054 / 0.3874 | 0.9148 / 0.8988 | 0.9554 / 0.9569 | −0.0520 |
+| 8 | 26 → 26 (0) | 39.2 / 30.8 | 0.4600 / 0.2987 | 0.9155 / 0.9023 | 0.9631 / 0.9589 | −0.0307 |
+| 9 | 24 → 24 (0) | 49.7 / 32.9 | 0.4407 / 0.3077 | 0.9282 / 0.9058 | 0.9615 / 0.9620 | −0.0337 |
+
+*What the table shows:*
+- **First death:** on the same day in S1 and S3 in 8/10 seeds, seeds 1 and 2 included.
+  - It moves later only in seed 0 (+21 d) and seed 7 (+4 d).
+- **Seed 0:** S3 has no death before day 31, so arm 1's S3 caution is still 0 on day 30 (S1: 0.6487). That onset
+  delay is the visible difference. By day 60 the two are almost equal again (0.9578 / 0.9576), and seed 0's Δ
+  (−0.2013) is about eight times seeds 1–2's.
+- **Seeds 1–2:** arm 1 starts reacting on the same day in both scenarios.
+  - S3 has fewer reported deaths by day 60 (33.6 vs 53.2; 26.6 vs 37.8).
+  - S3 caution trails by 0.03–0.11 on day 30 and 0.01–0.03 on day 45, giving Δ of about −0.02.
+- **Day 60:** caution is 0.94–0.96 in both scenarios in all 10 seeds. Part A's days 0–60 Δ is therefore made during
+  the onset.
+- **Against the prediction's reason:** C89 expected deaths to come "about two weeks later in S3". That holds for the
+  bulk of deaths (fewer by day 60 in 8/10 seeds; equal in seed 3, slightly more in seed 0), but the first death moved
+  in only 2/10 seeds.
+- [Speculation, medium] The first death comes from the earliest exits of H. A longer T_H thins those exits but does not
+  push all of them back by the 14 days that separate the mean stays. Whether S3's onset is delayed then depends on how
+  early the first H exit falls in that seed. Not checked further.
+
+*Note (Max, 16 Dec 2026), written before any arm-2 S3 data was opened.* [Decision (Max): keep the rule. Arm 2's Part A
+Δ is not interpreted, because the positive control failed on seeds 0–2; its value is still reported, labelled "not
+interpreted". The failure is recorded as a finding: with 3 runs this test cannot detect arm 1's built-in reaction to
+deaths; with 10 runs it can (2.74 SE).] Parts B–D are unchanged.
+
 
 ## D. Reversals and corrections
 
