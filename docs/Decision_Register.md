@@ -6308,6 +6308,15 @@ Then 386 runs in 30 cases were scored under both signals (about 20 s). No API ca
   - Four changes lie outside the named set: arm 2 − rule 1 S2, arm 2 − rule 2 S2, arm 1 − rule 2 S2 and stand-in
     (b) − arm 2 S2.
 
+*Note 16 Dec 2026 (the text above is unchanged):* **C87's two arm-2 rows with n = 2 were graded against 4.30;
+C89's grading uses t(0.975, n − 1), which is 12.71 at n = 2.**
+- **Stand-in (b) − arm 2, S2:** with the 28-day signal (7.06 SE) it is **weak, not clear**. With the 7-day signal
+  (4.03 SE) it stays weak. So this comparison no longer changes grade between the two signals.
+- **Arm 2 − rule 2, S2:** with the 28-day signal (22.35 SE) it **stays clear**. With the 7-day signal (1.17 SE) it
+  stays "no evidence"; its change C → N stands.
+- Under this grading, C87's list holds 9 grade changes, not 10, and the 28-day grade totals become 23 C / 4 W / 3 N.
+  A84's example "10 of the 30 E24 grades" reads 9 under this grading.
+
 **C88 — Arm 2, S3: setup, tests, request estimate and caps (A85). [Measured facts, except where labelled.]**
 Written 16 Dec 2026, before any S3 request. No API calls; the key was not read. No S3 result of any arm was computed or
 printed: the estimate prints request counts only, and no file under `results/arm2/S3_*` exists.
@@ -6369,6 +6378,108 @@ printed: the estimate prints request counts only, and no file under `results/arm
   infected to `summary.json` at the end of each run, and `--summary` prints them. Neither is read or printed until the
   plan is in the register. Completion entries record requests, cost, hours, retries, invalid replies and fallbacks
   only, as C69 and C77.
+
+
+**C89 — Arm 2, S3: PRE-REGISTERED analysis (Max, 16 Dec 2026). PRE-REGISTRATION, written 16 Dec 2026 while S3
+seed 0 was running. Seen so far: request counts and console progress lines only; no S3 result of arm 2 or of an S3
+stand-in had been computed or read.** No API calls. Claude Code has not opened anything under
+`results/arm2/S3_N15000_seed*`.
+
+*Already known, for transparency:*
+- **S3 results of the other arms:** arm 1's (C55, seeds 0–9: pass marks, measures, caution), the five Qwen rules'
+  (C66, seeds 0–9), the S3 no-behaviour controls (C55), and arm 1's and the rules' E24 and E26 in S3 under both death
+  signals (C87).
+- **Checked while writing this entry, from C55's cache:** the S1 and S3 controls of seeds 0–2 are bit-identical in
+  incidence, prevalence, exposed, S and recovered. Only deaths and the awareness signal differ. This is the basis of
+  Part A's first prediction.
+- **C88's cost-check stand-in:** this is a different stand-in (nearest-neighbour resampling of arm-2 S1 seed 0's
+  answers). It was run in S3 for request counts only; no infection, caution or death figure from it was printed or
+  kept.
+- **The S3 model check (C88 setup; scored GO on 16 Dec):** 20 pilot prompts, no S3 world data.
+- **Arm 2's S1 and S2 results and their analyses:** C73, C74 (stand-in (b) in S1), C76/C81 (stand-in (b) in S2),
+  C82, C83 (fixed window), C87. Part D's S1 + S2 values are in C81: slope +0.0147 per weekly death, caution 0.7196
+  at zero.
+
+*Grading, all parts:*
+- C70's rules, with the "clear" bar set by the number of usable runs n (runs on which the statistic is defined).
+- Within 2 SE gives no evidence either way; it does not show equality.
+- Beyond 2 SE but not beyond t(0.975, n − 1) is **weak** evidence; beyond it is **clear** evidence.
+  - t = 4.30 at n = 3 and 12.71 at n = 2. With 1 usable run a statistic is not graded.
+  - Seeds 0–9 information rows use t(0.975, n − 1), which is 2.26 at n = 10, as C73 and C81 did.
+- SE = SD/√n of the per-seed values, or of the paired per-seed differences.
+- Pass marks keep their own definitions: pass mark (a) is A28/A31's "> 2 SEM", and E26 is C50's rule.
+- Every statistic is reported with its denominator.
+
+**Part A — Main test: timing.** S3 changes only when deaths happen (C27).
+- *Measure:* for each run, caution averaged over **days 0–60**, all days, a fixed window as in C82–C83.
+  - Caution is C66's: C39's for arm 2, stand-in (b) and the rules (precautions + stay home among S + E deciders;
+    `step19.make_record`), and C55's S^B share of S + E for arm 1.
+  - Days with no deciders are skipped and counted.
+- *Δ(s)* = S3 minus S1 for the same seed s. Report each seed's Δ, then mean Δ, SE and |mean|/SE, graded.
+- *Arms:*
+  - **Stand-in (b)**, seeds 0–2, built exactly as in C76: C74's pool (arm 2's S1 answers given at a zero 7-day
+    death figure, seeds 0–2), C74's cells, and its own stream (seed, 74). Only R0 and T_H change. The S1 runs are
+    C74's. `experiments/step22_noreaction.py` gains S3 in its scenario option, plumbing only.
+  - **Arm 1**, seeds 0–2: the positive control. Seeds 0–9 as information.
+  - **Arm 2**, seeds 0–2.
+  - **Rules 1–5**, seeds 0–9: information.
+- *Information:* the same Δ with days 0–120. A plot of S3 − S1 caution by day (days 0–200, mean over seeds) for
+  each arm.
+- *Predictions [Speculation]:*
+  - **Stand-in (b):** its S3 runs equal its S1 runs in infections and decisions, so its Δ is exactly 0 (high).
+    Checked as bit-identity over all 600 days, seeds 0–9: incidence, prevalence, exposed, S, recovered, caution
+    and the daily decision counts. **If not, stop and report before reading anything else.**
+  - **Arm 1:** Δ negative, beyond 4.30 SE (medium). Its caution starts only after deaths, which come about two
+    weeks later in S3.
+  - **Arm 2:** |Δ| below 0.05 and within 2 SE of zero (medium); if anything, slightly negative (low).
+- *Reading rule:* arm 2's Δ is read only if arm 1's is beyond 2 SE in the predicted direction (negative).
+  Arm 2's mean Δ is also reported as a share of arm 1's (mean Δ_arm2 / mean Δ_arm1, seeds 0–2).
+
+**Part B — Standard measures, as C81 did for S2,** with C73/C81's code (step21's measures through step23,
+which gains S3 in its scenario option, plumbing only):
+- pass mark (a) against the S3 control (C55's same-seed controls);
+- peak reduction, final S and stretch;
+- E24 and E26 under both death signals (A84; C87's code for the 7-day signal);
+- arm 2 against arm 1 and rules 1–5, paired on seeds 0–2.
+- *Predictions [Speculation]:*
+  - pass mark (a) passes (high);
+  - arm 2's peak reduction is within 10 points of its S1 value, 84.9% (medium);
+  - E26 passes under both signals (medium).
+
+**Part C — Placebo comparison.**
+- *Stand-in (b) in S3, seeds 0–9:* E24 and E26 under both signals.
+- *Paired comparisons, seeds 0–2:* stand-in (b) − arm 2 on E24, under both signals; arm 2 − stand-in (b) on peak
+  reduction and on final S.
+- **By Part A's logic, the stand-in's S3 caution equals its S1 caution, so its result is not independent of C74.
+  The new information is arm 2's side.**
+- *Predictions [Speculation]:*
+  - stand-in (b) passes E26 under both signals (high);
+  - stand-in (b) − arm 2 on E24 is within 2 SE under both signals (medium);
+  - arm 2 beats stand-in (b) on peak reduction and final S, beyond 2 SE (medium-high).
+
+**Part D — Answer-level slope, as in C76 (point 3) and C81, on S3's stored answers (seeds 0–2).**
+- *Data:* each stored answer counted once. Prompt fields are recovered by replaying each run from its stored
+  answers (0 requests); **the replay must reproduce `outputs.npz` bit for bit.**
+- *Outcome:* stated caution, i.e. the answer's stay-home share plus its precautions share.
+- *Predictor:* x, the weekly deaths figure as shown in the prompt.
+- *Model:* OLS with a fixed effect for each current action × age band cell (30 cells). The slope's SE is CR1,
+  clustered by seed (3 clusters), graded against 2 SE and 4.30 SE.
+- *Also reported:*
+  - stated caution at zero deaths: the raw mean of answers with x = 0, with its count;
+  - the slope with the prompt's other numbers added: the previous week's figure, cumulative deaths, social
+    norm, day, occupation flexibility and response efficacy.
+  - Information: C76's level contrast, x = 0 against the highest-death tenth.
+- *Caveat:* with 3 clusters the SE is fragile.
+- *Predictions [Speculation]:*
+  - slope +0.010 to +0.025 per weekly death (medium);
+  - zero-death caution 0.70–0.74 (medium-high);
+  - with the other numbers added, the slope shrinks but stays positive (medium).
+
+*Order of work:*
+- After this entry is committed, Claude Code may compute and report the parts that do not use arm 2's S3 runs:
+  stand-in (b) in S3 (Part A's first prediction and Part C's stand-in rows) and arm 1's and the rules' Δ.
+- Arm 2's S3 `summary.json` and `outputs.npz` are not opened until all three seeds have finished.
+- Then Parts A–D run with C81's code and are reported against each prediction above.
 
 
 ## D. Reversals and corrections
