@@ -31,7 +31,7 @@ summary.json.
 
 Modes: --offline, --plan, --run, --summary, --check-ledger.
 Options (C67; plumbing only, the decision method is the same for every run): --n, --seed, --cap,
---out, --scenario (C75: S1 or S2, Scenario_Spec section 3; default S1). With none of them every mode
+--out, --scenario (C75: S1 or S2; C88: S3; Scenario_Spec section 3; default S1). With none of them every mode
 is the step-4 pilot (N = 1,000, seed 0, cap 50,000, the folder above; S1 only). Any other run must
 name its --seed, and --run also its --cap; its folder is results/arm2/<scenario>_N<n>_seed<seed>
 unless --out is given. A folder holds one run only: answers stored for another scenario, N or seed
@@ -39,6 +39,7 @@ are refused (the answer key starts with "scenario|N|seed", A80).
 Usage:  py -3.14 experiments/step18_arm2_run.py --run
         py -3.14 experiments/step18_arm2_run.py --run --n 15000 --seed 0 --cap <approved cap>
         py -3.14 experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 0 --cap <approved cap>
+        py -3.14 experiments/step18_arm2_run.py --run --scenario S3 --n 15000 --seed 0 --cap <approved cap>
 """
 import argparse
 import concurrent.futures as cf
@@ -61,8 +62,9 @@ from perception import PerceptionV2  # noqa: E402
 from shared_world import DecisionFunction, NORMAL, PRECAUTIONS, STAY_HOME  # noqa: E402
 
 SC, N, SEED = "S1", 1_000, 0
-SCENARIOS = {"S1": dict(R0=3.0, T_H=14.0),                  # Scenario_Spec section 3; S3 is not run for arm 2 (C75)
-             "S2": dict(R0=2.0, T_H=14.0)}
+SCENARIOS = {"S1": dict(R0=3.0, T_H=14.0),                  # Scenario_Spec section 3
+             "S2": dict(R0=2.0, T_H=14.0),                  # C75
+             "S3": dict(R0=3.0, T_H=28.0)}                  # C88: arm 2 in S3 after all (A85, reversing C75)
 SCEN = SCENARIOS[SC]
 P_REDECIDE, M, CONC, CAP, DAYS = 0.3, 3, 8, 50_000, 600
 RPS_C60 = 7.44                                               # C60, concurrency 8

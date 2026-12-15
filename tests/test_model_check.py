@@ -86,6 +86,8 @@ def test_the_coded_verdict_reproduces_c68s_go():
 def test_the_folders():
     assert s20.OUT == s20.OUTS["S1"] == C68_DIR
     assert s20.OUTS["S2"] == os.path.join(s20.ROOT, "results", "arm2", "model_check_S2")
+    assert s20.OUTS["S3"] == os.path.join(s20.ROOT, "results", "arm2", "model_check_S3")
+    assert sorted(s20.OUTS) == ["S1", "S2", "S3"]
 
 
 def test_no_option_is_c68s_folder_and_s2_is_its_own(monkeypatch):
@@ -95,24 +97,29 @@ def test_no_option_is_c68s_folder_and_s2_is_its_own(monkeypatch):
     monkeypatch.setattr(s20, "score", lambda out=None, pilot_path=None: got.append(("score", out)))
     s20.main(["--plan", "--run", "--score"])
     s20.main(["--check", "S2", "--plan", "--run", "--score"])
-    assert got == [(m, s20.OUTS["S1"]) for m in ("plan", "run", "score")] + [(m, s20.OUTS["S2"]) for m in ("plan", "run", "score")]
-    for bad in (["--check", "S3", "--plan"], ["--check", "s2", "--plan"]):
+    s20.main(["--check", "S3", "--plan", "--run", "--score"])
+    assert got == [(m, s20.OUTS[c]) for c in ("S1", "S2", "S3") for m in ("plan", "run", "score")]
+    for bad in (["--check", "S4", "--plan"], ["--check", "s3", "--plan"]):
         with pytest.raises(SystemExit):
             s20.main(bad)
 
 
-def test_the_s2_check_writes_only_its_own_folder(tmp_path, monkeypatch):
-    c68, s2 = tmp_path / "model_check", tmp_path / "model_check_S2"
-    c68.mkdir()
-    (c68 / "run.json").write_text("C68")
-    monkeypatch.setattr(s20, "OUTS", {"S1": str(c68), "S2": str(s2)})
+@pytest.mark.parametrize("sc", ["S2", "S3"])
+def test_a_later_check_writes_only_its_own_folder(tmp_path, monkeypatch, sc):
+    dirs = {c: tmp_path / ("model_check" if c == "S1" else f"model_check_{c}") for c in ("S1", "S2", "S3")}
+    earlier = [c for c in ("S1", "S2") if c < sc]                 # finished checks already there (C68, C77)
+    for c in earlier:
+        dirs[c].mkdir()
+        (dirs[c] / "run.json").write_text(c)
+    monkeypatch.setattr(s20, "OUTS", {c: str(d) for c, d in dirs.items()})
     fake = _Pilot(rep=3)
     monkeypatch.setattr(qc, "make_client", lambda *a, **k: fake)
-    s20.main(["--check", "S2", "--run"])
-    assert fake.n == 20 and sorted(os.listdir(s2)) == ["requests.jsonl", "requests.responses.jsonl", "run.json"]
-    assert os.listdir(c68) == ["run.json"] and (c68 / "run.json").read_text() == "C68"
-    r = s20.score(out=str(s2))
+    s20.main(["--check", sc, "--run"])
+    assert fake.n == 20 and sorted(os.listdir(dirs[sc])) == ["requests.jsonl", "requests.responses.jsonl", "run.json"]
+    for c in earlier:
+        assert os.listdir(dirs[c]) == ["run.json"] and (dirs[c] / "run.json").read_text() == c
+    r = s20.score(out=str(dirs[sc]))
     assert r["valid_first"] == 20 and set(r) >= {"criteria", "go"}
     with pytest.raises(SystemExit):                               # a finished check is never sent again
-        s20.main(["--check", "S2", "--run"])
+        s20.main(["--check", sc, "--run"])
     assert fake.n == 20

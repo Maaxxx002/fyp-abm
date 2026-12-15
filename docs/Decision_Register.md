@@ -98,6 +98,8 @@ Last updated: after the shape-metric investigation and the N decision.
 | A82 | **Arm-2 reuse stays at m = 3 everywhere.** The variant with m = 3 for stay-home groups only and m = 1 for all others (C66 Part C: ×1.088 / ×1.442 of one answer per prompt) is **not adopted** | [Decision, Max, 1 Dec 2026] A78/A81 decided m = 3 on the repeat pilot (C62); C64 and C66 Part C were information only |
 | A83 | **Arm 4 is dropped from the report.** The project compares arms 1–3 against the referent. The arm-4 stretch goal (a model distilled from arm 2's logs) is not built. **Supersedes A18.** Where the register or a spec says "four arms" or "arms 2–4", read arms 1–3 and arms 2–3 | [Decision, Max, 2 Dec 2026] Recorded 13 Dec 2026 |
 | A84 | **E24 and E26 are reported under both the 28-day and the 7-day death signal, side by side, with neither as the main one.** The report says that the 28-day version was defined first (E24 as implemented in C39; E26, C46/C50), when agents read a 28-day signal (A8), and that the 7-day version matches what agents read now (A71). Where a verdict or grade differs between the two (C87: rule 1's E26 in S3; 10 of the 30 E24 grades; the sign of arm 2 − rule 3 in S2), the difference is reported as a finding about the measure itself | [Decision, Max, 13 Dec 2026] Evidence C87. Recorded 13 Dec 2026 |
+| A85 | **Arm 2 runs in S3, seeds 0–2, as originally planned. This reverses C75's cost-based drop of S3** (C75 ran arm 2 in S1 and S2 only, following Scenario_Spec §3's pre-stated choice of S3 as the scenario to drop). Setup as S2's (C75), with R0 = 3 and T_H = 28 (Scenario_Spec §3); runner change, tests, estimate and caps in C88. **Budget:** the professor checked the lab key's balance; no specific budget is set, the instruction is to finish S3 | [Decision, supervisor, 14 Dec 2026; reported by Max 15 Dec 2026. Budget: Max, 16 Dec 2026] Recorded 16 Dec 2026 |
+| A86 | **Further analyses, plans only. Each design gets its own register entry before it runs:** (1) a one-input-at-a-time test of Qwen's answers: change prompt inputs one at a time and read the answers, with arms 1 and 3 on the same situations (finishes A75 item 2); (2) a separate stated-reasons test on fixed situations, **not** a re-run of arm 2; (3) qwen3.8-max vs qwen3.8-flash on about 1,000 real situations taken from the arm-2 runs; (4) no-API analyses: why caution rises before any death, why the arms differ, a re-decide-rate sweep with arm 3 and stand-in (b) (the E2 sweep of A41), and per-arm time-series figures; (5) the report states that deaths-only perception is a design-level limitation and that flash was chosen for cost. **Not chosen:** small max/flash runs, and the Beta-shape sweep | [Decision, Max, 16 Dec 2026] [Note, Claude Code] E2 as updated by A41 says the sweep runs with arm 3 and "NOT with a stand-in rule"; item (4) adds stand-in (b), C74's matched resampling of arm 2's answers. Left for (4)'s design entry |
 
 ## B. Sources — extraction status
 
@@ -4590,6 +4592,8 @@ and data in `results/arm2/noreaction/` (`pool.log`, `sim.log`, `score.log`, `poo
 
 **C75 — Arm 2 runs in S1 and S2 only, 3 runs each; S3 is not run for arm 2. [Decision, Max, 7 Dec
 2026.]**
+*Note 16 Dec 2026 (the text below is unchanged):* the S3 drop is **reversed by A85** (supervisor, 14 Dec 2026):
+arm 2 now also runs in S3, seeds 0–2 (C88).
 - *Runs:* arm 2 runs in **S1 and S2 only, 3 runs each (seeds 0–2)**. S1 is complete (C69, C71, C72).
 - *S3:* **not run for arm 2, because of cost**, following Scenario_Spec §3's pre-stated choice ("S3 is
   the weaker scenario and is the one to drop if budget forces a cut to two", written before any arm-2
@@ -6303,6 +6307,69 @@ Then 386 runs in 30 cases were scored under both signals (about 20 s). No API ca
     S1–S3. Arm 1 − rule 5 S2 changes only under the 4.30 reading.
   - Four changes lie outside the named set: arm 2 − rule 1 S2, arm 2 − rule 2 S2, arm 1 − rule 2 S2 and stand-in
     (b) − arm 2 S2.
+
+**C88 — Arm 2, S3: setup, tests, request estimate and caps (A85). [Measured facts, except where labelled.]**
+Written 16 Dec 2026, before any S3 request. No API calls; the key was not read. No S3 result of any arm was computed or
+printed: the estimate prints request counts only, and no file under `results/arm2/S3_*` exists.
+- *Runs:* arm 2, **S3, seeds 0–2**, set up exactly as S2 (C75) with **R0 = 3 and T_H = 28** (Scenario_Spec §3):
+  `py -3.14 experiments/step18_arm2_run.py --run --scenario S3 --n 15000 --seed <k> --cap <cap>`, folder
+  `results/arm2/S3_N15000_seed<k>`, answer keys `S3|15000|<k>|…` (A80). Nothing else changes: frozen v2 prompt,
+  A79 sampling settings, m = 3 (A78/A81/A82), p = 0.3, A55 stop, 600 days.
+- *Runner change, plumbing only:* `SCENARIOS` gains `"S3": dict(R0=3.0, T_H=28.0)`, so `--scenario` accepts S3; the
+  docstring and the comment citing C75's drop are updated. The decision logic, prompt and sampling are untouched.
+- *Model check:* `experiments/step20_model_check.py --check S3` writes a third check to `results/arm2/model_check_S3/`
+  with the same 20 prompts, client, comparison and cap of 25. Its go/no-go rule is C68's, exactly as C77 applied it to
+  the S2 check: (1) 20/20 replies valid first time with no reasoning text; (2) prompt token counts equal the pilot's,
+  20/20; (3) the shifts in mean A and in mean A + B each within 2 SE of 0. `--plan`: 20 requests, about $0.0011
+  ($0.0013 at the cap). The S1 and S2 check files have the same SHA-256 before and after these changes.
+- *Tests [Measured]:* `tests/test_arm2_runner.py` and `tests/test_model_check.py`, 38 passed, none skipped:
+  - S1 seed 0 replayed from its stored answers is bit-identical to `outputs.npz` (14 arrays, values, dtypes and
+    shapes), with no scenario and with `--scenario S1`;
+  - the runner's `run_shared_world` arguments for S3 (and S1, S2) equal `step19.run_one`'s for arm 3 (C66): N =
+    15,000, the same per-agent f_D array, seed, 600 days, 7-day window, detection 0.7, p = 0.3, A55 stop, R0 3, T_H
+    28, equal to `step12.SCEN["S3"]`;
+  - with every answer "normal", the runner's S3 world reproduces C55's S3 no-behaviour controls for seeds 0–2 bit for
+    bit (incidence, prevalence, exposed, S, awareness signal, recovered, deaths), as S2 did;
+  - a folder holding another scenario's answers is refused before any request (S1→S2, S1→S3, S2→S3, S3→S1, S3→S2);
+  - S3 gets its own folders, keys and parameters; the step-4 pilot stays S1 only; S4 and lower-case names are
+    refused; a `--check S3` model check writes only its own folder and leaves finished S1/S2 checks untouched.
+  - Full suite: `py -3.14 -m pytest`, 35:57: 159 passed, 1 failed:
+    `test_meanfield_recovery`, the known Test-2 gap (C11, E16); `src/` is not changed here.
+- *Estimate, C75's method:*
+  - **Stand-in recovered [Measured].** C75's cost-check stand-in (resampled answers of arm-2 S1 seed 0; equal
+    weights, k = 20; 10 repeats per seed; no network) was scratch code and was lost when the session's scratch folder
+    was cleared. Its code was recovered unchanged from the session transcript into
+    `experiments/step27_s3_estimate.py`; only diagnostics that never touched the counts were dropped. Before use it
+    reproduced, exactly, the answer pool of 4 Dec (seed-0 replay: 1,358,427 decisions, 768,282 answers, last asking
+    day 466, 395,757 distinct questions) and the recorded counts (mean, SD, minimum and maximum of 10 repeats) for S1
+    seeds 0–2 (549,894 / 626,355 / 612,302) and S3 seed 0 (510,256, run on 4 Dec). S3 seeds 1–2 are new.
+  - **Scaling:** S1 real / stand-in 1.397 / 0.933 / 1.299, pooled **1.2009** (2,147,800 / 1,788,551). Cost at S1's
+    measured **$0.00005365 per request** ($0.15 / $0.47 per M, C57/C72); time at S1's **9.44 requests per second**.
+  - **Caps (Max, 16 Dec 2026): max(1,500,000, 2 × the seed's estimate).**
+
+| S3 seed | stand-in requests, mean (SD; range), n = 10 | estimate (× 1.2009) | cost | time | cap | cost / time at the cap |
+|---|---|---|---|---|---|---|
+| 0 | 510,256 (26,570; 464,068–554,521) | **612,747** | $32.87 | 18.0 h | **1,500,000** | $80.47 / 44.1 h |
+| 1 | 643,137 (154,415; 496,886–929,502) | **772,318** | $41.43 | 22.7 h | **1,544,636** | $82.87 / 45.4 h |
+| 2 | 513,868 (34,765; 433,912–556,818) | **617,084** | $33.11 | 18.2 h | **1,500,000** | $80.47 / 44.1 h |
+| **S3** | | **2,002,149** | **$107.41** | **58.9 h** | 4,544,636 | $243.82 / 133.7 h |
+
+  - Scaled by the largest S1 ratio (1.397), no repeat in any seed exceeds its cap (0/10 each).
+  - *Information:* this estimator's S2 record (C77, C78, C80): real / scaled estimate = 0.72 / **5.19** / 0.50. S2
+    seed 1 ran 1,246,135 requests against an estimate of 240,194. A run reaching its cap pauses and can be resumed
+    with a higher cap (C65).
+  - *Information:* the runner's `--plan` stub dry runs for S3 (m = 3 calls): stub 10/60/30 278,066 / 269,568 /
+    274,002 and stub 40/50/10 638,014 / 198,262 / 448,558 for seeds 0 / 1 / 2.
+  - Outputs: `results/arm2/estimate_S3/` (`estimate.log`; `standin_counts.json` SHA-256
+    `40b12b675ca9ec20515a73cf4e63d1ccf08466963224c7e3a4a432a240bb5aed`; `estimate.json`). Only request counts were
+    kept from the stand-in's S3 worlds.
+- *Budget:* A85 sets no dollar figure. [Estimate, not a measurement] S3 at the estimate $107.41; all three at their
+  caps $243.82 (pay-as-you-go equivalents; Token Plan Credits: not available).
+- *Blinding until the S3 analysis plan is registered:* the runner writes final S, peak prevalence, peak day and total
+  infected to `summary.json` at the end of each run, and `--summary` prints them. Neither is read or printed until the
+  plan is in the register. Completion entries record requests, cost, hours, retries, invalid replies and fallbacks
+  only, as C69 and C77.
+
 
 ## D. Reversals and corrections
 

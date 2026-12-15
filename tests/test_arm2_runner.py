@@ -1,7 +1,7 @@
 """
-Offline tests of experiments/step18_arm2_run.py's plumbing for C67 and C75: arguments, one folder per run,
-cap per run, stop/resume for any seed, the scenario option (S1 default, S2), the step-4 pilot and arm-2 S1
-seed 0 replayed from their stored answers, and the S2 world against arms 1 and 3 (C66). No network.
+Offline tests of experiments/step18_arm2_run.py's plumbing for C67, C75 and C88: arguments, one folder per run,
+cap per run, stop/resume for any seed, the scenario option (S1 default, S2, S3), the step-4 pilot and arm-2 S1
+seed 0 replayed from their stored answers, and the S2 and S3 worlds against arms 1 and 3 (C66). No network.
 """
 import json
 import os
@@ -154,17 +154,20 @@ def test_no_scenario_gives_the_same_call_as_before(monkeypatch):
     assert os.path.basename(got["out_dir"]) == "S1_N15000_seed1"
 
 
-def test_s2_gets_its_own_folder_and_parameters(monkeypatch):
-    got = [called(monkeypatch, ["--run", "--scenario", "S2", "--n", "15000", "--seed", str(k), "--cap", "600000"])
+@pytest.mark.parametrize("sc, params", [("S2", dict(R0=2.0, T_H=14.0)), ("S3", dict(R0=3.0, T_H=28.0))])
+def test_s2_and_s3_get_their_own_folders_and_parameters(monkeypatch, sc, params):
+    got = [called(monkeypatch, ["--run", "--scenario", sc, "--n", "15000", "--seed", str(k), "--cap", "1500000"])
            for k in range(3)]
-    assert [(g["scenario"], g["n"], g["seed"], g["cap"]) for g in got] == [("S2", 15_000, k, 600_000) for k in range(3)]
-    assert [os.path.basename(g["out_dir"]) for g in got] == [f"S2_N15000_seed{k}" for k in range(3)]
-    assert s18.SCENARIOS["S2"] == dict(R0=2.0, T_H=14.0)                      # Scenario_Spec section 3
+    assert [(g["scenario"], g["n"], g["seed"], g["cap"]) for g in got] == [(sc, 15_000, k, 1_500_000) for k in range(3)]
+    assert [os.path.basename(g["out_dir"]) for g in got] == [f"{sc}_N15000_seed{k}" for k in range(3)]
+    assert s18.SCENARIOS[sc] == params                                       # Scenario_Spec section 3
+    assert sorted(s18.SCENARIOS) == ["S1", "S2", "S3"]
 
 
 @pytest.mark.parametrize("argv", [["--run", "--scenario", "S2"],                                  # pilot is S1 only
-                                  ["--run", "--scenario", "S3", "--n", "15000", "--seed", "0", "--cap", "1"],  # C75
-                                  ["--run", "--scenario", "s2", "--n", "15000", "--seed", "0", "--cap", "1"]])
+                                  ["--run", "--scenario", "S3"],                                  # pilot is S1 only
+                                  ["--run", "--scenario", "S4", "--n", "15000", "--seed", "0", "--cap", "1"],
+                                  ["--run", "--scenario", "s3", "--n", "15000", "--seed", "0", "--cap", "1"]])
 def test_other_scenarios_are_refused(monkeypatch, argv):
     monkeypatch.setattr(s18, "run", lambda **k: pytest.fail("run was started"))
     with pytest.raises(SystemExit):
@@ -178,13 +181,17 @@ def test_scenario_reaches_the_world_and_the_keys(short, tmp_path):
     assert not same(arrays(tmp_path / "S1"), arrays(tmp_path / "S2"))
     (c, fc) = go(tmp_path / "S1again", 0, scenario="S1")                     # explicit S1 = default
     assert same(arrays(tmp_path / "S1"), arrays(tmp_path / "S1again")) and set(fc.calls) == set(fa.calls)
+    (d, fd) = go(tmp_path / "S3", 0, scenario="S3")                          # C88
+    assert d["scenario"] == "S3" and d["status"] == "complete" and all(k.startswith(f"S3|{NT}|0|") for k in fd.calls)
+    assert not same(arrays(tmp_path / "S1"), arrays(tmp_path / "S3")) and not same(arrays(tmp_path / "S2"), arrays(tmp_path / "S3"))
 
 
-def test_answers_of_another_scenario_are_refused(short, tmp_path):
-    go(tmp_path, 0)
+@pytest.mark.parametrize("stored, asked", [("S1", "S2"), ("S1", "S3"), ("S2", "S3"), ("S3", "S1"), ("S3", "S2")])
+def test_answers_of_another_scenario_are_refused(short, tmp_path, stored, asked):
+    go(tmp_path, 0, scenario=stored)
     fake = s18._FakeKeyed()
     with pytest.raises(ValueError, match="another run"):
-        go(tmp_path, 0, fake=fake, scenario="S2")
+        go(tmp_path, 0, fake=fake, scenario=asked)
     assert not fake.calls
 
 
@@ -206,7 +213,7 @@ def capture_world(monkeypatch, fn):
     return got
 
 
-@pytest.mark.parametrize("sc", ["S1", "S2"])
+@pytest.mark.parametrize("sc", ["S1", "S2", "S3"])
 def test_arm2_world_is_the_world_of_arm3(monkeypatch, tmp_path, sc):
     import step12_n15k_checks as s12
     import step19_arm3_qwen as s19
@@ -221,7 +228,8 @@ def test_arm2_world_is_the_world_of_arm3(monkeypatch, tmp_path, sc):
                       stop_deciding_when_no_infection=True, **s12.SCEN[sc])
 
 
-def test_s2_world_reproduces_the_c55_controls_when_everyone_acts_normal(monkeypatch, tmp_path):
+@pytest.mark.parametrize("sc", ["S2", "S3"])
+def test_world_reproduces_the_c55_controls_when_everyone_acts_normal(monkeypatch, tmp_path, sc):
     """Disease and decisions use separate random streams, so an arm-2 world in which every answer is
     'normal' must give exactly the same-seed no-behaviour control of C55/C66 (seeds 0-2)."""
     import shared_world
@@ -239,11 +247,11 @@ def test_s2_world_reproduces_the_c55_controls_when_everyone_acts_normal(monkeypa
             return np.full(len(agents), shared_world.NORMAL, dtype=np.int8)
     for seed in range(3):
         k = capture_world(monkeypatch, lambda: s18.run(object(), out_dir=str(tmp_path / str(seed)), n=15_000, seed=seed,
-                                                       cap=1, q_class=StoredOnly, log=quiet, scenario="S2"))
+                                                       cap=1, q_class=StoredOnly, log=quiet, scenario=sc))
         k["decision"] = AllNormal()
         o = real(**k)
         for f in ("incidence", "prevalence", "exposed", "S", "awareness_signal", "recovered", "deaths"):
-            assert np.array_equal(np.asarray(o[f], float), c[f"arm1|ctrl|S2|{seed}#{f}"]), (seed, f)
+            assert np.array_equal(np.asarray(o[f], float), c[f"arm1|ctrl|{sc}|{seed}#{f}"]), (sc, seed, f)
 
 
 S1_SEED0 = os.path.join(s18.ROOT, "results", "arm2", "S1_N15000_seed0")

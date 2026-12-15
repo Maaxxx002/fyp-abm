@@ -20,6 +20,7 @@ Folders (--check; one check per folder, and a folder holding a finished check is
   S1  results/arm2/model_check/      C68's check before the S1 runs (the default, as before)
   S2  results/arm2/model_check_S2/  the second check, before the S2 runs (C75): the same 20 prompts,
                                     client, comparison and go/no-go criteria
+  S3  results/arm2/model_check_S3/  the third check, before the S3 runs (C88, A85): the same again
 
   --plan   planned calls and rough cost, no network
   --run    SPENDS CREDITS: 20 requests (refused if a finished check is already in the folder)
@@ -27,6 +28,7 @@ Folders (--check; one check per folder, and a folder holding a finished check is
 
 Usage:  py -3.14 experiments/step20_model_check.py --plan | --run | --score
         py -3.14 experiments/step20_model_check.py --check S2 --plan | --run | --score
+        py -3.14 experiments/step20_model_check.py --check S3 --plan | --run | --score
 """
 import argparse
 import json
@@ -42,7 +44,8 @@ sys.path.insert(0, HERE)
 import step17_pilot3 as s17  # noqa: E402
 
 OUTS = {"S1": os.path.join(ROOT, "results", "arm2", "model_check"),        # C68, before the S1 runs
-        "S2": os.path.join(ROOT, "results", "arm2", "model_check_S2")}     # the second check, before the S2 runs
+        "S2": os.path.join(ROOT, "results", "arm2", "model_check_S2"),     # the second check, before the S2 runs
+        "S3": os.path.join(ROOT, "results", "arm2", "model_check_S3")}     # the third check, before the S3 runs (C88)
 OUT = OUTS["S1"]
 PILOT_RUN = os.path.join(ROOT, "results", "pilot", "step3c", "run.json")
 CAP = 25
@@ -145,7 +148,7 @@ def main(argv=None):
     for flag in ("--plan", "--run", "--score"):
         ap.add_argument(flag, action="store_true")
     ap.add_argument("--check", choices=sorted(OUTS), default="S1",
-                    help="S1: C68's check, results/arm2/model_check (default); S2: the second check, results/arm2/model_check_S2")
+                    help="S1: C68's check, results/arm2/model_check (default); S2: the second check, results/arm2/model_check_S2; S3: the third check, results/arm2/model_check_S3")
     a = ap.parse_args(argv)
     out = OUTS[a.check]
     if a.plan:
