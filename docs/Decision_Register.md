@@ -8151,6 +8151,154 @@ The reasons are stored, so they can be recoded at no cost if Max changes the lis
   - [Speculation, medium] Even a model that reacted strongly to deaths would get little signal in these runs. This is
     consistent with C89 Part A.
 
+**C105 — Re-coding C103's stated reasons with corrected keyword lists. EXPLORATORY, decided after seeing C103's
+results (Max, 16 Dec 2026). Design written 16 Dec 2026, 19:15 (+08:00), before any re-coding.** Batch 5, Part 1.
+`experiments/step36_batch5.py --p1check | --p1`. **No API calls:** only the 960 stored replies in
+`results/reasons/<model>/answers.jsonl` are re-coded.
+- *Why:* Max's check of C103's 20 printed replies found miscodes. C103's committed coding stays the primary result.
+  The new coding is reported beside it, labelled as changed after the spot check.
+- *Fixes.* Claude Code proposes the exact patterns. Everything else stays as registered in C103.
+  1. "community" counted as % normal when it is about infection ("community prevalence", "community transmission"):
+     count those as "not in the prompt", not % normal.
+  2. "population" counted as town size ("general population", "% of the population"): town size only when it is
+     about the town's size ("town of 15,000", "small town", "population of 15,000").
+  3. "mortality rate" or "death rate" meaning local deaths ("zero mortality rate", "local mortality rate") counted as
+     fatality: count as deaths. Age-specific uses ("my age group's mortality") stay fatality.
+  4. `\bwork\b` (ease) matches "precautions work": count it as belief only.
+  5. Ease phrasings missed: "moderate ability", "limited ability", "staying home is (moderately) difficult/hard",
+     "can only moderately stay home".
+  6. Bare "currently" counted as current action: only when it is about the person's own behaviour.
+  7. Totals missed: "20 deaths already", "X deaths so far / in total / over N days": count as total deaths.
+  8. A bare percentage counted as % normal ("0.13% of the population"): only when the percentage is about what
+     people are doing.
+- *Exact patterns:* added to this entry after the checks and before the 960 replies are re-coded, in a separate
+  commit.
+- *Checks before re-coding (Part 1 stops if one fails):*
+  - a parser test with fixed sentences for each fix, one that should match and one that should not;
+  - the original 20 printed replies re-coded, showing each fix working on them.
+- *Then:* all 960 stored replies are re-coded (no requests).
+- *Report, beside C103's numbers:*
+  - the mention-share table by model;
+  - the mention ranking and Spearman ρ by model (the C100 effect ranking is unchanged);
+  - the deaths share in the zero-death situations, and the belief share in the belief 0 and 10 situations;
+  - the three mention-based C103 verdicts under the new coding.
+- *Fresh sample:* 20 more replies drawn at random with the registered seed, excluding the original 20, from both
+  models and variants. Each is printed with its new codes, and Claude Code marks what it thinks is still a miscode,
+  for Max to check. The exact draw is added with the patterns.
+- *Predictions [Speculation] (Max), with their readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| Under the new coding, town's and % normal's mention shares fall and the deaths share rises | medium-high | in each model |
+| The three mention-based C103 verdicts stay as they were | medium | "deaths in more than half" holds; "belief mentioned less than its effect suggests" fails; "ρ < 0.5 in each model" fails as read |
+
+**C106 — Re-weighting arm 2's real decisions by belief. EXPLORATORY, decided after seeing C101 and C104 (Max, 16 Dec
+2026). Design written 16 Dec 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 2.
+`experiments/step36_batch5.py --p2`. **No API calls.**
+- *Why:* in C101, moving the mean shown belief by one point moved caution by 0.076–0.087. But that was only in
+  made-up "lately normal" situations, and most real decisions come from people already careful out of habit (C104).
+  This measures the effect on arm 2's real decisions, still without epidemic feedback.
+- *Data:* arm 2's S1 and S2 runs, seeds 0–2, replayed from the stored answers (0 requests).
+- *Method:*
+  - each agent's shown belief is k = half_up(10 × response_efficacy), as in the population code and the renderer;
+  - the targets are Beta(3,2) and Beta(2,3), with means 0.6 and 0.4; P(shown = k) is computed as in C101;
+  - an agent at level k gets weight P_target(k) / (level k's share of the frozen population);
+  - every asking and every agent-day carries its agent's weight.
+- *Report, per scenario and per run* (S2 seeds 0 and 2 never grow). For Beta(2,2) unweighted and each target, give
+  each change from Beta(2,2), the SE over seeds where n allows, and n:
+  - (i) mean stated caution (1 − P(normal)) over all askings;
+  - (ii) (i) by C104's phases, and by current action (lately normal against lately careful);
+  - (iii) the caution series as used in C91 and E24, re-weighted so that each deciding agent counts with its weight:
+    its mean over the days with infection present, and its value on days 7, 14, 21 and 28;
+  - (iv) the stay-home share, and protection (½ × (caution + stay home)), for (i).
+- *Stated with every table:* there is no epidemic feedback; each agent's path is as it happened under Beta(2,2).
+- *Implementation [Choice, Claude Code, fixed now]:*
+  - **The asking's answer** is the stored answer the run actually used: the one the replay picks, read through a
+    recording wrapper around the read-only store. An A61 fallback (no answer) is left out and counted.
+  - **Phases** are C104's definitions, applied to each asking's own day and run: "before the first death" (total
+    shown 0), "rising or high" (on or before the peak, or prevalence ≥ half the peak) and "tail". C104's
+    majority-phase rule for prompts seen in several phases is not needed here.
+  - **"Lately careful"** means the current action shown is precautions or stay home.
+  - **The caution series** is the realised share of S + E agents whose action is precautions or stay home, at the end
+    of each day, as in E24 and C39. It is weighted per agent.
+    - The end-of-day state of day t is read at the start of day t + 1, when the replay's decision function is called.
+      The final state is read when the run returns.
+    - The days with infection present are the days whose end-of-day E + I > 0 (E24).
+    - A check: the unweighted counts by action among S + E must equal the stored `S_by_action + E_by_action` on every
+      day.
+  - **SE over seeds:** the SD (ddof 1) / √3 over the three runs of a scenario.
+- *Checks (Part 2 stops if one fails):*
+  - the replays reproduce `outputs.npz` bit for bit;
+  - the caution-series counts check above.
+  - Also printed:
+    - belief's correlation with age band and with ease of staying home (occupation_flex) in the frozen population,
+      flagged if |r| > 0.05;
+    - the weights' Kish effective sample size, (Σw)² / Σw², over the 15,000 agents.
+- *Prediction [Speculation] (Max), with its reading fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| Re-weighting moves mean stated caution less than C101's smallest change | medium | for Beta(3,2) and Beta(2,3), the absolute change in (i) is below C101's smallest (0.076), in S1 and in S2 |
+
+**C107 — Three small checks. EXPLORATORY, decided after seeing C103 and C104 (Max, 16 Dec 2026). Design written 16 Dec
+2026, 19:15 (+08:00), before any computation.** Batch 5, Part 3. `experiments/step36_batch5.py --p3`. **No API calls.**
+
+*(a) Does flash flip the "% going about normally" line?*
+- *Data:* all 960 stored C103 replies.
+- *What is found:* restatements of the shown percentage (the situation's value N, or 100 − N) next to behaviour
+  words in the same clause.
+- *Classes:*
+  - consistent: N with normal-type words, or 100 − N with careful-type words;
+  - reversed: N with careful-type words (isolating, staying home, complying, compliance, taking precautions), or
+    100 − N with normal-type words;
+  - unclear: anything else.
+  - Where N = 50, N and 100 − N are the same, so those are reported separately as "can't tell". The P-base
+    situations show 50%, so 12 of the 32 situations are "can't tell"; the others show 10, 30 or 100.
+- *Classifier test first:*
+  - two known reversals, "only 30% of the town is currently isolating" and "the 30% compliance rate";
+  - two known consistent ones, "30% of the town is already acting normally" and "30% of town is already out
+    normally".
+- *Report:*
+  - counts by model and variant;
+  - every reversed restatement, and 10 random consistent ones.
+- *Implementation [Choice, Claude Code, fixed now]:*
+  - **Percentages:** a number followed by "%" or "percent" in the reasons text. The number must equal N or 100 − N.
+  - **A clause** is the text between sentence ends (". ", "!", "?", ";", ":"), commas followed by a space, brackets,
+    dashes, and the words but, while, whereas, although, though, however and yet.
+  - **Normal-type words:** normal, normally, normalcy, as usual, usual, carrying on, carry on, going about, go about,
+    business as usual, out normally.
+  - **Careful-type words:** isolating, isolate, isolation, staying home, stay home, staying at home, stay at home,
+    staying in, complying, comply, compliance, compliant, taking precautions, take precautions, precautions,
+    precautionary, cautious, careful, quarantin…, distancing, adhering, adherence.
+  - **Unclear:**
+    - a clause with words of both types;
+    - a clause with neither type;
+    - a clause with a negation (not, n't, no longer, never) before the behaviour word.
+  - **The 10 consistent ones** are drawn with `default_rng(1216)`.
+- *Prediction [Speculation] (Max), low-medium:* flash reverses at least 10% of its classifiable restatements (reversed
+  / (consistent + reversed)), and max under 5%.
+
+*(b) C100's death effects within the range arm 2 saw.*
+- *Data:* C100's stored means (no requests).
+- *Report, per model and base:*
+  - caution at every tested past-week level from 0 to 7 (C100 tested 0, 1, 2 and 5);
+  - the change from 0 to the largest tested level ≤ 7 (that is, 5), beside the 0 → 25 change.
+
+*(c) The death figures arm 2 actually showed.*
+- *Data:* every asking in arm 2's S1 and S2 runs, seeds 0–2, replayed as in C106.
+- *Figures:* the past-week and total deaths figures as shown in the prompt. Before day 7 the first death sentence
+  gives deaths "since the outbreak began", and that figure is counted as the past-week figure.
+- *Report:* counts and shares by value, and the maximum, by scenario and by C104's phase.
+
+*Order (C105–C107):*
+- these entries are committed first;
+- Part 1's checks, then C105's patterns and draw are added and committed, then the re-coding;
+- Part 2, then Part 3, each stopping if its checks fail;
+- results, code and push at the end.
+- No part sends a request. The scripts block the API client and the OpenAI SDK.
+- S3 is not touched. Nothing under `results/arm2/S3_N15000_seed*` is opened, and the runner, `src/` and `prompts/`
+  are not edited.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
