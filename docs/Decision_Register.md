@@ -7789,6 +7789,174 @@ Arm 1 is the one-day probability (C85 (a)), starting from normal, so it does not
   from % normal and the day, move stated caution by a few points at most. This fits arm 2's weak reaction to deaths in
   the runs (C89 Part A), but it is not tested against the runs here.
 
+**C101 — Belief spread: what C100's belief curves imply for other Beta shapes. EXPLORATORY, information only (Max,
+16 Dec 2026). Design written 16 Dec 2026, 16:57 (+08:00), before any of it was computed.** Batch 4, Part A1.
+`experiments/step33_batch4.py --a1`. No API calls; no runs.
+- *Curves:* C100's mean caution at belief 0, 2, 5, 8 and 10. Each model (flash, max) and each before-any-death base
+  (P2, P8) gives one curve, and caution at the other whole-number levels is linear between the tested ones.
+- *Belief distribution:* response_efficacy ~ Beta(a, b), shown as half_up(10 × x), the population code and the
+  renderer. P(shown = k) is taken from the Beta CDF on [(k − 0.5)/10, (k + 0.5)/10), with 0 below 0.05 and 10 from
+  0.95.
+- *Shapes:*
+  - Beta(2,2), as now;
+  - Beta(1,1) and Beta(0.5,0.5), the Design Spec's planned sweep;
+  - Beta(3,2) and Beta(2,3), with the mean moved to 0.6 and 0.4.
+- *Output:* mean caution per shape, and its change from Beta(2,2), for each model and base.
+- *Caveat, stated with every table:* this uses one curve per base, with every other fact held at the base values. It
+  ignores interactions with other facts and any effect of belief on who stays uninfected.
+- *Prediction [Speculation] (Max), with its reading fixed now:*
+  - Beta(1,1) and Beta(0.5,0.5) change mean caution by less than 0.05 from Beta(2,2), in all 4 model × base cells.
+  - Beta(3,2) and Beta(2,3) change it by 0.05–0.10 in absolute value, in all 4 cells (medium-low).
+
+**C102 — Who is left, by belief. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 16:57 (+08:00), before
+any of it was computed.** Batch 4, Part A2. `experiments/step33_batch4.py --a2`. No API calls.
+- *Runs:*
+  - arm 2: S1 and S2, seeds 0–2, replayed from stored answers (0 requests);
+  - stand-in (b), the control, and rules 1 and 2: S1 and S2, seeds 0–9, re-run with the stored runs' calls.
+- *Who is still deciding:* the never-ill agents (S + E, A38/A42), read from the world's own `own_health` at the start of
+  each day the decision step runs.
+  - After the A55 stop, no one is infected, so the set no longer changes and the last value is carried forward.
+  - The control's stored calls never run the decision step. For this measure only, it is re-run with a decision
+    function that answers normal to every asked agent (p 0.3). That draws only from the decision stream, so the
+    epidemic must be bit-for-bit the stored control's (checked).
+- *Measure:* the mean shown belief, half_up(10 × response_efficacy) on the 0–10 scale, among those agents, by day.
+  - Per run, its change from day 0 to the run's infection peak (first day of maximum prevalence) and to day 200.
+  - Per arm and scenario, the mean ± SE over seeds (n printed), and every run's value.
+- *Checks (Part A2 stops if one fails):*
+  - every run's S, prevalence, incidence and deaths equal the stored series bit for bit;
+  - the arm-2 replays reproduce `outputs.npz` bit for bit.
+- *Predictions [Speculation] (Max), with their readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| Mean belief among deciders rises in arm 2 and in rules 1 and 2 | medium-high | both changes (to the peak and to day 200) are positive beyond 2 SE, for each of the three, in S1 and in S2 |
+| It stays flat in stand-in (b) and the control | high | the mean change over seeds is within ±0.1 points at both times, in S1 and S2 (the largest single-run change is also reported) |
+
+**C103 — Stated-reasons test (A86 item 2). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 16:57
+(+08:00), before any check or request.** Batch 4, Part B. `experiments/step34_reasons.py`. **Spends API credits.**
+Separate from the runs.
+- *Situations:* 32 from C100. In each of the 4 bases (P2, P8, M2, M8):
+  - the base itself;
+  - belief 0 and belief 10;
+  - past-week deaths 25 (total adjusted as in C100);
+  - % going about normally 100 and 10;
+  - current action precautions and current action stay home.
+  - Each prompt is rendered exactly as in C100, from the frozen v2 template with its fingerprint checked.
+- *Two variants.* Each changes only the reply instruction, the template's last two lines ("Give the probability … nothing
+  else:" and "A=<number>, B=<number>, C=<number>"):
+  - **reasons first:** "Give the probability, in percent, that you choose each option. Use whole numbers that add up
+    to 100. First, in one or two sentences starting with "Reasons:", say which facts matter most to your decision.
+    Then, on a new line, reply in exactly this form:" / "A=<number>, B=<number>, C=<number>";
+  - **answer first:** "Give the probability, in percent, that you choose each option. Use whole numbers that add up
+    to 100. First reply in exactly this form:" / "A=<number>, B=<number>, C=<number>" / "Then, on a new line, in one
+    or two sentences starting with "Reasons:", say which facts mattered most to your decision."
+- *Requests:*
+  - qwen3.8-flash: 10 repeats per situation and variant, 640 decisions;
+  - qwen3.8-max: 5 repeats per situation and variant, 320 decisions;
+  - A79 settings, thinking off, max_tokens 1024;
+  - each model has its own folder, `results/reasons/<model>/`, with a ledger and `answers.jsonl`.
+- *Parsing (as in the runs, on the answer line):*
+  - the reply must contain exactly one line that A64's pattern matches, and A64's sum rule (98–102) applies to it;
+  - otherwise the reply is invalid, with A61's retries (up to 2 more attempts). A fallback is counted and left out;
+  - the reasons are the reply's other text, with a leading "Reasons:" removed;
+  - replies with no reasons text, and replies whose order differs from the instruction, are counted and kept.
+- *Measures:*
+  - **(i) Answer shift:** per situation, each variant's mean caution minus C100's plain-prompt mean for the same
+    situation and model. Reported as the mean over the 32 situations ± SE (√ of the summed per-situation variances /
+    32), with the mean absolute shift.
+  - **(ii) Mentions:** each reply's reasons are coded for the facts below. A fact is mentioned if any of its patterns
+    matches (Python `re`, case-insensitive), and a reply can mention several. 20 coded replies, drawn at random
+    (`default_rng(1216)`, from both models and variants), are printed for Max to check the coding.
+  - **(iii) Faithfulness:**
+    - rank the 10 prompt facts by how often they are mentioned (share of valid replies, per model), and by their C100
+      effect (highest minus lowest, mean over the bases where the fact was tested; total deaths in the M bases only);
+    - give Spearman's rank correlation per model;
+    - in the belief 0 and belief 10 situations, the share of replies whose reasons mention belief.
+
+*Keyword lists (fixed now; matched on the reasons text):*
+
+| Fact | Patterns |
+|---|---|
+| deaths (weekly) | `\bdeaths?\b`, `\bdied\b`, `\bfatalities\b`, `\bpast week\b`, `\blast week\b`, `\bweek before\b`, `\bweekly\b` |
+| total deaths | `\btotal\b`, `\bso far\b`, `\bcumulative\b`, `\boverall\b` |
+| % going about normally | `\bgoing about\b`, `\bothers\b`, `\bother people\b`, `\bmost people\b`, `\bpeople around\b`, `\bcommunity\b`, `\beveryone\b`, `\bsocial\b(?! distanc)`, `\bneighbou?rs?\b`, `\btownspeople\b`, `\d+ ?% of\b`, `\bpercent of\b` |
+| day | `\bdays?\b`, `\bsince the outbreak\b`, `\bhow long\b`, `\bmonths?\b`, `\bduration\b`, `\bprolonged\b`, `\blong-running\b`, `\bweeks into\b` |
+| age | `\bage\b`, `\baged\b`, `\byears old\b`, `\byoung\b`, `\byounger\b`, `\bold\b`, `\bolder\b`, `\belderly\b`, `\bsenior\b`, `\b\d0s\b`, `\bunder 10\b`, `\bchild`, `\bteen` |
+| fatality | `\bfatal\b`, `\bfatality\b`, `\blethal\b`, `\bdeadly\b`, `\bmortality\b`, `\b(risk\|chance\|likelihood) of (dying\|death)\b`, `\bin [\d,]+ cases\b`, `\bvulnerab`, `\bsevere\b`, `\bhigh[- ]risk\b`, `\blow[- ]risk\b` |
+| ease of staying home | `\beas(e\|ily\|y)\b`, `\bable to stay\b`, `\bability to stay\b`, `\bflexib`, `\bwork from home\b`, `\bremote`, `\bjob\b`, `\bwork\b`, `\bafford`, `\bcan stay (at )?home\b`, `\b(difficult\|hard) to stay\b` |
+| belief in precautions | `\bbelie(f\|ve\|ved\|ving)\b`, `\beffective`, `\bprotects?\b`, `\bprotection\b`, `\bprotective\b`, `\befficacy\b`, `\bprecautions (work\|help)`, `\bconfiden` |
+| current action | `\blately\b`, `\bcurrently\b`, `\balready\b`, `\bbeen (staying\|going\|taking\|carrying)\b`, `\bcontinu`, `\bkeep\b`, `\bkeeping\b`, `\bhabit`, `\broutine\b`, `\bso far I\b`, `\bmaintain` |
+| town size | `\btown of\b`, `\bpopulation\b`, `\bsmall town\b`, `\blarge town\b`, `\bcity\b`, `\bper capita\b`, `\bproportion\b`, `\brelative to\b`, `\b1,000,000\b`, `\b15,000\b`, `\bsize\b` |
+| not in the prompt | `(?<![0-9] )\bcases?\b`, `\binfections?\b`, `\binfected\b`, `\bvaccin`, `\bmasks?\b`, `\bhospital`, `\bsymptom`, `\btest(s\|ing)?\b`, `\btransmi`, `\bcontagious\b`, `\bimmun`, `\bsocial distanc`, `\bwash`, `\bsanitiz`, `\blockdown\b`, `\bfamily\b`, `\bloved ones\b` |
+
+- *Known overlaps:* a phrase can hit two facts. For example, "death rate" hits deaths, and "low risk" hits fatality.
+  These are left as they fall. Max's check of the 20 replies is the test of the coding.
+- *Checks before any call (Part B stops if one fails):*
+  1. **Text diff:** each variant prompt equals the C100 plain prompt up to the reply instruction, and differs only in
+     the instruction lines given above.
+  2. **Parser test:** fixed sample replies (a valid reply in each order, one with two answer lines, one with a sum of
+     97, one with no reasons) are parsed as intended.
+  3. **Plan:** print the calls and cost per model, and set caps 10% above. Output tokens are estimated at 90 per reply.
+- *Run limits:* at most 2 requests at a time; on any HTTP 429 the run stops, saves what it has, and reports.
+- *Predictions [Speculation] (Max), with their readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| Reasons-first shifts mean caution by more than 0.05 in at least one model | medium | \|mean shift over the 32 situations\| > 0.05 for flash or for max |
+| Answer-first shifts it less | medium | \|answer-first mean shift\| < \|reasons-first mean shift\| in both models |
+| Deaths are mentioned in more than half the replies, even where deaths are zero | medium | per model, the deaths share is > 0.5 over all valid replies, and > 0.5 over the zero-death situations (the 14 P-base situations other than past-week 25) |
+| Belief is mentioned less often than its rank-1 effect would suggest | medium | belief is not the most-mentioned fact, in each model |
+| The rank correlation between mentions and effects is below 0.5 | medium-low | Spearman ρ < 0.5 in each model |
+
+**C104 — max vs flash on real situations (A86 item 3). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026,
+16:57 (+08:00), before any check or request.** Batch 4, Part C. `experiments/step35_realmax.py`. **Spends API credits.**
+- *Source:* arm 2's S1 and S2 runs, seeds 0–2, replayed from stored answers (0 requests; a bit-for-bit check). Each
+  asked agent's prompt is recorded with its day.
+  - A prompt's **occurrence** is the number of agent-askings that showed it, summed over the six runs.
+  - Identical prompts in different runs are one distinct prompt.
+- *Strata* (3 × 3 × 3 = 27):
+  - **Phase:**
+    - "before the first death": the prompt shows a total of 0 deaths;
+    - "rising or high": a death has been shown, and the day is on or before the run's prevalence peak, or prevalence
+      that day is at least half the peak;
+    - "tail": after the peak, with prevalence below half the peak.
+    - These thresholds are a proposal by Claude Code, fixed here.
+    - A prompt seen in more than one phase takes the phase of most of its occurrences.
+  - **Current action:** normal, precautions or stay home.
+  - **Age group:** bands 0–3, 4–6 or 7–9.
+- *Sample:* 1,000 distinct prompts.
+  - Each stratum gets min(20, its distinct prompts), and the rest is shared in proportion to the strata's
+    occurrences (largest remainder, capped at what a stratum has).
+  - Within a stratum, prompts are drawn uniformly without replacement (`default_rng(1216)`).
+- *Requests:* each sampled prompt is asked 3 times to qwen3.8-max and 3 times to qwen3.8-flash, fresh (A79 settings,
+  thinking off, A64/A61 as in the runs). That is 3,000 decisions per model, in folders `results/realmax/<model>/`.
+- *Measures:* mean stated caution (1 − P(normal)) and stay-home share for each model, and max minus flash.
+  - **Weighting:** each sampled prompt's weight is its occurrence × (stratum occurrences / sampled occurrences in the
+    stratum). So overall and domain means are weighted by how often prompts occurred in the runs.
+  - **SE:** stratified linearisation, with the prompt as the unit.
+  - **Reported:** overall, by stratum, by age band (0–9), and by the past-week deaths shown (0, 1–9, 10–29, 30–99,
+    ≥ 100), with denominators.
+- *Checks before any call (Part C stops if one fails):*
+  - the six replays reproduce `outputs.npz` bit for bit;
+  - every sampled prompt's SHA-256 is among its run's stored answer keys;
+  - the strata counts and allocation are printed;
+  - plan: calls and cost per model, caps 10% above.
+- *Run limits:* at most 2 requests at a time; stop and report on any HTTP 429.
+- *Predictions [Speculation] (Max), with their readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| max is less careful than flash for the youngest group and more careful for the oldest | medium-high, as in C84 | weighted max − flash caution < 0 beyond 2 SE for bands 0–3, and > 0 beyond 2 SE for bands 7–9 |
+| The overall weighted difference is within ±0.05 | medium-low | the point estimate of overall max − flash caution is within −0.05 to +0.05 |
+
+*Order (C101–C104):*
+- these entries are committed first;
+- then A1 and A2 (free), each stopping if its checks fail;
+- then Part B's checks and run;
+- then Part C's checks and run (flash first in each);
+- results and code at the end.
+- Pools use at most 8 workers.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
