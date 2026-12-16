@@ -8220,6 +8220,67 @@ experiments/step36_batch5.py --p1check`. Output: `results/batch5/p1_check.log`, 
   replies (indices 473, 791, 306, 128, 504, 168, 216, 256, 542, 500, 533, 784, 727, 770, 543, 389, 739, 661, 951 and
   200 of the valid-reply list: flash rows then max rows, in file order).
 
+**C105 checks re-run; final patterns and the fresh-sample draw. EXPLORATORY. [Measured facts.]** Added 16 Dec
+2026, after the re-run checks and before any of the 960 replies is re-coded.
+- *Test sentence replaced (Max, 16 Dec 2026).* The original fix 3 should-not sentence ("The low local mortality
+  rate (0.13% of the population) suggests low risk.", fatality) failed because of its ending "low risk", which
+  matches C103's unchanged fatality pattern `\blow[- ]risk\b`, not because of fix 3. It was replaced by "The low
+  local mortality rate (0.13% of the population) is reassuring." (in both its deaths and fatality test rows)
+  before any of the 960 replies was re-coded. No pattern was changed.
+- **Check 1 (parser test): PASSED, 40 of 40** sentences as intended; every fix has a should-match and a should-not
+  sentence.
+- **Check 2 (the original 20 re-coded): PASSED, 13 of 13** expected changes, the same as in the first run.
+- *Final patterns.* Every fact not listed keeps C103's list unchanged. Full lists:
+  `results/batch5/p1_keywords.json`. Changes from C103's lists, in Python regex syntax, matched case-insensitively:
+
+```
+deaths:
+  added    \b(zero|no|local|town['’]?s?|community|current|recent) (mortality|death)\b
+  added    \b(mortality|death) (rate|toll|count|figures?) (in|of|for) (the |our |my )?(town|community|area)\b
+total:
+  added    \bdeaths? already\b
+  added    \balready [\d,]+ (people )?(deaths?|died)\b
+  added    \b(deaths|died|fatalities)\b[^.;]{0,40}\bover (the )?(past |last |first )?(?!7\b)\d+ days\b
+  added    \bto date\b
+pct_normal:
+  removed  \bcommunity\b
+  removed  \d+ ?% of\b
+  removed  \bpercent of\b
+  added    \bcommunity\b(?! (prevalence|transmission|spread|infections?|cases?|outbreak|exposure)\b)
+  added    \b\d+(\.\d+)? ?(%|percent\b)( of (the )?(people|town|townspeople|residents|population|community|locals|others|everyone|neighbou?rs|my town|our town)\b)?((\s+|^)(are|is|were|was|already|currently|still|now|seem|seems|to be|being))*\s+(normal|normally|going about|carrying on|out\b|acting|living|isolat|staying|stay|complian|complying|compliant|taking precautions|behaving|cautious|careful|following|adher|unaffected)
+fatality:
+  removed  \bmortality\b
+  added    (?<!zero )(?<!no )(?<!local )(?<!town )(?<!town's )(?<!town’s )(?<!community )(?<!current )(?<!recent )\bmortality\b(?! (rate |figures? |count )?(in|of|for) (the |our |my )?(town|community|area)\b)
+  added    \b(age[- ]specific|age group['’]?s|age bracket['’]?s|my) death rate\b
+  added    \bdeath rate (for|of|among|in) (my|people (of|in) my|someone (of|in) my|those (of|in) my)\b
+ease:
+  removed  \bwork\b
+  added    (?<!precautions )(?<!precaution )(?<!measures )(?<!they )(?<!precautions will )(?<!precautions do )(?<!precautions can )(?<!precautions would )(?<!precautions really )(?<!precautions actually )\bwork\b
+  added    \b(moderate|moderately|limited|low|high|some|little|reduced|poor|good|full|average|medium|decent|partial) (ability|capacity)\b
+  added    \bstay(ing)? (at )?home is (\w+ )?(difficult|hard|easy|challenging|tough|feasible|manageable|impractical|possible)\b
+  added    \b(can|could) only (\w+ )?stay (at )?home\b
+  added    \b(difficult|hard|challenging|tough) for me to stay\b
+action:
+  removed  \bcurrently\b
+  added    \b(I|I['’]m|I am|I['’]ve|I have been|my)\s+(\w+\s+){0,2}currently\b
+  added    \bcurrently\s+(I|I['’]m)\b
+town:
+  removed  \bpopulation\b
+  added    \bpopulation (of|size)\b
+  added    \b(town|town['’]s|our|its) population\b
+  added    \b(small|large|big|tiny|modest) population\b
+not_in_prompt:
+  added    \bcommunity (prevalence|transmission|spread|infections?|cases?|outbreak|exposure)\b
+```
+
+- *Fresh-sample draw.* `numpy.random.default_rng(1216)`: its first draw, `choice(960, 20, replace=False)`, gives
+  C103's original 20; the same generator then draws `choice(940, 20, replace=False)` over the other 940 indices in ascending order:
+  indices 473, 791, 306, 128, 504, 168, 216, 256, 542, 500, 533, 784, 727, 770, 543, 389, 739, 661, 951 and 200
+  of the valid-reply list (flash rows then max rows, in file order).
+- *Added to the report, information only (Max, 16 Dec 2026; changes no pattern or verdict):* per model, under
+  the old and the new coding, the number of replies coded fatality only through the generic risk patterns
+  (`\bvulnerab`, `\bsevere\b`, `\bhigh[- ]risk\b`, `\blow[- ]risk\b`), with no other fatality pattern matching.
+
 **C106 — Re-weighting arm 2's real decisions by belief. EXPLORATORY, decided after seeing C101 and C104 (Max, 16 Dec
 2026). Design written 16 Dec 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 2.
 `experiments/step36_batch5.py --p2`. **No API calls.**

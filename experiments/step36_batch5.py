@@ -129,8 +129,8 @@ P1_TESTS = [
     (2, "A population of 15,000 is small.", "town", True),
     (3, "The zero mortality rate reduces urgency.", "deaths", True),
     (3, "The zero mortality rate reduces urgency.", "fatality", False),
-    (3, "The low local mortality rate (0.13% of the population) suggests low risk.", "deaths", True),
-    (3, "The low local mortality rate (0.13% of the population) suggests low risk.", "fatality", False),
+    (3, "The low local mortality rate (0.13% of the population) is reassuring.", "deaths", True),
+    (3, "The low local mortality rate (0.13% of the population) is reassuring.", "fatality", False),
     (3, "My age group's mortality is high.", "fatality", True),
     (3, "The low mortality rate for my age group (3 in 10,000) matters.", "fatality", True),
     (3, "My age group's death rate is high.", "fatality", True),
@@ -339,12 +339,25 @@ def part1():
             ch.setdefault(f, [0, 0])[1] += 1
     log("\nreplies whose code changed, per fact (lost / gained): "
         + ", ".join(f"{f} −{a}/+{b}" for f, (a, b) in sorted(ch.items())))
+    # information only (Max, 16 Dec): fatality coded only through the generic risk patterns
+    generic = [r"\bvulnerab", r"\bsevere\b", r"\bhigh[- ]risk\b", r"\blow[- ]risk\b"]
+    gen_only = {}
+    for lab, fl in (("old", s34.KEYWORDS["fatality"]), ("new", ck["keywords"]["fatality"])):
+        assert all(p in fl for p in generic)
+        hit = lambda t, ps: [p for p in ps if re.search(p, t or "", re.I)]
+        for m in MODELS:
+            val = [r for r in rows if r["model"] == m]
+            fat = [r for r in val if hit(r["reasons"], fl)]
+            only = [r for r in fat if not hit(r["reasons"], [p for p in fl if p not in generic])]
+            gen_only[f"{lab}|{m}"] = dict(n=len(val), fatality=len(fat), generic_only=len(only))
+            log(f"  fatality only through generic risk patterns ({lab} coding), {m}: {len(only)} of {len(fat)} "
+                f"fatality-coded replies ({len(val)} valid)")
     log(f"\n20 fresh replies (default_rng(1216), drawn after the original 20 from the other {len(rows) - 20}):")
     for j, i in enumerate(ck["fresh"]):
         r = rows[i]
         log(f"  {j + 1}. [{r['model'].split('-')[-1]}, {r['variant']}, {r['sid']}] {r['reasons']!r}\n"
             f"      -> {coder(r['reasons'])}   (C103 coding: {s34.code(r['reasons'])})")
-    json.dump(dict(old=old, new=new, verdict_old=vo, verdict_new=vn, changed=ch), open(os.path.join(OUT, "p1_recode.json"),
+    json.dump(dict(old=old, new=new, verdict_old=vo, verdict_new=vn, changed=ch, generic_only=gen_only), open(os.path.join(OUT, "p1_recode.json"),
               "w"), indent=1)
 
 
