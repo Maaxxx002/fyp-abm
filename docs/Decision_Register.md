@@ -8192,6 +8192,34 @@ results (Max, 16 Dec 2026). Design written 16 Dec 2026, 19:15 (+08:00), before a
 | Under the new coding, town's and % normal's mention shares fall and the deaths share rises | medium-high | in each model |
 | The three mention-based C103 verdicts stay as they were | medium | "deaths in more than half" holds; "belief mentioned less than its effect suggests" fails; "ρ < 0.5 in each model" fails as read |
 
+**C105 check results: Part 1 stopped at check 1. EXPLORATORY. [Measured facts.]** Run 16 Dec 2026, `py -3.14
+experiments/step36_batch5.py --p1check`. Output: `results/batch5/p1_check.log`, `p1_keywords.json`.
+- **Check 1 (parser test): FAILED, 39 of 40 sentences as intended.** Every fix has a should-match and a should-not
+  sentence.
+  - The failure is fix 3's should-not sentence for fatality: "The low local mortality rate (0.13% of the population)
+    suggests low risk."
+  - [Fact] The fatality hit does not come from the new mortality pattern. It comes from C103's unchanged pattern
+    `\blow[- ]risk\b`, which matches "low risk" (a known C103 overlap). Without that ending, the same sentence codes
+    deaths only.
+  - The test sentence was badly built. fix 3's other should-not sentence ("The zero mortality rate reduces urgency.",
+    fatality) passed.
+- **Check 2 (the original 20 re-coded): PASSED.**
+  - The first draw of `default_rng(1216)` reproduces C103's printed 20 exactly.
+  - All 13 expected changes appear: #1 % normal → not in prompt; #2 town removed; #5 and #15 action removed; #7
+    total added; #11 and #12 ease added; #17 town and fatality removed, deaths added; #19 deaths added.
+  - The new % pattern matches "30% of the town is already acting" in #17 (not "0.13% of the population"), and "30%
+    complian…" in #12.
+  - Fix 5 also adds ease to #1 and #2 ("staying home is difficult"), which is correct.
+- **Stopped as the order requires.**
+  - The patterns and the draw are not added to C105.
+  - Nothing is committed for Part 1.
+  - None of the 960 replies is re-coded.
+- *Proposed (for Max):* replace that one test sentence with "The low local mortality rate (0.13% of the population)
+  is reassuring." (deaths only), leave every pattern unchanged, and re-run the checks.
+- *The draw, for when Part 1 resumes:* the same generator, after the original 20, draws 20 more from the other 940
+  replies (indices 473, 791, 306, 128, 504, 168, 216, 256, 542, 500, 533, 784, 727, 770, 543, 389, 739, 661, 951 and
+  200 of the valid-reply list: flash rows then max rows, in file order).
+
 **C106 — Re-weighting arm 2's real decisions by belief. EXPLORATORY, decided after seeing C101 and C104 (Max, 16 Dec
 2026). Design written 16 Dec 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 2.
 `experiments/step36_batch5.py --p2`. **No API calls.**
@@ -8239,6 +8267,66 @@ results (Max, 16 Dec 2026). Design written 16 Dec 2026, 19:15 (+08:00), before a
 | Prediction | Confidence | Read as |
 |---|---|---|
 | Re-weighting moves mean stated caution less than C101's smallest change | medium | for Beta(3,2) and Beta(2,3), the absolute change in (i) is below C101's smallest (0.076), in S1 and in S2 |
+
+**C106 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step36_batch5.py --p2`: 6 replays, 0 requests, 1.0 min.
+- *Output:* `results/batch5/p2_reweight.{log,json}`, `p2_replay.json`.
+- *Checks (all passed):*
+  - the 6 replays reproduce `outputs.npz` bit for bit;
+  - the end-of-day counts by action among S + E equal the stored `S_by_action + E_by_action` on all 600 days in every
+    run.
+- *Correlations in the frozen population (none is flagged; all |r| ≤ 0.05):*
+  - belief and age band: r −0.005 (shown level −0.003);
+  - belief and ease of staying home: r −0.003 (shown level −0.003).
+- *Weights:*
+  - Beta(3,2) runs from 0.07 at level 0 to 2.29 at level 10;
+  - Beta(2,3) runs from 2.02 at level 0 to 0.08 at level 10;
+  - Kish effective sample size: 12,546 and 12,489 of 15,000;
+  - weighted mean shown belief: 6.000 and 4.000, against 5.007 unweighted.
+- *Askings:* S1 3,743,476 and S2 3,530,110 over 3 runs each, with 0 fallbacks.
+
+**No epidemic feedback: each agent's path is as it happened under Beta(2,2).** Mean ± SE over 3 runs:
+
+| Scenario | Measure | Beta(2,2) | Δ Beta(3,2) | Δ Beta(2,3) |
+|---|---|---|---|---|
+| S1 | (i) caution, all askings | 0.770 ± 0.002 | +0.045 ± 0.000 | −0.049 ± 0.000 |
+| S1 | (ii) before the first death (n 298,345) | 0.669 ± 0.035 | +0.062 ± 0.003 | −0.063 ± 0.003 |
+| S1 | (ii) rising or high (n 1,419,617) | 0.824 ± 0.008 | +0.039 ± 0.001 | −0.041 ± 0.001 |
+| S1 | (ii) tail (n 2,025,514) | 0.745 ± 0.007 | +0.048 ± 0.001 | −0.053 ± 0.001 |
+| S1 | (ii) lately normal (n 893,856) | 0.367 ± 0.003 | +0.067 ± 0.001 | −0.049 ± 0.001 |
+| S1 | (ii) lately careful (n 2,849,620) | 0.896 ± 0.001 | +0.011 ± 0.000 | −0.013 ± 0.000 |
+| S1 | (iii) series, mean over active days | 0.761 ± 0.003 | +0.046 ± 0.000 | −0.050 ± 0.000 |
+| S1 | (iii) series, day 7 / 14 / 21 / 28 | 0.617 / 0.755 / 0.792 / 0.810 | +0.066 / +0.058 / +0.051 / +0.046 | −0.067 / −0.059 / −0.053 / −0.047 |
+| S1 | (iv) stay home, all askings | 0.202 ± 0.003 | +0.021 ± 0.001 | −0.023 ± 0.001 |
+| S1 | (iv) protection, all askings | 0.486 ± 0.002 | +0.033 ± 0.000 | −0.036 ± 0.000 |
+| S2 | (i) caution, all askings | 0.771 ± 0.005 | +0.048 ± 0.001 | −0.049 ± 0.001 |
+| S2 | (ii) before the first death (n 459,763) | 0.694 ± 0.023 | +0.060 ± 0.003 | −0.061 ± 0.003 |
+| S2 | (ii) rising or high (n 812,526) | 0.794 ± 0.009 | +0.045 ± 0.001 | −0.046 ± 0.002 |
+| S2 | (ii) tail (n 2,257,821) | 0.779 ± 0.009 | +0.046 ± 0.002 | −0.048 ± 0.002 |
+| S2 | (ii) lately normal (n 861,899) | 0.364 ± 0.013 | +0.071 ± 0.003 | −0.049 ± 0.002 |
+| S2 | (ii) lately careful (n 2,668,211) | 0.902 ± 0.003 | +0.011 ± 0.001 | −0.012 ± 0.001 |
+| S2 | (iii) series, mean over active days | 0.760 ± 0.001 | +0.047 ± 0.001 | −0.049 ± 0.001 |
+| S2 | (iii) series, day 7 / 14 / 21 / 28 | 0.619 / 0.745 / 0.785 / 0.799 | +0.066 / +0.059 / +0.052 / +0.047 | −0.068 / −0.061 / −0.054 / −0.048 |
+| S2 | (iv) stay home, all askings | 0.197 ± 0.011 | +0.023 ± 0.002 | −0.023 ± 0.002 |
+| S2 | (iv) protection, all askings | 0.484 ± 0.008 | +0.035 ± 0.001 | −0.036 ± 0.000 |
+
+- Every run's values are in `p2_reweight.log`. S2 seeds 0 and 2 (which never grow) give the same changes as seed 1,
+  within 0.004.
+- The SEs of the changes are small because the weights are fixed and the three runs differ little in who is asked.
+  They do not include any feedback.
+
+*Prediction (Max):*
+
+| Prediction | Result |
+|---|---|
+| \|Δ (i)\| < 0.076 for Beta(3,2) and Beta(2,3), in S1 and S2 | **Holds:** S1 +0.045 and −0.049; S2 +0.048 and −0.049 (n 3 runs each) |
+
+- [Fact] The change is about 0.6 of C101's. It is near C101's size only among the lately-normal askings (+0.067 to
+  +0.071 and −0.049), which are 24% of askings. Among the lately careful (76%) it is ±0.011 to 0.013.
+- [Fact] The effect is largest early: about ±0.066 on day 7 and before the first death, falling to about ±0.047 by
+  day 28. [Speculation, medium] That is because more of those asked are already careful out of habit.
+- [Speculation, medium] With feedback, a more-believing population would also change who stays uninfected and how
+  large the epidemic grows. This table cannot show either.
 
 **C107 — Three small checks. EXPLORATORY, decided after seeing C103 and C104 (Max, 16 Dec 2026). Design written 16 Dec
 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 3. `experiments/step36_batch5.py --p3`. **No API calls.**
@@ -8298,6 +8386,93 @@ results (Max, 16 Dec 2026). Design written 16 Dec 2026, 19:15 (+08:00), before a
 - No part sends a request. The scripts block the API client and the OpenAI SDK.
 - S3 is not touched. Nothing under `results/arm2/S3_N15000_seed*` is opened, and the runner, `src/` and `prompts/`
   are not edited.
+
+**C107 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step36_batch5.py --p3` for (a) and (b); (c) comes from C106's replays.
+- *Output:* `results/batch5/p3_checks.log`, `p3a_restatements.json`, `p3b_deaths_0to7.json` and
+  `p3c_deaths_shown.{log,json}`.
+
+*(a) Restatements of the "% going about normally" line, in the 960 C103 replies.*
+- *Classifier test: passed,* 4 of 4 sentences as intended.
+- *Found:* 140 restatements of N or 100 − N, in 140 replies.
+
+| Model | Variant | consistent | reversed | unclear | can't tell (N = 50) | reversed / classifiable |
+|---|---|---|---|---|---|---|
+| flash | reasons first | 23 | 4 | 6 | 5 | 0.148 (4/27) |
+| flash | answer first | 12 | 0 | 13 | 4 | 0.000 (0/12) |
+| flash | both | 35 | 4 | 19 | 9 | **0.103 (4/39)** |
+| max | reasons first | 20 | 0 | 15 | 0 | 0.000 (0/20) |
+| max | answer first | 28 | 0 | 10 | 0 | 0.000 (0/28) |
+| max | both | 48 | 0 | 25 | 0 | **0.000 (0/48)** |
+
+- *The 4 reversed (flash, all reasons-first):*
+  - "30% of the town is still active make complete isolation less likely" (N 30);
+  - "with only 10% of people staying home" (N 10);
+  - "social norm of 90% still going out encourage me to adopt safer behaviors rather than carrying on as normal" (N
+    10);
+  - "the 30% compliance rate suggests community transmission is high" (N 30).
+
+*Prediction (Max):*
+
+| Prediction | Result |
+|---|---|
+| flash reverses ≥ 10% of its classifiable restatements, max < 5% | **Holds, narrowly:** flash 0.103 (4/39), max 0.000 (0/48) |
+
+*Claude Code's reading of the 4 reversed and 44 unclear clauses [Speculation, for Max to check]:*
+- The classifier both over-counts and under-counts flash's reversals.
+- **Over-counted:**
+  - "30% … still active" is consistent. "Isolation" in that clause is about the person, not the 30%.
+  - "90% still going out" (N 10) is ambiguous. People taking precautions also go out.
+- **Missed, as unclear, because the clause also has a word of the other type or none:**
+  - "only 30% of the town is currently isolating … shifting back to normalcy" (C103 #15);
+  - "only 10% / 30% of the town currently restricting movement";
+  - "90% of the population is already going about their lives normally" (N 10);
+  - "90% of people are already carrying on as normal" (N 10);
+  - "the community's low adherence to safety (30%)".
+- **By this reading:**
+  - flash reverses about 8 of about 52 classifiable restatements (about 0.15), with 2 more ambiguous;
+  - max reverses none.
+  - So the verdict is the same either way.
+- **Another misreading, in both models:** the percentage read as an infection share.
+  - flash: "10% active cases", "only 10% of the population affected", and "only 10% active" twice;
+  - max: "90% of town already affected", and "90% of people affected or altering their behavior".
+
+*(b) C100's death effects within the range arm 2 saw (C100's stored means; tested levels ≤ 7 are 0, 1, 2 and 5).*
+
+| Model | Base | 0 | 1 | 2 | 5 | 0 → 5 | 0 → 25 |
+|---|---|---|---|---|---|---|---|
+| flash | P2 | 0.443 | 0.557 | 0.517 | 0.560 | +0.117 ± 0.036 | +0.152 ± 0.036 |
+| flash | P8 | 0.507 | 0.645 | 0.667 | 0.655 | +0.148 ± 0.047 | +0.135 ± 0.055 |
+| flash | M2 | 0.550 | 0.595 | 0.597 | 0.550 | +0.000 ± 0.050 | +0.007 ± 0.045 |
+| flash | M8 | 0.555 | 0.550 | 0.632 | 0.632 | +0.078 ± 0.047 | +0.068 ± 0.054 |
+| max | P2 | 0.410 | 0.425 | 0.450 | 0.435 | +0.025 ± 0.020 | +0.025 ± 0.015 |
+| max | P8 | 0.835 | 0.855 | 0.850 | 0.850 | +0.015 ± 0.011 | +0.020 ± 0.012 |
+| max | M2 | 0.400 | 0.420 | 0.410 | 0.410 | +0.010 ± 0.010 | +0.040 ± 0.010 |
+| max | M8 | 0.775 | 0.835 | 0.840 | 0.845 | +0.070 ± 0.012 | +0.065 ± 0.015 |
+
+- [Fact] In every cell except max M2 (+0.010 against +0.040), the 0 → 5 change is within one SE of the 0 → 25
+  change.
+- In flash's before-any-death bases, the change happens at the first death (0 → 1: +0.11 and +0.14), and caution is
+  flat after that.
+
+*(c) The death figures arm 2 actually showed: all askings, S1 and S2 seeds 0–2, unweighted.*
+
+| Scenario | Phase | askings | past week: max; shares 0 / 1 / 2 / 3 / ≥ 4 | total: max; median (10th–90th percentile) |
+|---|---|---|---|---|
+| S1 | all | 3,743,476 | 8; 0.515 / 0.338 / 0.065 / 0.056 / 0.026 | 46; 30 (1–44) |
+| S1 | before the first death | 298,345 | 0; 1.000 | 0 |
+| S1 | rising or high | 1,419,617 | 8; 0.254 / 0.446 / 0.112 / 0.119 / 0.068 | 31; 6 (3–24) |
+| S1 | tail | 2,025,514 | 4; 0.627 / 0.311 / 0.041 / 0.020 / 0.001 | 46; 41 (32–45) |
+| S2 | all | 3,530,110 | 2; 0.749 / 0.246 / 0.006 / 0 / 0 | 18; 3 (0–16) |
+| S2 | before the first death | 459,763 | 0; 1.000 | 0 |
+| S2 | rising or high | 812,526 | 1; 0.571 / 0.429 / 0 / 0 / 0 | 10; 2 (1–8) |
+| S2 | tail | 2,257,821 | 2; 0.761 / 0.230 / 0.009 / 0 / 0 | 18; 7 (3–17) |
+
+- The counts for every value are in `p3c_deaths_shown.log`.
+- The past-week figure never exceeds 8 in S1 or 2 in S2. Levels 5–8 make up 1.0% of S1's askings.
+- [Speculation, medium] Together with (b): what arm 2 mostly saw is the step from 0 to 1 past-week death, at a third
+  of S1's askings and a quarter of S2's. That is the one place where C100 found flash reacting in the before-any-death bases. Larger
+  death figures, where C100 found little extra effect, barely occur.
 
 ## D. Reversals and corrections
 
