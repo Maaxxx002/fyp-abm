@@ -7049,6 +7049,36 @@ batch.** Free analysis batch 2, section 1. No API calls; no runs.
   cross-checked against C95's computed effects: an input whose code-computed effect is exactly 0 is not read at zero
   deaths.
 
+**C94 results. EXPLORATORY, a reading. [Facts from the frozen code; computed values are measured facts.]**
+- *When:* 16 Dec 2026, after C94–C98's design commit.
+- *Checks:* the rule hashes match the manifest (`step19.check_rules`).
+- *Computed values:* `py -3.14 experiments/step30_free_batch2.py --s1`, output in
+  `results/free_batch2/s1_rules_zero_deaths.{log,json}`. Each is the mean chance of choosing stay home or precautions
+  over all 15,000 agents' own traits, with every death figure 0.
+
+**What each rule reads, and what makes it careful, when every death figure is 0:**
+
+| Rule | Reads at zero deaths | What makes it careful at zero deaths | Careful, from normal, at 100 / 90 / 70 / 50% normal | Same, from precautions |
+|---|---|---|---|---|
+| 1 | age (vulnerability), ease of staying home, belief in precautions, % normal, current action | Utilities with softmax at temperature 1.5. Belief in precautions is weighted ×16 in precautions' utility (×4 in stay home's) and the age fatality ×10–15; ease of staying home ×5 in stay home's. "% not normal" adds ×2 / ×1 to stay home / precautions, against ×3 for normal. Habit +1.5 to the current option. The death terms (trend, severity) are 0. | 0.348 / 0.383 / 0.459 / 0.539 | 0.572 / 0.608 / 0.679 / 0.746 |
+| 2 | age (vulnerability), ease, belief, % normal, current action | A **fixed starting value:** at zero deaths its "death intensity" is 1/(1 + e^5) = 0.0067, not 0, and its trend factor is 1 ("neutral"). So risk = 0.4 × vulnerability + 0.0027. Ease of staying home (×1.5 for stay home) and belief (×1.5 for precautions) push towards caution. % normal is the main push towards normal (×2 for normal; −1 / −0.5 for stay home / precautions). Habit is only ±0.1. | 0.408 / 0.470 / 0.594 / 0.709 | 0.454 / 0.516 / 0.638 / 0.746 |
+| 3 | ease, belief, % normal, current action (**not age**: every risk term is multiplied by cumulative deaths, so it is 0) | Little. Stay home = −2(1 − ease) − 1.5 × % normal; precautions = −1 − 0.8 × % normal + belief; normal = 1.5 × % normal + 0.5 × ease; habit +1.5. Normal wins for agents who start normal. | 0.014 / 0.018 / 0.030 / 0.048 | 0.183 / 0.221 / 0.311 / 0.420 |
+| 4 | age (vulnerability), ease, belief, % normal, current action | Its trend ratio defaults to 1 + 0 = 1, so risk = 0.5 × vulnerability, a fixed term times the age fatality, at most 0.039. All three utilities are small numbers, below 1, and the softmax (temperature 1) keeps the options close. Normal's lead of about 0.5–1 still leaves about 30% on stay home + precautions. | 0.305 / 0.314 / 0.334 / 0.354 | 0.501 / 0.512 / 0.534 / 0.555 |
+| 5 | age (vulnerability), ease, belief, % normal, current action | Practically nothing. Danger D = (10 + 50 × vulnerability)(1 − 0.5 × % normal), so 5–10. Normal gets 15 × % normal; stay home pays 30(1 − ease) + 15(1 − % normal); precautions pay 10 + 7.5(1 − % normal); habit +2. Normal leads by about 10 utility units. | 0.000 / 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 / 0.001 |
+
+- **Day:** no rule reads the day at zero deaths. Rules 1, 2 and 5 use it only to turn death means into totals, which
+  are then 0. Checked: every rule's output is identical on days 0, 3, 10, 30 and 60 at zero deaths (300 agents each).
+- **Why C91's S1 figure shows rules 1, 2 and 4 careful before any death:**
+  - Rules 1 and 2 give caution a large share from the traits alone (belief in precautions, ease of staying home, the
+    age fatality), plus rule 2's fixed starting intensity.
+  - Rule 4's options sit close together under its softmax.
+  - Rules 1 and 2 then climb as the "% normal" share falls: their own caution lowers the share, which raises their
+    caution again. From normal, rule 2 goes 0.41 → 0.71 and rule 1 goes 0.35 → 0.54 between 100% and 50% normal.
+- **Why rules 3 and 5 stay near zero:** at zero deaths they put normal far ahead. Rule 3's risk terms are all
+  multiplied by cumulative deaths; rule 5's normal-share bonus of 15 outweighs its danger term of 5–10.
+- C95's list of inputs read at zero deaths follows this table. Arm 1 reads its current state and the "% normal"
+  share (CBF's relaxation term). Its adoption rate is 0 at zero deaths.
+
 **C95 — Method check for the answer analysis, on decision rules whose inputs are known. EXPLORATORY (Max, 16 Dec
 2026). Design written 16 Dec 2026 before any of it was computed.** Section 2 of batch 2. Script
 `experiments/step30_free_batch2.py --s2`. No API calls.
@@ -7110,6 +7140,65 @@ situations, with every other input held at the situation's value:
 - the model passes for arm 1 and at least three rules (medium);
 - if anything gets mixed up, it is day with the social norm (medium).
 
+**C95 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step30_free_batch2.py --s2`.
+- *Output:* `results/free_batch2/s2_method_check.{log,json}` and `predeath_S1.npz`.
+- No API calls.
+- A first attempt stopped before any result: step18's `fetch` imports the API client even when no answer is missing,
+  and this script blocks that import. The replay class now refuses any missing answer itself, and still makes 0
+  requests.
+
+*Checks:*
+- The replays of S1 seeds 0–2 reproduce `outputs.npz` bit for bit, and every stored answer was recorded once.
+- **140,734 pre-death answers**, as C74 (seeds 0/1/2: 20,146 / 80,732 / 39,856).
+  - They cover days 0–37.
+  - Current action: normal 55,971, precautions 59,293, stay home 25,470.
+  - Pre-death decisions (agents asked), for information: 44,979 / 168,305 / 85,061.
+- For every function, the effect computed from the code is exactly 0 for the inputs C94 lists as not read, and
+  non-zero for the others.
+
+**How strongly day and the "% normal" share move together:** Pearson r = −0.746 overall; per seed −0.982, −0.723,
+−0.911.
+
+*Model effect against the code's own effect.* Each cell gives the model effect (± OLS SE) / the code's own effect.
+"R" marks an input the function reads; FAIL marks the input that fails the pass rule.
+
+| Input | arm 1 | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 |
+|---|---|---|---|---|---|---|
+| day (10th–90th: days 3–31) | +0.0009 / 0 | −0.0012 / 0 | −0.0243 / 0 | **+0.0534 / 0 FAIL** | +0.0012 / 0 | **+0.0054 / 0 FAIL** |
+| % normal (0.23–0.70) | R −0.0010 / −0.0024 | R −0.1419 / −0.1559 | R −0.2597 / −0.2319 | R −0.0944 / −0.1900 | R −0.0479 / −0.0506 | R −0.0014 / −0.0087 |
+| ease of staying home (0.2–1.0) | +0.0000 / 0 | R +0.0636 / +0.1113 | R +0.1494 / +0.1461 | **R −0.0030 / +0.0155 FAIL** | R +0.0373 / +0.0383 | **R −0.0007 / +0.0099 FAIL** |
+| belief in precautions (0.2–0.8) | +0.0001 / 0 | R +0.6268 / +0.7259 | R +0.1947 / +0.2202 | R +0.0722 / +0.0769 | R +0.0282 / +0.0318 | **R +0.0004 ± 0.0002 (1.8 SE) / +0.00003 FAIL** |
+| age band (bands 2–7) | −0.0001 / 0 | R +0.0749 / +0.0195 | **R −0.0030 / +0.0047 FAIL** | +0.0119 / 0 | R +0.0034 / +0.0030 | R +0.0099 / +0.0008 |
+| current action (largest − smallest level) | R +0.9962 / +0.9960 | R +0.2069 / +0.1895 | R +0.0445 / +0.0469 | R +0.4199 / +0.4206 | R +0.2296 / +0.2291 | R +0.0205 / +0.0139 |
+| model R² | 1.000 | 0.855 | 0.957 | 0.947 | 1.000 | 0.408 |
+| **verdict** | **PASS** | **PASS** | FAIL | FAIL | **PASS** | FAIL |
+
+- Arm 1 is fitted on 115,264 situations; the 25,470 stay-home situations are left out (C85's "—").
+- Every other OLS SE is 0.0000–0.0022 (in the log).
+
+**Mixed-up inputs, as named by C95's rule** (the failing input and the input it is most correlated with):
+- rule 2: age band with ease of staying home (|r| 0.34);
+- rule 3: day with % normal (0.75); ease with age band (0.34);
+- rule 5: day with % normal (0.75); ease with age band (0.34); belief with current action (0.19).
+- Together these name all six inputs, so **C96 reports every input as "not separable"**.
+
+*[Information, Claude Code] Two different kinds of failure:*
+1. **Day taking over the "% normal" effect** (rules 3 and 5): a genuine mix-up. In rule 3 the model gives % normal
+   −0.094 against the code's −0.190 and gives day +0.053, although the code never reads day.
+2. **Read inputs with a code effect under 0.02** (rule 2's age band +0.005; ease in rules 3 and 5, +0.016 and
+   +0.010; belief in rule 5, +0.00003): the model gets their sign wrong or misses their size.
+   - Their most-correlated partners (|r| 0.19–0.34) were named by the rule, not found to be mixed up.
+- Read this way, only day and % normal are not separable; the other failures mark effects too small to recover.
+  That reading is not the committed rule. **Decision for Max.**
+
+*Predictions (Max):*
+
+| Prediction | Outcome |
+|---|---|
+| The model passes for arm 1 and at least three rules (medium) | **Fails:** arm 1 and 2 of 5 rules (1 and 4) |
+| If anything is mixed up, it is day with % normal (medium) | **Fails** as named: three pairs are named. Day with % normal is the one genuine mix-up (point 1 above). |
+
 **C96 — The same model on Qwen's stored pre-death answers. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec
 2026 before any of it was computed; run only after C95 is done.** Section 3 of batch 2.
 `experiments/step30_free_batch2.py --s3`. No API calls.
@@ -7128,6 +7217,43 @@ situations, with every other input held at the situation's value:
 | Current action and age band have the largest effects | high | they are the two largest \|effects\| |
 | A lower social norm goes with more caution, holding the rest fixed | medium | the social-norm effect is negative, beyond 2 clustered SE |
 | Day adds little once the social norm is in the model | low | \|day effect\| below 10% of the largest effect |
+
+**C96 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step30_free_batch2.py --s3`.
+- *Output:* `results/free_batch2/s3_qwen_answers.{log,json}` and `predeath_S2.npz`.
+- *Checks:* the S2 replays (seeds 0–2) reproduce `outputs.npz` bit for bit, and every stored answer was recorded
+  once.
+- **Per C95, every input is reported as "not separable."** SE is clustered by seed (CR1, 3 clusters), so it is
+  fragile.
+
+*Effects (10th–90th percentile change in stated caution; ± clustered SE; |effect|/SE):*
+
+| Input | S1 (140,734 answers, days 0–37) | S2 (219,244 answers, days 0–66) |
+|---|---|---|
+| current action (precautions / stay home vs normal) | +0.455 ± 0.017 (27.1); levels +0.455 / +0.450 | +0.475 ± 0.018 (26.6); +0.475 / +0.467 |
+| belief in precautions (0.2–0.8) | +0.220 ± 0.018 (12.4) | +0.203 ± 0.016 (13.1) |
+| day (S1 3–31; S2 4–56) | −0.066 ± 0.018 (3.7) | −0.046 ± 0.011 (4.1) |
+| % normal (S1 0.23–0.70; S2 0.23–0.62) | −0.057 ± 0.018 (3.2) | −0.022 ± 0.012 (1.7) |
+| age band (2–7) | +0.034 ± 0.004 (7.9) | +0.033 ± 0.002 (22.3) |
+| ease of staying home (0.2–1.0) | +0.010 ± 0.001 (13.4) | +0.009 ± 0.001 (15.0) |
+
+- Mean stated caution: 0.705 (S1), 0.714 (S2).
+- Model R²: 0.794 (S1), 0.804 (S2).
+- r(day, % normal): −0.746 (S1), −0.580 (S2).
+- S2 seeds 0/1/2: 35,547 / 143,749 / 39,948 answers.
+
+*Predictions (Max):*
+
+| Prediction | S1 | S2 |
+|---|---|---|
+| Current action and age band are the two largest effects (high) | **Fails:** the top two are current action and belief in precautions | **Fails:** same |
+| A lower % normal goes with more caution, beyond 2 clustered SE (medium) | **Holds** (−0.057, 3.2 SE), but not separable from day | **Fails** (−0.022, 1.7 SE) |
+| \|Day effect\| < 10% of the largest (low) | **Fails** (0.066 against 0.046) | **Holds** (0.046 against 0.047, just under) |
+
+- Day and % normal are the pair C95 showed the model mixes up (rules 3 and 5). Their split here should not be read.
+- [Speculation, medium] Taken together they say that, before any death, Qwen's stated caution moves little with the
+  day/norm pair: their combined effect is −0.07 to −0.12, against +0.46 for current action and +0.20 for belief in
+  precautions.
 
 **C97 — The start-up calculation. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
 computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No API calls; no runs.
@@ -7154,6 +7280,42 @@ computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No A
 - the check passes (medium-high);
 - the pre-death calculation comes within 0.05 of arm 2's actual caution on day 21 (medium).
 
+**C97 results. EXPLORATORY. [Measured facts.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step30_free_batch2.py --s4`.
+- *Output:* `results/free_batch2/s4_startup.{log,json}`.
+
+**Check on stand-in (b): passes.**
+- Pool: C74's 1,118,834 zero-signal answers.
+- a = 0.3478, from 353,176 answers with current action normal.
+- b = 0.1237, from 765,658 answers with current action precautions or stay home.
+- Settled share a/(a + b) = 0.7377.
+
+**Arm 2:**
+- Its pre-death answers only (140,734).
+- a = 0.4055, from 55,971 answers with current action normal.
+- b = 0.0975, from 84,763 answers with current action careful.
+- Settled share 0.8061.
+
+| Day | Stand-in (b): calculation / simulated (S1, mean of seeds 0–2) / difference | Arm 2: calculation / actual (S1, mean of seeds 0–2) / difference |
+|---|---|---|
+| 7 | 0.5199 / 0.5228 / −0.003 | 0.5883 / 0.6169 / −0.029 |
+| 14 | 0.6628 / 0.6663 / −0.003 | 0.7368 / 0.7552 / −0.018 |
+| 21 | 0.7120 / 0.7154 / −0.003 | 0.7841 / 0.7917 / −0.008 |
+| 28 | 0.7289 / 0.7335 / −0.005 | 0.7991 / 0.8101 / −0.011 |
+
+*Predictions (Max):*
+- the check passes (medium-high): **holds**; the largest miss is 0.005;
+- the pre-death calculation comes within 0.05 of arm 2's actual caution on day 21 (medium): **holds**, −0.008.
+
+*[Fact, from these numbers]*
+- Arm 2's rise in caution over its first four weeks is reproduced within 0.03 by a two-state calculation that uses
+  only its pre-death answers' chance of turning careful (0.41) and of turning back (0.10), with 30% of agents asked
+  a day.
+- The rise needs no death; it follows from asking everyone repeatedly with those two chances.
+- The prompts' death figures stop being all 0 from day 10 in seed 0, day 19 in seed 2 and day 38 in seed 1. So on
+  days 21 and 28 the actual mean already includes post-death answers from seeds 0 and 2, and the calculation is
+  still within 0.011.
+
 **C98 — Two follow-ups to batch 1. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
 computed.** Section 5 of batch 2. `experiments/step30_free_batch2.py --s5`. No API calls; no runs.
 
@@ -7175,6 +7337,41 @@ computed.** Section 5 of batch 2. `experiments/step30_free_batch2.py --s5`. No A
 - C96 runs only after C95.
 - Pools use at most 8 workers.
 - A time estimate is printed before any step likely to take more than 15 minutes.
+
+**C98 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step30_free_batch2.py --s5`.
+- *Output:* `results/free_batch2/s5_followups.{log,json}`.
+
+**Overshoot:** the share of a run's infections after its own peak day, seeds 0–9.
+
+| Scenario | arm 1 | W1 | arm 1 − W1 ± SE (n = 10) | \|mean\|/SE | Prediction (arm 1 smaller, beyond 2 SE) |
+|---|---|---|---|---|---|
+| S1 | 0.382 | 0.357 | +0.025 ± 0.019 | 1.31 | **fails** (wrong sign, within 2 SE) |
+| S2 | 0.500 | 0.498 | +0.002 ± 0.075 | 0.03 | **fails** |
+| S3 | 0.341 | 0.353 | −0.012 ± 0.027 | 0.44 | **fails** |
+
+- **Definitional artefact:** one W1 run (S2, seed 8) never grows past its first infections. Its peak day is day 0,
+  so its share is 1.000. This inflates S2's W1 SE.
+- **Consequence:** C92's speculation is not supported. W1 lowers the peak more but ends with fewer never-infected
+  people (S1, S3), and arm 1 does not overshoot less than W1.
+- [Speculation, low] The final-S difference may come instead from what happens after the peak. Arm 1's caution
+  persists while I falls, whereas W1's level stays fixed. Not tested.
+
+**From C93 (information): S1, seeds 0–9, range over p = 0.1–1.0:**
+
+| Rule | Stretch | Peak reduction | E24 28-day | E24 7-day | E26 verdicts (28 / 7) over p |
+|---|---|---|---|---|---|
+| 1 | ×2.30–×3.86 (×3.47–×3.86 for p ≥ 0.2) | 70.1–83.1% (81.6–83.1% for p ≥ 0.2) | +0.002 to +0.245 | −0.166 to +0.245 | 28-day flips P, P, F, P, F; 7-day F throughout |
+| 2 | ×2.78–×9.11 | 93.2–99.3% | +0.121 to +0.730 | +0.070 to +0.486 | P at 0.1 only |
+| 3 | ×1.02–×1.03 | 2.0–2.5% | +0.116 to +0.760 | +0.409 to +0.866 | F throughout |
+| 4 | ×1.87–×2.00 | 48.5–53.4% | −0.321 to +0.834 | −0.032 to +0.872 | P at 0.1–0.2, then F |
+| 5 | ×1.09–×1.19 | 8.2–16.4% | −0.124 to +0.734 | +0.228 to +0.870 | P throughout |
+
+- *[Fact, from the table]* The curve measures move with p, but much less than E24:
+  - Rules 3 and 4 keep their stretch and peak reduction within 0.13× and 5 points, while their E24 swings by 0.46–1.16.
+  - Rule 1's curve measures move mostly between p 0.1 and 0.2.
+  - Rule 2's stretch jumps (×2.78–×9.11) because almost no one is infected.
+  - Rule 5's peak reduction doubles (8.2 → 16.4%) from a small base.
 
 ## D. Reversals and corrections
 
