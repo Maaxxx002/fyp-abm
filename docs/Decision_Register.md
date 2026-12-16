@@ -7808,6 +7808,25 @@ Arm 1 is the one-day probability (C85 (a)), starting from normal, so it does not
   - Beta(1,1) and Beta(0.5,0.5) change mean caution by less than 0.05 from Beta(2,2), in all 4 model × base cells.
   - Beta(3,2) and Beta(2,3) change it by 0.05–0.10 in absolute value, in all 4 cells (medium-low).
 
+**C101 results. EXPLORATORY, information only. [Computed from C100's stored means.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step33_batch4.py --a1`.
+- *Output:* `results/batch4/a1_belief_spread.{log,json}`.
+- **Caveat:** this uses one curve per base, with every other fact at the base's values. It ignores interactions with
+  other facts and any effect of belief on who stays uninfected.
+
+| Model | Base | Mean caution, Beta(2,2) | Δ Beta(1,1) | Δ Beta(0.5,0.5) | Δ Beta(3,2) | Δ Beta(2,3) |
+|---|---|---|---|---|---|---|
+| flash | P2 | 0.471 | +0.003 | +0.003 | +0.087 | −0.087 |
+| flash | P8 | 0.530 | +0.000 | −0.003 | +0.087 | −0.087 |
+| max | P2 | 0.401 | +0.002 | +0.008 | +0.076 | −0.076 |
+| max | P8 | 0.708 | −0.029 | −0.054 | +0.085 | −0.085 |
+
+*Prediction (Max):*
+- **Planned shapes, |Δ| < 0.05 in all 4 cells: fails, narrowly.** The only miss is max P8 under Beta(0.5,0.5), at
+  −0.054. max's P8 curve jumps between belief 2 and 5 (0.27, 0.34, 0.835, 0.89, 0.935 at 0, 2, 5, 8, 10), so mass moved
+  from the middle to the ends lowers the mean.
+- **Moved means, |Δ| 0.05–0.10 in all 4 cells: holds** (0.076–0.087).
+
 **C102 — Who is left, by belief. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 16:57 (+08:00), before
 any of it was computed.** Batch 4, Part A2. `experiments/step33_batch4.py --a2`. No API calls.
 - *Runs:*
@@ -7831,6 +7850,43 @@ any of it was computed.** Batch 4, Part A2. `experiments/step33_batch4.py --a2`.
 |---|---|---|
 | Mean belief among deciders rises in arm 2 and in rules 1 and 2 | medium-high | both changes (to the peak and to day 200) are positive beyond 2 SE, for each of the three, in S1 and in S2 |
 | It stays flat in stand-in (b) and the control | high | the mean change over seeds is within ±0.1 points at both times, in S1 and S2 (the largest single-run change is also reported) |
+
+**C102 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step33_batch4.py --a2`: 80 re-runs and 6 arm-2 replays (0 requests), 2.3
+  min.
+- *Output:* `results/batch4/a2_belief_left.{log,json}`.
+- *Checks:*
+  - all 80 re-runs equal their stored S, prevalence, incidence and deaths bit for bit, the control (asked agents
+    answer normal) included;
+  - the 6 arm-2 replays reproduce `outputs.npz` bit for bit.
+
+*Mean shown belief (0–10) among never-ill agents; change from day 0. Day-0 mean 5.008 in every run.*
+
+| Scenario | Arm | n | Δ to peak ± SE | Δ to day 200 ± SE | largest \|Δ\| in one run |
+|---|---|---|---|---|---|
+| S1 | arm 2 | 3 | +0.078 ± 0.001 | +0.222 ± 0.014 | 0.247 |
+| S1 | rule 1 | 10 | +0.076 ± 0.004 | +0.127 ± 0.008 | 0.167 |
+| S1 | rule 2 | 10 | +0.001 ± 0.001 | +0.003 ± 0.001 | 0.008 |
+| S1 | stand-in (b) | 10 | +0.003 ± 0.003 | −0.002 ± 0.005 | 0.029 |
+| S1 | control | 10 | −0.007 ± 0.006 | +0.025 ± 0.020 | 0.110 |
+| S2 | arm 2 | 3 | +0.004 ± 0.003 | +0.013 ± 0.008 | 0.030 |
+| S2 | rule 1 | 10 | +0.003 ± 0.001 | +0.006 ± 0.002 | 0.015 |
+| S2 | rule 2 | 10 | +0.000 ± 0.000 | +0.000 ± 0.000 | 0.002 |
+| S2 | stand-in (b) | 10 | +0.002 ± 0.001 | +0.001 ± 0.001 | 0.010 |
+| S2 | control | 10 | +0.003 ± 0.005 | −0.002 ± 0.012 | 0.068 |
+
+*Predictions (Max):*
+
+| Prediction | Result |
+|---|---|
+| Rises in arm 2 and rules 1 and 2, S1 and S2, both times beyond 2 SE | **Fails** (3 of 6 cells): arm 2 S1, rule 1 S1 and rule 1 S2 rise; arm 2 S2 (+0.004 and +0.013, within 2 SE) and rule 2 in both scenarios do not |
+| Flat within ±0.1 in stand-in (b) and the control | **Holds** (4 of 4 cells). One control run in S1 reaches 0.110. |
+
+- [Fact] Rule 2 barely infects anyone (C93: 93–99% peak reduction), and in S2 arm 2's seeds 0 and 2 never grow (peak
+  days 5 and 9). Few people leave the never-ill pool in either case, so its mean belief cannot move.
+- [Speculation, medium] The rise appears where many people are infected and choices depend on belief (arm 2 and rule
+  1 in S1). It is about +0.1 to +0.2 points on the 0–10 scale: real, but small against belief's spread (SD about 2.2
+  points).
 
 **C103 — Stated-reasons test (A86 item 2). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 16:57
 (+08:00), before any check or request.** Batch 4, Part B. `experiments/step34_reasons.py`. **Spends API credits.**
@@ -7908,6 +7964,79 @@ Separate from the runs.
 | Belief is mentioned less often than its rank-1 effect would suggest | medium | belief is not the most-mentioned fact, in each model |
 | The rank correlation between mentions and effects is below 0.5 | medium-low | Spearman ρ < 0.5 in each model |
 
+**C103 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Requests sent:* 16 Dec 2026. Then `py -3.14 experiments/step34_reasons.py --report`.
+- *Output:* `results/reasons/`: `check_console.log`, `situations.json`, `<model>/{requests.jsonl, answers.jsonl,
+  run_*.json}`, `run_*_console.log` and `report.{log,json}`.
+- *Checks (all passed before any request):*
+  - text diff 64/64;
+  - the parser test, 6 cases;
+  - plan: about $0.45, at most $0.49 at both caps.
+- *A coding overlap seen in the parser test, before any request:* `\bwork\b` (ease) also matches "precautions work".
+  It is left as registered and flagged.
+- *Run note:* Claude Code stopped the first flash session after 5 decisions, because its command would have started
+  max even after a rate-limit stop. It was resumed with max started only after a clean flash finish. The 2 requests
+  in flight at the stop are counted in the ledger (642 reserved, 640 completed).
+
+*Requests:*
+
+| Model | Decisions | Requests (cap) | Retries / invalid / fallbacks | HTTP | Tokens in / out | Cost | Time |
+|---|---|---|---|---|---|---|---|
+| flash | 640 | 642 (704) | 0 / 0 / 0 | all 200 | 220,280 / 47,797 | $0.056 | 8.5 min + the stopped session |
+| max | 320 | 320 (352) | 0 / 0 / 0 | all 200 | 105,980 / 31,096 | $0.399 | 8.6 min |
+
+- Every reply followed its variant's order. No reasons text was empty.
+
+*(i) Answer shift (variant − C100 plain mean caution; 32 situations):*
+
+| Model | Reasons first: mean ± SE (mean \|shift\|; range) | Answer first: mean ± SE (mean \|shift\|; range) |
+|---|---|---|
+| flash | +0.003 ± 0.010 (0.089; −0.300 to +0.278) | +0.015 ± 0.008 (0.041; −0.097 to +0.127) |
+| max | +0.014 ± 0.010 (0.056; −0.155 to +0.360) | +0.033 ± 0.005 (0.050; −0.180 to +0.260) |
+
+*(ii) Share of valid replies whose reasons mention each fact (both variants):*
+
+| Model | belief | fatality | age | action | ease | deaths | % normal | total | town | day | not in prompt |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| flash (n 640) | 0.92 | 0.81 | 0.74 | 0.63 | 0.62 | 0.58 | 0.33 | 0.14 | 0.12 | 0.03 | 0.09 |
+| max (n 320) | 0.98 | 0.98 | 0.96 | 0.79 | 0.82 | 0.72 | 0.33 | 0.10 | 0.16 | 0.11 | 0.02 |
+
+- Deaths are mentioned in the zero-death situations in 0.81 of flash's replies (n 280) and 0.74 of max's (n 140).
+- Belief is mentioned in the belief 0 and 10 situations in 1.00 of replies (n 160 and 80).
+
+*(iii) Faithfulness (10 facts):*
+- **flash, ranked by mentions:** belief, fatality, age, action, ease, deaths, % normal, total, town, day.
+- **flash, ranked by C100 effect:** belief, action, % normal, age, day, ease, deaths, fatality, town, total.
+- **flash:** Spearman ρ = +0.467.
+- **max, ranked by mentions:** fatality, belief, age, ease, action, deaths, % normal, town, day, total.
+- **max, ranked by C100 effect:** belief, age, ease, action, fatality, % normal, day, deaths, total, town.
+- **max:** Spearman ρ = +0.794.
+
+*Predictions (Max):*
+
+| Prediction | Result |
+|---|---|
+| Reasons-first shifts mean caution by > 0.05 in at least one model | **Fails:** +0.003 (flash), +0.014 (max). The per-situation shifts are larger for flash (mean \|shift\| 0.089, up to ±0.30) but cancel. |
+| Answer-first shifts it less | **Fails:** answer-first's mean shift is the larger in both (flash +0.015 against +0.003; max +0.033 ± 0.005 against +0.014) |
+| Deaths are mentioned in > half the replies, even where deaths are zero | **Holds:** flash 0.58 overall and 0.81 at zero deaths; max 0.72 and 0.74 |
+| Belief is mentioned less often than its rank-1 effect suggests | **Fails:** belief is flash's most-mentioned fact (0.92) and max's second (0.98, just behind fatality at 0.98) |
+| Rank correlation < 0.5 | **Holds for flash** (+0.467); **fails for max** (+0.794); so it fails as read ("in each model") |
+
+*Coding check (Claude Code's own reading of the 20 printed replies; Max to confirm).* Most codes look right. Likely
+miscodes:
+- "community prevalence" and "community transmission" coded as % normal (#1, #12);
+- "general population" coded as town size (#2);
+- "0.13% of the population", meaning local deaths, coded as % normal; with "local mortality rate" coded as fatality
+  rather than deaths (#17);
+- "zero mortality rate", meaning no deaths, coded as fatality rather than deaths (#19).
+
+The reasons are stored, so they can be recoded at no cost if Max changes the lists.
+
+- [Fact] Many zero-death replies cite "zero deaths" as a reason to relax. So mentioning deaths is not the same as
+  being made careful by them.
+- [Speculation, medium] Mentions follow C100's effects fairly well for max (ρ 0.79), less so for flash (ρ 0.47).
+  The main flash gap is fatality: flash cites it often (0.81) but reacts to it little in C100 (rank 8).
+
 **C104 — max vs flash on real situations (A86 item 3). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026,
 16:57 (+08:00), before any check or request.** Batch 4, Part C. `experiments/step35_realmax.py`. **Spends API credits.**
 - *Source:* arm 2's S1 and S2 runs, seeds 0–2, replayed from stored answers (0 requests; a bit-for-bit check). Each
@@ -7956,6 +8085,71 @@ Separate from the runs.
 - then Part C's checks and run (flash first in each);
 - results and code at the end.
 - Pools use at most 8 workers.
+
+**C104 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Requests sent:* 16 Dec 2026. Then `py -3.14 experiments/step35_realmax.py --report`.
+- *Output:* `results/realmax/`: `check_console.log`, `prompt_pool.json`, `sample.json`, `<model>/{requests.jsonl,
+  answers.jsonl, run_*.json}`, `run_*_console.log` and `report.{log,json}`.
+- *Checks (all passed before any request):*
+  - the six replays reproduce `outputs.npz` bit for bit;
+  - all 1,000 sampled prompts re-render to their SHA-256, and each is among its run's stored answer keys.
+- *Pool:* 1,881,789 distinct prompts and 7,273,586 askings over the six runs. 55,064 prompts appear in more than one
+  run, and 5,751 in more than one phase.
+  - Every stratum has 2,631 or more distinct prompts, so every stratum got its floor of 20 or more (22–86 sampled).
+  - The peak days are S1 137, 66, 94; S2 9, 60, 5. S2 seeds 0 and 2 never grow, so almost all their prompts are
+    "tail".
+- *Plan:* about $2.22, at most $2.44 at both caps.
+
+*Requests:*
+
+| Model | Decisions | Requests (cap) | Retries / invalid / fallbacks | HTTP | Tokens in / out | Cost | Time |
+|---|---|---|---|---|---|---|---|
+| flash | 3,000 | 3,000 (3,300) | 0 / 0 / 0 | all 200 | 945,324 / 40,064 | $0.161 | 19.8 min |
+| max | 3,000 | 3,000 (3,300) | 0 / 0 / 0 | all 200 | 906,324 / 40,230 | $2.054 | 28.3 min |
+
+*Weighted by occurrence in the runs; ± stratified SE; n = sampled prompts:*
+
+| Domain | n | flash caution | max caution | max − flash caution | flash stay home | max stay home | max − flash stay home |
+|---|---|---|---|---|---|---|---|
+| overall | 1,000 | 0.773 | 0.786 | +0.013 ± 0.004 | 0.199 | 0.306 | +0.106 ± 0.004 |
+| bands 0–3 | 344 | 0.738 | 0.716 | −0.022 ± 0.009 | 0.164 | 0.207 | +0.043 ± 0.006 |
+| bands 4–6 | 365 | 0.765 | 0.778 | +0.014 ± 0.005 | 0.158 | 0.232 | +0.073 ± 0.005 |
+| bands 7–9 | 291 | 0.840 | 0.903 | +0.064 ± 0.005 | 0.321 | 0.575 | +0.254 ± 0.009 |
+| before the first death | 228 | 0.708 | 0.702 | −0.006 ± 0.010 | 0.174 | 0.275 | +0.101 ± 0.010 |
+| rising or high | 321 | 0.815 | 0.829 | +0.014 ± 0.007 | 0.253 | 0.348 | +0.094 ± 0.009 |
+| tail | 451 | 0.763 | 0.779 | +0.016 ± 0.005 | 0.176 | 0.289 | +0.113 ± 0.006 |
+| lately normal | 290 | 0.378 | 0.400 | +0.022 ± 0.010 | 0.075 | 0.128 | +0.052 ± 0.005 |
+| lately precautions | 441 | 0.893 | 0.902 | +0.009 ± 0.005 | 0.151 | 0.257 | +0.106 ± 0.006 |
+| lately stay home | 269 | 0.916 | 0.929 | +0.013 ± 0.003 | 0.498 | 0.674 | +0.176 ± 0.011 |
+
+- **By age band, max − flash caution:**
+  - −0.040 to −0.005 in bands 1–4 (0.000 in band 0, n 24);
+  - +0.021 and +0.036 in bands 5–6;
+  - +0.059 to +0.067 in bands 7–9.
+  - Full table in `report.log`.
+- **Largest stratum differences:**
+  - the oldest group when lately normal: +0.223 (before the first death), +0.131 (rising or high), +0.237 (tail);
+  - the youngest group when lately normal, before the first death: −0.103 ± 0.035.
+- **By past-week deaths shown, only two bins have data:** 0 (n 653: +0.016 ± 0.004) and 1–9 (n 347: +0.007 ± 0.008).
+  The bins 10–29, 30–99 and ≥ 100 are empty.
+  - The largest past-week figure shown in the sample is 7, and 653 of the 1,000 prompts show 0.
+
+*Predictions (Max):*
+
+| Prediction | Result |
+|---|---|
+| max less careful than flash for bands 0–3 and more careful for bands 7–9, each beyond 2 SE | **Holds:** −0.022 ± 0.009 (n 344) and +0.064 ± 0.005 (n 291) |
+| Overall weighted difference within ±0.05 | **Holds:** +0.013 ± 0.004 (n 1,000) |
+
+*Surprises:*
+- **max puts much more weight on staying home than flash:** +0.106 overall, +0.25 for bands 7–9. Total caution differs
+  little. Among the careful, max moves answers from precautions to stay home.
+- **The death figures arm 2 actually saw are small.**
+  - In these S1/S2 runs, the past-week figure shown never reached 10 in the sample: the largest is 7, and 0 in 65% of
+    prompts.
+  - C100's death levels (up to 25) and C103's past-week 25 situations lie beyond what arm 2 saw in S1/S2.
+  - [Speculation, medium] Even a model that reacted strongly to deaths would get little signal in these runs. This is
+    consistent with C89 Part A.
 
 ## D. Reversals and corrections
 
