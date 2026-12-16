@@ -8605,7 +8605,7 @@ reported as a quantified limitation.
   death figures, where C100 found little extra effect, barely occur.
 
 **C108 — Settled start: separating the placebo's start-up ramp from "who is left". EXPLORATORY (Max, 16 Dec 2026).
-Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `experiments/step37_batch6.py --t1`.
+Design written 16 Dec 2026, 23:22 (+08:00), before any run.** Batch 6, Test 1. `experiments/step37_batch6.py --t1`.
 **No API calls.**
 - *Why (Max):* the placebo (stand-in (b)) passes the "caution follows deaths" checks in S1 (C74, C87). The explanation
   has two parts: everyone starts on "normal", so caution climbs in the first weeks alongside the epidemic; and
@@ -8683,8 +8683,77 @@ Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `
     defined). The unpaired SE, √(SE_A² + SE_B²), is printed beside it.
   - The E26 prediction is read under each signal separately and reported for both.
 
+**C108 results. EXPLORATORY. [Measured facts, except where labelled.]** Run 16 Dec 2026, `py -3.14
+experiments/step37_batch6.py --t1`: 280 runs (160 under A, 120 under B), 8.2 min, 8 workers. No API calls. Output:
+`results/batch6/t1.log`, `t1.json`, `t1_checks.json`, `t1_runs.npz`.
+- *Checks (all passed):*
+  - **Check 1.** Variant A, recomputed, is bit-identical to the stored runs in every stored field (10 or 11 fields ×
+    10 seeds) for all 16 arm × scenario groups: placebo, arm 1, control and rules 1–5, in S1 and S2.
+  - **Check 2.** All 120 B runs start the world with exactly 10 infected and 14,990 susceptible agents, and none in
+    another compartment.
+  - **Check 3.** The placebo's caution changes by at most 0.0086 in absolute value between the starts of days 53 and
+    60 (limit 0.01).
+    - Caution at seeding: 0.738 (range 0.731–0.741). At day 14 it is 0.649; at day 30, 0.731.
+    - The settling days are identical in S1 and S2, because the seed sets the decision stream and nothing in those
+      days depends on the scenario.
+  - **Arm 1** has an adoption rate of exactly 0.0 at signal 0, so its B runs are its A runs, as stated in C108.
+- *Placebo and arm 1 (mean ± SE over seeds, n = runs where defined; E26 counts are runs out of 10, as
+  (i)/(ii)/(iii)/all):*
+
+| arm, scenario | variant | E24 28-day | E24 7-day | E26 28-day | E26 7-day | mean caution | caution SD | attack | peak reduction | final S |
+|---|---|---|---|---|---|---|---|---|---|---|
+| placebo, S1 | A | +0.754 ± 0.026 (10) | +0.687 ± 0.024 (10) | 10/10/10/10, PASS | 10/10/10/10, PASS | 0.726 | 0.086 | 0.656 | 0.703 ± 0.006 | 0.3443 ± 0.003 |
+| placebo, S1 | B | +0.675 ± 0.021 (10) | +0.687 ± 0.028 (10) | 10/0/10/0, FAIL | 10/0/10/0, FAIL | 0.746 | 0.009 | 0.657 | 0.701 ± 0.006 | 0.3431 ± 0.005 |
+| placebo, S2 | A | +0.267 ± 0.069 (7) | +0.158 ± 0.035 (7) | 5/10/5/4, FAIL | 3/10/5/3, FAIL | 0.708 | 0.086 | 0.133 | 0.955 ± 0.011 | 0.8673 ± 0.036 |
+| placebo, S2 | B | +0.149 ± 0.123 (6) | +0.107 ± 0.078 (6) | 3/0/4/0, FAIL | 3/0/4/0, FAIL | 0.739 | 0.004 | 0.089 | 0.967 ± 0.012 | 0.9108 ± 0.036 |
+| arm 1, S1 | A = B | +0.919 ± 0.005 (10) | +0.713 ± 0.007 (10) | 10/10/10/10, PASS | 10/10/10/10, PASS | 0.728 | 0.339 | 0.720 | 0.412 ± 0.037 | 0.2803 ± 0.012 |
+| arm 1, S2 | A = B | +0.833 ± 0.027 (10) | +0.606 ± 0.028 (10) | 10/10/10/10, PASS | 10/10/10/10, PASS | 0.719 | 0.317 | 0.335 | 0.695 ± 0.025 | 0.6646 ± 0.013 |
+
+  The A rows reproduce C87's E24 and E26 rows for these cases.
+- *Placebo, paired B − A (same seed; SE = SD/√n):*
+  - **S1 (n = 10):**
+    - E24 28-day −0.079 ± 0.031 (2.52 SE);
+    - E24 7-day −0.000 ± 0.030 (0.01 SE);
+    - mean caution +0.021 ± 0.001;
+    - peak reduction −0.002 ± 0.008 (0.28 SE);
+    - final S −0.001 ± 0.004 (0.32 SE).
+  - **S2:** E24 28-day −0.012 ± 0.180 and 7-day +0.004 ± 0.106 (n = 5, where both are defined); peak reduction
+    +0.012 ± 0.011; final S +0.044 ± 0.043 (n = 10).
+  - The unpaired SEs are close to the paired ones (`t1.log`).
+- *Rules 1–5 (information; full rows in `t1.log`).* Paired B − A in S1, 28-day / 7-day E24:
+  - rule 1: +0.196 (2.4 SE) / +0.213 (4.1 SE);
+  - rule 3: −0.130 (2.5) / −0.106 (2.4);
+  - rule 4: −0.229 (6.0) / −0.188 (6.0);
+  - rule 5: +0.020 / +0.028;
+  - rule 2: E24 is defined in only 4 B runs.
+  - Under B, rules 1 and 2 already sit at caution 0.78 and 0.89 when infection is seeded.
+    - Rule 2's epidemics hardly grow: attack 0.010 in S1 and 0.002 in S2, against 0.056 and 0.004 under A. Its
+      E24 is undefined in all 10 S2 runs.
+    - Rule 1's S1 epidemic still grows: attack 0.511 against 0.502. Its S2 attack is 0.004 against 0.022.
+  - Rule 4's caution is still moving when infection is seeded (days 53→60: up to 0.0117, above the 0.01 used for the
+    placebo).
+
+| Prediction (Max) | Result |
+|---|---|
+| Arm 1's E24 under B within 2 SE of A's, S1 and S2, both signals | **Holds, by construction:** B = A bit for bit, difference 0 |
+| The placebo's E24 in S1 is lower under B than under A by more than 2 SE, under both signals | **Fails.** 28-day −0.079 (2.52 SE, holds); 7-day −0.000 (0.01 SE, fails) |
+| Under B, the placebo fails E26 in S1 in at least 6 of 10 runs | **Holds:** it fails in 10 of 10 under both signals. It fails on (ii) alone (caution SD 0.009 < 0.05 in every run); (i) is still met in 10 of 10 |
+
+- *Reading:*
+  - **[Fact]** In S1, removing the start-up ramp:
+    - leaves the placebo's 7-day E24 unchanged (+0.687 → +0.687);
+    - lowers its 28-day E24 by 0.08;
+    - leaves its peak reduction and final S unchanged;
+    - cuts its caution SD tenfold (0.086 → 0.009).
+  - **[Speculation, medium-high]** After the settling days, the placebo's caution changes only through who is still
+    deciding. That small drift (SD about 0.009) still ranks with the death signal almost as well as before, because
+    E24 is a rank correlation and blind to amplitude. So "who is left" alone accounts for nearly all of the
+    placebo's E24 in S1, and the start-up ramp for about 0.08 of the 28-day value and none of the 7-day value.
+  - **[Fact]** The start-up ramp is what makes the placebo pass E26. Under B, criterion (ii) (caution SD ≥ 0.05)
+    rejects every run.
+
 **C109 — Qwen's decisions against human data (PMT). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026,
-23:40 (+08:00), before any computation.** Batch 6, Test 2. `experiments/step37_batch6.py --t2`. **No API calls.**
+23:22 (+08:00), before any computation.** Batch 6, Test 2. `experiments/step37_batch6.py --t2`. **No API calls.**
 - *Why (Max):* nothing yet checks arm 2's individual decisions against human evidence.
   - The PMT meta-analysis in `docs/Sourcing_Pack_v3.md` (section 3a) gives standardized effects: response efficacy
     +0.251, perceived severity +0.197, perceived vulnerability +0.160, response cost −0.074.
@@ -8742,7 +8811,61 @@ Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `
   - Prediction 2 is read on arm 2's eight regressions (S1 and S2 × both windows × IFR and log IFR). The number in
     which the order holds is reported.
 
-**C110 — Raw death counts versus death rate. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 23:40
+**C109 results. EXPLORATORY. [Measured facts, except where labelled.]** Run 16 Dec 2026, `py -3.14
+experiments/step37_batch6.py --t2`. No API calls. Output: `results/batch6/t2.log`, `t2.json`.
+- *Checks:*
+  - **The replays.** All six reproduce `outputs.npz` bit for bit, with 0 fallbacks.
+    - S1 askings: 1,358,427 / 1,010,729 / 1,374,320; first deaths on days 9 / 37 / 18.
+    - S2 askings: 583,967 / 2,445,245 / 500,898; first deaths on days 16 / 66 / 18.
+  - **Trait correlations over the 15,000 agents (Pearson):**
+    - belief–fatality +0.002, belief–log fatality −0.005, belief–ease −0.003;
+    - **fatality–ease +0.645 (log fatality–ease +0.572).**
+  - **Correction to C109's implementation note:** the age fatality rate takes **9** distinct values, not 10. Bands 2
+    and 3 share 0.000309.
+- *Stated with every table (Max):* a rough comparison — survey effects on self-reported intention or behaviour versus
+  Qwen's stated probabilities in our simulated population, whose trait spreads are partly invented (C101, C106).
+- *Standardized β [bootstrap 95% CI] (simple r).* Arm 2 pooled over seeds 0–2; n = agents with an asking in the
+  window (all 15,000 in every case).
+
+| data, window | fatality as | belief | age fatality rate | ease |
+|---|---|---|---|---|
+| **PMT (human, meta-analysis)** | — | **+0.251** | **+0.197 (severity), +0.160 (vulnerability)** | **+0.074** (response cost −0.074, reversed) |
+| arm 2 S1, before the first death | IFR | +0.812 [0.807, 0.817] (+0.812) | +0.146 [0.134, 0.159] (+0.187) | +0.061 [0.049, 0.073] (+0.153) |
+| arm 2 S1, before the first death | log IFR | +0.813 [0.808, 0.819] | +0.184 [0.174, 0.195] (+0.209) | +0.050 [0.040, 0.060] |
+| arm 2 S1, whole run | IFR | +0.876 [0.872, 0.881] (+0.876) | +0.222 [0.212, 0.231] (+0.269) | +0.070 [0.062, 0.079] (+0.211) |
+| arm 2 S1, whole run | log IFR | +0.878 [0.873, 0.882] | +0.207 [0.199, 0.215] (+0.257) | +0.095 [0.087, 0.103] |
+| arm 2 S2, before the first death | IFR | +0.827 [0.822, 0.832] (+0.827) | +0.159 [0.148, 0.170] (+0.199) | +0.060 [0.049, 0.072] (+0.160) |
+| arm 2 S2, before the first death | log IFR | +0.829 [0.824, 0.834] | +0.202 [0.192, 0.212] (+0.225) | +0.047 [0.037, 0.057] |
+| arm 2 S2, whole run | IFR | +0.874 [0.870, 0.879] (+0.874) | +0.227 [0.218, 0.237] (+0.277) | +0.074 [0.065, 0.083] (+0.218) |
+| arm 2 S2, whole run | log IFR | +0.876 [0.871, 0.881] | +0.235 [0.227, 0.242] (+0.279) | +0.087 [0.079, 0.095] |
+| C104 flash, before the first death (228 prompts) | IFR | +0.409 [0.197, 0.572] | −0.048 [−0.229, 0.136] | +0.087 [−0.102, 0.284] |
+| C104 flash, all 1,000 prompts | IFR | +0.400 [0.326, 0.475] | +0.074 [0.003, 0.142] | +0.066 [−0.011, 0.145] |
+| C104 max, before the first death (228) | IFR | +0.412 [0.182, 0.586] | +0.107 [−0.066, 0.301] | +0.099 [−0.102, 0.316] |
+| C104 max, all 1,000 prompts | IFR | +0.469 [0.408, 0.529] | +0.145 [0.085, 0.206] | +0.098 [0.024, 0.173] |
+
+  The C104 rows with log IFR are in `t2.log`. In two of them ease ranks above fatality.
+- *Per seed (information, log IFR, before the first death):* belief β is 0.673–0.701 in S1 and 0.674–0.747 in S2.
+  Over the whole run it is 0.771–0.846.
+
+| Prediction (Max) | Result |
+|---|---|
+| Belief β ≥ 0.50 in S1 and S2 before the first death | **Holds:** +0.812 / +0.813 (S1, IFR / log IFR) and +0.827 / +0.829 (S2) |
+| Order by \|β\|: belief > age fatality rate > ease | **Holds** in 8 of 8 arm-2 regressions |
+
+- *Reading:*
+  - **[Fact] The size of Qwen's belief β depends on how many answers are averaged.**
+    - Per seed (about 3–20 askings per agent before the first death: 44,979–298,376 askings over about 15,000 agents) it is 0.67–0.75.
+    - Pooled over three seeds it is 0.81–0.83.
+    - On C104's prompts (3 answers each, different situations) it is 0.40–0.47, below 0.50.
+    - Averaging removes answer-to-answer noise from the outcome, which raises a standardized β. The human values are
+      per respondent, so the comparison is rough in scale as well as in kind.
+  - **[Fact]** The order belief > age fatality rate > ease holds in every arm-2 regression.
+  - **[Fact]** Age fatality rate and ease are correlated at +0.64 in the population, so their separate β partly
+    trade off against each other. On C104's prompts their order is unstable.
+  - **[Speculation, medium]** Arm 2's belief effect is about 2.5–3.5 times the human +0.251, and its fatality and
+    ease effects are near the human sizes (0.15–0.24 against 0.16–0.20; 0.05–0.10 against 0.07).
+
+**C110 — Raw death counts versus death rate. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 23:22
 (+08:00), before any check or request.** Batch 6, Test 3. `experiments/step37_batch6.py --t3check`,
 `--t3run <model>`, `--t3report`. **Spends Qwen credits: up to $0.50 approved (plan about $0.20).**
 - *Why (Max):* arm 2 saw tiny death numbers partly because the town has 15,000 people.
@@ -8799,6 +8922,69 @@ Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `
   raises caution by more than 2 SE in at least half of the 16 model × base × level cells (low-medium).
   - Claude Code's reading of "raises by more than 2 SE": the difference is positive and larger than 2 SE.
 
+**C110 results. EXPLORATORY. [Measured facts, except where labelled.]** Checks and requests 16 Dec 2026, 23:37–23:41 (+08:00):
+`py -3.14 experiments/step37_batch6.py --t3check`, `--t3run qwen3.8-flash`, `--t3run qwen3.8-max`, `--t3report`.
+Output: `results/ratefix/` (`check.log`, `design.json`, `<model>/answers.jsonl`, ledgers, `report.log`, `report.json`).
+- *Checks (all passed before any request):*
+  - **Rendered counts.** The past-week, week-before and total figures shown equal the intended counts in all 24
+    prompts.
+  - **Text diff.** Each 150,000 and 1,000,000 prompt differs from the same base and level at 15,000 only in lines 0
+    and 2 (the town line and the death line). Each 15,000 prompt differs from C100's base only in the death line, or
+    not at all.
+  - **Reuse.** 6 of the 24 prompts are identical to prompts C100 already asked: P2 and P8 at past week 1 and 5
+    (C100's `past_week=1` and `=5`), and M2 and M8 at level 5 (C100's bases). Their C100 answers are reused (flash
+    20, max 10 each, all valid) and they were not asked again.
+  - **Plan.** 18 prompts were asked:
+    - flash 360 decisions, cap 396 requests, about $0.020;
+    - max 180 decisions, cap 198, about $0.125;
+    - total about $0.145, at most $0.159 at both caps, within the $0.50 approved.
+- *Requests:*
+
+| model | requests | cost | wall time | retries | invalid replies | fallbacks | HTTP |
+|---|---|---|---|---|---|---|---|
+| qwen3.8-flash | 360 (cap 396) | $0.0198 (116,260 in / 4,992 out tokens) | 2.3 min | 0 | 0 | 0 | all 200 |
+| qwen3.8-max | 180 (cap 198) | $0.1267 (55,790 in / 2,520 out tokens) | 1.7 min | 0 | 0 | 0 | all 200 |
+
+  Total 540 requests, $0.1465. At most 2 at a time; no HTTP 429.
+- *Caution (1 − P(normal)), mean ± SE (n = 20 for flash, 10 for max). The change is from 15,000 to 1,000,000 people,
+  with |change|/SE in brackets. C100's change is at fixed counts (the base's own counts: 0 deaths in P, 5 / 5 / 20 in
+  M):*
+
+| model | base | level per 15,000 | 15,000 | 150,000 | 1,000,000 | change at a fixed rate | C100: change at fixed counts |
+|---|---|---|---|---|---|---|---|
+| flash | P2 | 1 | 0.557 ± 0.029 | 0.578 ± 0.031 | 0.625 ± 0.028 | +0.068 ± 0.040 (1.7) | −0.027 ± 0.040 (0.7) |
+| flash | P2 | 5 | 0.560 ± 0.027 | 0.598 ± 0.032 | 0.588 ± 0.028 | +0.028 ± 0.039 (0.7) | −0.027 ± 0.040 (0.7) |
+| flash | P8 | 1 | 0.645 ± 0.027 | 0.660 ± 0.024 | 0.688 ± 0.026 | +0.043 ± 0.037 (1.2) | +0.090 ± 0.050 (1.8) |
+| flash | P8 | 5 | 0.655 ± 0.028 | 0.652 ± 0.030 | 0.657 ± 0.037 | +0.002 ± 0.046 (0.1) | +0.090 ± 0.050 (1.8) |
+| flash | M2 | 1 | 0.542 ± 0.021 | 0.560 ± 0.033 | 0.548 ± 0.034 | +0.005 ± 0.040 (0.1) | +0.055 ± 0.045 (1.2) |
+| flash | M2 | 5 | 0.550 ± 0.037 | 0.598 ± 0.029 | 0.630 ± 0.037 | +0.080 ± 0.052 (1.5) | +0.055 ± 0.045 (1.2) |
+| flash | M8 | 1 | 0.568 ± 0.032 | 0.595 ± 0.032 | 0.625 ± 0.028 | +0.057 ± 0.043 (1.4) | −0.027 ± 0.041 (0.7) |
+| flash | M8 | 5 | 0.632 ± 0.028 | 0.627 ± 0.046 | 0.640 ± 0.045 | +0.008 ± 0.053 (0.1) | −0.027 ± 0.041 (0.7) |
+| max | P2 | 1 | 0.425 ± 0.008 | 0.410 ± 0.007 | 0.480 ± 0.008 | **+0.055 ± 0.012 (4.7)** | −0.010 ± 0.010 (1.0) |
+| max | P2 | 5 | 0.435 ± 0.017 | 0.405 ± 0.005 | 0.420 ± 0.008 | −0.015 ± 0.019 (0.8) | −0.010 ± 0.010 (1.0) |
+| max | P8 | 1 | 0.855 ± 0.005 | 0.845 ± 0.005 | 0.850 ± 0.000 | −0.005 ± 0.005 (1.0) | −0.030 ± 0.017 (1.7) |
+| max | P8 | 5 | 0.850 ± 0.000 | 0.850 ± 0.000 | 0.850 ± 0.000 | +0.000 ± 0.000 (every answer identical) | −0.030 ± 0.017 (1.7) |
+| max | M2 | 1 | 0.410 ± 0.007 | 0.405 ± 0.005 | 0.440 ± 0.023 | +0.030 ± 0.024 (1.2) | −0.000 ± 0.009 (0.0) |
+| max | M2 | 5 | 0.410 ± 0.007 | 0.400 ± 0.000 | 0.465 ± 0.020 | **+0.055 ± 0.021 (2.6)** | −0.000 ± 0.009 (0.0) |
+| max | M8 | 1 | 0.820 ± 0.011 | 0.775 ± 0.013 | 0.840 ± 0.012 | +0.020 ± 0.017 (1.2) | +0.005 ± 0.009 (0.6) |
+| max | M8 | 5 | 0.845 ± 0.005 | 0.820 ± 0.008 | 0.850 ± 0.000 | +0.005 ± 0.005 (1.0) | +0.005 ± 0.009 (0.6) |
+
+| Prediction (Max) | Result |
+|---|---|
+| At a fixed death rate, 15,000 → 1,000,000 people raises caution by more than 2 SE in at least 8 of the 16 cells | **Fails:** 2 of 16 (max P2 level 1, +0.055, 4.7 SE; max M2 level 5, +0.055, 2.6 SE) |
+
+- *Reading:*
+  - **[Fact]** 13 of the 16 point estimates are positive (all 8 for flash), 1 is zero and 2 are negative. flash's
+    mean change is +0.036, against C100's fixed-count changes of −0.027 to +0.090.
+  - **[Fact]** max's answers in the band-8 bases barely vary: caution sits at 0.85 in nearly every answer. Its SE
+    there is 0–0.013.
+  - **[Speculation, medium]** Qwen may lean slightly towards more caution when the raw counts are bigger at the same
+    rate, by a few points. That is too small to show in one cell with 10–20 repeats. The test does not show a large
+    raw-count effect.
+  - **[Fact] Rendering, information only.** The frozen v2 renderer prints totals without a thousands separator ("In
+    total, 1333 people …"), while the town size has one ("a town of 1,000,000 people"). It also prints "1 people" at
+    level 1. Both are the frozen template's behaviour, unchanged here.
+
 *Order (C108–C110):*
 - these entries are committed first;
 - then Test 1, then Test 2, then Test 3's checks and plan, then its requests (flash first);
@@ -8807,6 +8993,10 @@ Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `
 - Pools use at most 8 workers.
 - S3: the runner, `results/arm2/S3_N15000_seed*`, `experiments/step18_arm2_run.py`, `src/` and `prompts/` are not
   touched.
+
+*Correction 16 Dec 2026 (the entries above are otherwise unchanged):* the three design times first read 23:40, a
+time typed before it had passed. The entries were committed at 23:22:43 (+08:00) (commit 4b88bbc); Test 1 started
+after that, at about 23:27.
 
 ## D. Reversals and corrections
 
