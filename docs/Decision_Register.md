@@ -6582,6 +6582,188 @@ interpreted". The failure is recorded as a finding: with 3 runs this test cannot
 deaths; with 10 runs it can (2.74 SE).] Parts B–D are unchanged.
 
 
+**C90 — Thinning check: when do deaths come in S3 against S1? EXPLORATORY (Max, 16 Dec 2026; follow-up to C89's
+results, part 1). Design written 16 Dec 2026 before anything in it was computed.** Free analysis batch 1 (A86 item
+4), section 1. Script `experiments/step29_free_batch1.py --s1`. No API calls; no runs; nothing under
+`results/arm2/S3_N15000_seed*` is opened.
+
+*Data:* the no-behaviour controls, S1 and S3, seeds 0–9, C55's cache (`results/step7/step12_runs.npz`). C89 found
+these are bit-identical in incidence, prevalence, exposed, S and recovered, so only the move from H to D differs.
+
+*Measures, per seed and scenario:*
+- the first reported death day: the first day with a realised death (reported = 0.7 × realised, A25, so the same day);
+- reported deaths by days 20, 30, 40 and 60 (days 0 to d inclusive);
+- the S3/S1 ratio of daily deaths over days 0–30, pooled over seeds: the sum of S3's realised deaths on days 0–30
+  over all ten seeds, divided by the same sum for S1.
+- *Information, to read "rises later":* the same pooled ratio over days 31–60, 61–90 and 91–120.
+
+*Code check:* confirm from `src/shared_world.py` whether the H → D move uses per-agent random numbers that are the
+same in S1 and S3.
+
+*Predictions [Speculation] (Max):*
+- the early S3/S1 ratio is near 0.5 and rises later (high);
+- the first death falls on the same day in S1 and S3 in at least half the seeds (medium).
+
+*Reading [Choice, Claude Code, fixed before computing]:*
+- "near 0.5" means a days 0–30 ratio between 0.4 and 0.6;
+- "rises later" means each later window's ratio is above the days 0–30 ratio;
+- "at least half" means at least 5 of 10 seeds.
+
+**C91 — Per-arm time-series figures (supervisor's request, 14 Dec 2026). EXPLORATORY, descriptive only (Max, 16 Dec
+2026). Design written 16 Dec 2026 before any figure was drawn.** Section 2 of free batch 1. Script
+`experiments/step29_free_batch1.py --s2`. No API calls; no runs.
+
+*Arms:* no-behaviour control, arm 1, arm 2, rules 1–5, stand-in (b). Arm 2's S3 figures (its per-arm figure and the
+S3 comparison figures) wait until all three S3 seeds have finished. The other S3 figures are drawn now and redrawn
+then, so that the shared y-axes include arm 2.
+
+*Data, all from existing caches (no new runs):*
+
+| Arm | Source |
+|---|---|
+| control, arm 1 | C55's cache |
+| rules 1–5 | C66's cache (`results/step19/arm3_qwen_runs.npz`) |
+| arm 2, S1 and S2 | its `outputs.npz`, through `step19.make_record` as C73/C81 did |
+| stand-in (b) | C74, C76 and C89's runs (`results/arm2/noreaction/runs*.npz`) |
+
+*One figure per arm and scenario.* Three panels on a shared day axis (days 0–600), seeds 0–2 overlaid, one line per
+seed:
+1. people infectious (I at the end of the day);
+2. the share being careful (C66's caution: C39's for arms 2–3 and the stand-in, C55's S^B share for arm 1), with the
+   stay-home share as a second line for arms 2–3 and the stand-in;
+3. the 7-day reported-death signal, i.e. the world's stored awareness signal, the "deaths in the past week" figure
+   the prompt shows.
+
+The y-axes are the same for every arm within a scenario.
+
+*Comparison figures, per scenario:*
+- top panel: each arm's mean caution over seeds 0–2;
+- lower panel: the mean death signal, one line per arm in the same colours, because every arm has its own deaths.
+- Two versions: days 0–600 and days 0–120.
+- The control's caution is 0 on every day; it is drawn in the lower panel only.
+
+*Appendix:* the per-arm figures with seeds 0–9, for every arm except arm 2.
+
+*Format:*
+- plain-English axis labels;
+- every figure has a CSV of the plotted numbers beside it;
+- output goes to `results/figures_c91/<scenario>/`.
+
+*Checks before drawing:*
+- every arm's series has 600 days;
+- the death-signal panel equals the 7-day mean of 0.7 × deaths (`step26_methods.sig`) on every active day.
+
+**C92 — Why the arms differ: protection over time and what-if runs. EXPLORATORY (Max, 16 Dec 2026). Design written
+16 Dec 2026 before any of its runs or computations.** Section 3 of free batch 1. Script
+`experiments/step29_free_batch1.py --s3a | --s3b`. No API calls.
+
+*3a — Protection over time.*
+
+*Definition:* for every run, protection(t) = 1 − the mean susceptibility multiplier among that day's deciders (the
+S + E agents, as in C39's caution):
+- stay home counts 0, precautions 0.5, normal 1;
+- arm 1's careful action (S^B) counts 0.5.
+- For arms 2–3, the stand-ins and W1/W2, from the stored shares: protection = 0.5 × caution + 0.5 × stay-home share.
+  This is exact, because caution = precautions + stay home among S + E.
+
+*Arm 1 and the control [Choice, Claude Code]:* their caches store only S^B, not the actions of E agents. They are
+therefore re-run with C55's exact calls (seeds 0–9, S1–S3, 60 runs), protection is computed from the counts by action
+for S and E, and the re-runs must equal C55's cache bit for bit.
+
+*Checks:*
+- the control gives 0 on every day;
+- stand-in (a) levels off near 0.428 (0.1465 + 0.5 × 0.5630). Read as: its mean over days 15–30, seeds 0–9 in S1,
+  lies between 0.41 and 0.44. By day 14 more than 99% of agents have been asked at least once (1 − 0.7^14), and
+  before day 30 infection has removed few of them. Later days are reported, since infection removes normal-acting
+  agents faster and can move the level there.
+- on the 3b runs, which keep the full counts, the share formula equals the count formula within 1e-12.
+
+*Report per arm and scenario (seeds 0–2, and 0–9 where they exist; mean ± SE, n):* mean protection over the days with
+deciders
+- (i) before the run's first reported death: days 0 to the first death day d inclusive, the days on which the
+  death signal agents see is still 0;
+- (ii) from day 0 to the same-seed control's peak day, inclusive;
+- (iii) over all days with infection present (E + I > 0).
+
+*Arms:* control, arm 1, arm 2 (S1, S2; S3 after its runs), rules 1–5, stand-ins (a) and (b), W1 and W2 (information).
+
+*3b — What-if runs. Labelled what-if runs, not models of any arm.*
+- *Code:* C74's stand-in code (`step22.ConstantMix`) in the shared world with p = 0.3, everyone starting normal and
+  the A55 stop, exactly as stand-in (a).
+- *Mixes:*
+  - (A, B, C) is stand-in (a)'s exact pool mean (stay home 0.1465, precautions 0.5630, normal 0.2905 to 4 decimals,
+    A + B = 0.7095).
+  - c is arm 1's mean caution in that scenario (seeds 0–9, C66's averaging): S1 0.7284, S2 0.7194, S3 0.7112.
+
+| What-if run | Stay home | Precautions | Normal |
+|---|---|---|---|
+| W1, "arm 1's level from day 1, precautions only" | 0 | c | 1 − c |
+| W2, "the same level, with stay home" | c × A/(A + B) | c × B/(A + B) | 1 − c |
+
+- *Checks:*
+  - the mix (A, B, C) reproduces stand-in (a) (C74, S1, seeds 0–9) bit for bit;
+  - the mix (0, 0, 1) reproduces the control bit for bit (S1–S3, seeds 0–9) in incidence, prevalence, exposed, S,
+    recovered and deaths.
+  - If a check fails, the section stops.
+- *Runs:* W1 and W2 in S1–S3, seeds 0–9; stand-in (a) in S2 and S3, seeds 0–9 (they are missing).
+- *Report:* peak reduction, final S and stretch (C66's code, against the same-seed control), beside arm 1, stand-ins
+  (a) and (b), and arm 2 (S1 and S2, the same code as C73 and C81).
+- *Decomposition, S1 and S2, on peak reduction:* the mean per-run value on seeds 0–2 for every step, so that every
+  step uses arm 2's seeds; seeds 0–9 as information, with arm 2 still on 0–2.
+  - The steps: arm 1 → W1 (starting early) → W2 (stay home at the same level) → stand-in (a) (level) → (b) (habits)
+    → arm 2 (the rest).
+  - Each step is given in points and as a share of the arm 1 → arm 2 gap.
+
+*Predictions [Speculation] (Max), paired by seed on seeds 0–9, in each of S1–S3:*
+
+| Prediction | Confidence | Test |
+|---|---|---|
+| W1 beats arm 1 on peak reduction by more than 2 SE | medium-high | W1 − arm 1 > 2 SE |
+| W2 beats W1 by more than 2 SE | medium-high | W2 − W1 > 2 SE |
+| W2 is within 5 points of stand-in (a) | medium | \|W2 − (a)\| < 0.05 |
+| Starting early and stay home together explain more than half of the arm 1 → arm 2 gap | medium | (W2 − arm 1)/(arm 2 − arm 1) > 0.5 on seeds 0–2, S1 and S2 |
+
+SE = SD of the paired differences / √n, n reported.
+
+**C93 — Re-decide-rate test (A41's E2) with arm 3, plus a placebo check of the measures. EXPLORATORY (Max, 16 Dec
+2026). Design written 16 Dec 2026 before any of its runs.** Section 4 of free batch 1. Script
+`experiments/step29_free_batch1.py --s4`. No API calls.
+
+*E2 runs:*
+- arm 3's five Qwen rules (`step19.run_one`'s exact call, with `redecide_prob` set to p) at p = 0.1, 0.2, 0.3, 0.5
+  and 1.0;
+- S1–S3, seeds 0–9: 750 runs, the p = 0.3 ones included.
+- *Check:* p = 0.3 reproduces C66's runs (`arm3_qwen_runs.npz`) bit for bit in every stored series.
+- *Measures:* C66's (stretch, peak reduction and final S through `step19.per_run`, against C55's same-seed controls),
+  and E24 and E26 under both death signals with C87's code (`step26_methods._score_case`).
+- *Report:*
+  - how each measure, and each E26 verdict, moves with p;
+  - whether the rules' order on mean stretch, or on mean E24 (each signal), at any p differs from their order at
+    p = 0.3.
+
+*Placebo check:*
+- Labelled a check of the measures, not a stand-in for arm 2.
+- Stand-in (b) (C74's code, its own stream (seed, 74)) at the same p values, S1, seeds 0–9: 50 runs.
+- E24 and E26 under both signals.
+- *Check:* p = 0.3 reproduces C74's runs bit for bit.
+- This settles A86's note on E2/A41's "NOT with a stand-in rule": the stand-in is in the test only as a check of the
+  measures, not as an arm (Max).
+
+Arm 1 has no re-decide rate (it switches continuously), so it is not in this test.
+
+*Predictions [Speculation] (Max):*
+- at least one rule's E26 verdict changes somewhere between p = 0.1 and 1.0 (medium);
+- stand-in (b)'s E24 falls as p rises, because stickier caution strengthens the "who is left" effect (medium-low).
+  Read as: its mean E24 under each signal is lower at every higher p than at the next lower one.
+- stand-in (b) passes E26 at p = 0.2 and 0.5 (medium).
+
+*Run order and time, all of C90–C93:*
+- Pools use at most 8 worker processes on this 6-core / 12-thread PC, so at least 2 cores stay free for arm 2's S3
+  run.
+- A time estimate is printed before any step likely to take more than 15 minutes.
+- Nothing the arm-2 runner uses (`experiments/step18_arm2_run.py`, `src/`, `prompts/`) is edited. step18's classes
+  are imported unchanged.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
