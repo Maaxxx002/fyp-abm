@@ -7260,6 +7260,30 @@ separable". Add, as information only, a table from the method check (C95) giving
 effect computed from the code beside the model's estimate, so readers can see which effect sizes the model recovers.]
 Section 3 is not re-graded; the one-fact test (C100) answers which facts Qwen reacts to.
 
+*Table for the note (information only; no grading).*
+- *Source:* C95's stored method check (`results/free_batch2/s2_method_check.json`), rebuilt by `py -3.14
+  experiments/step31_batch3.py --a1` → `results/batch3/a1_method_table.{log,json}`.
+- *Data:* S1, seeds 0–2, pre-death situations; 115,264 answers for arm 1 and 140,734 for each rule.
+- *Each cell:* the effect computed from the code / the model's estimate ± classical SE.
+- *Current action:* the code's effect is its largest action level minus normal, as in C95.
+
+| Input | arm 1 | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 |
+|---|---|---|---|---|---|---|
+| current action | +0.996 / +0.996 ± 0.000 | +0.190 / +0.207 ± 0.001 | +0.047 / +0.044 ± 0.000 | +0.421 / +0.420 ± 0.000 | +0.229 / +0.230 ± 0.000 | +0.014 / +0.021 ± 0.000 |
+| belief in precautions | +0.000 / +0.000 ± 0.000 | +0.726 / +0.627 ± 0.001 | +0.220 / +0.195 ± 0.000 | +0.077 / +0.072 ± 0.000 | +0.032 / +0.028 ± 0.000 | +0.000 / +0.000 ± 0.000 |
+| ease of staying home | +0.000 / +0.000 ± 0.000 | +0.111 / +0.064 ± 0.001 | +0.146 / +0.149 ± 0.000 | +0.016 / -0.003 ± 0.001 | +0.038 / +0.037 ± 0.000 | +0.010 / -0.001 ± 0.000 |
+| age band | +0.000 / -0.000 ± 0.000 | +0.019 / +0.075 ± 0.002 | +0.005 / -0.003 ± 0.001 | +0.000 / +0.012 ± 0.001 | +0.003 / +0.003 ± 0.000 | +0.001 / +0.010 ± 0.001 |
+| % normal | -0.002 / -0.001 ± 0.000 | -0.156 / -0.142 ± 0.001 | -0.232 / -0.260 ± 0.000 | -0.190 / -0.094 ± 0.000 | -0.051 / -0.048 ± 0.000 | -0.009 / -0.001 ± 0.000 |
+| day | +0.000 / +0.001 ± 0.000 | +0.000 / -0.001 ± 0.001 | +0.000 / -0.024 ± 0.000 | +0.000 / +0.053 ± 0.001 | +0.000 / +0.001 ± 0.000 | +0.000 / +0.005 ± 0.000 |
+
+- *[Fact, from the table]* Where the model misses the code's effect, compared with the code:
+  - **% normal:** rule 3 (−0.094 against −0.190).
+  - **Day:** rules 2 and 3 get a day effect (−0.024 and +0.053) though their code has none at zero deaths.
+  - **Belief:** rule 1 (+0.627 against +0.726).
+  - **Ease:** rules 1, 3 and 5 (+0.064 against +0.111; −0.003 against +0.016; −0.001 against +0.010).
+  - **Age band:** rules 1, 3 and 5 (+0.075 against +0.019; +0.012 against 0.000; +0.010 against +0.001).
+- Current action, and the larger effects of rules 2 and 4, come out within about 0.03 of the code.
+
 **C97 — The start-up calculation. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
 computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No API calls; no runs.
 
@@ -7407,6 +7431,72 @@ No API calls.
 | 1 − m̄ is about 0.41 for arm 1 in S1 | high | mean over seeds 0–9 within 0.39–0.43 (±0.02, fixed now) |
 | 1 − m̄ is about 0.37 for W1 in S1 | high | mean over seeds 0–9 within 0.35–0.39 |
 
+**C99 results. EXPLORATORY. [Measured facts, except where labelled.]**
+- *Run:* 16 Dec 2026, `py -3.14 experiments/step31_batch3.py --a2`: 180 re-runs and 6 arm-2 replays (0 requests), 3.4
+  min on 8 workers.
+- *Output:* `results/batch3/a2_final_size.{log,json}`.
+- *Checks:*
+  - all 180 re-runs equal their stored S, prevalence, incidence and deaths bit for bit (C55's cache, C92's runs, C74's
+    runs);
+  - the 6 arm-2 replays reproduce `outputs.npz` bit for bit;
+  - the control's m(t) is 1 on every day.
+- *Note on the first attempt:* it computed everything and passed every check, then stopped on a console-encoding
+  error while printing the table. It was re-run unchanged with UTF-8 output.
+
+*Mean ± SE over seeds (n = 10; arm 2 n = 3). "Within 0.02" counts runs with |S∞ − final S| ≤ 0.02.*
+
+| Scenario | Arm | 1 − m̄ | S∞ (formula) | final S | S∞ − final S | largest \|diff\| | within 0.02 |
+|---|---|---|---|---|---|---|---|
+| S1 | control | 0 | 0.0595 | 0.0597 ± 0.0011 | −0.0002 ± 0.0011 | −0.008 | 10/10 |
+| S1 | arm 1 | 0.406 ± 0.009 | 0.276 ± 0.011 | 0.280 ± 0.012 | −0.004 ± 0.003 | −0.017 | 10/10 |
+| S1 | arm 2 | 0.536 ± 0.006 | 0.496 ± 0.014 | 0.493 ± 0.010 | +0.004 ± 0.009 | +0.021 | 2/3 |
+| S1 | W1 | 0.369 ± 0.000 | 0.235 ± 0.000 | 0.237 ± 0.003 | −0.002 ± 0.003 | +0.019 | 10/10 |
+| S1 | W2 | 0.447 ± 0.000 | 0.327 ± 0.001 | 0.332 ± 0.005 | −0.004 ± 0.005 | −0.030 | 8/10 |
+| S1 | stand-in (a) | 0.437 ± 0.000 | 0.314 ± 0.000 | 0.313 ± 0.004 | +0.000 ± 0.004 | +0.023 | 8/10 |
+| S1 | stand-in (b) | 0.456 ± 0.001 | 0.341 ± 0.001 | 0.344 ± 0.003 | −0.004 ± 0.003 | −0.022 | 9/10 |
+| S2 | control | 0 | 0.2032 | 0.2059 ± 0.0024 | −0.0027 ± 0.0024 | −0.013 | 10/10 |
+| S2 | arm 1 | 0.391 ± 0.007 | 0.667 ± 0.016 | 0.665 ± 0.013 | +0.003 ± 0.007 | +0.055 | 6/10 |
+| S2 | arm 2 | 0.478 ± 0.003 | 0.917 ± 0.010 | 0.941 ± 0.047 | −0.024 ± 0.038 | −0.067 | 0/3 |
+| S2 | W1 | 0.353 ± 0.005 | 0.584 ± 0.010 | 0.671 ± 0.055 | −0.087 ± 0.064 | −0.498 | 5/10 |
+| S2 | W2 | 0.416 ± 0.009 | 0.730 ± 0.022 | 0.871 ± 0.039 | −0.141 ± 0.057 | −0.393 | 2/10 |
+| S2 | stand-in (a) | 0.416 ± 0.007 | 0.730 ± 0.018 | 0.817 ± 0.041 | −0.088 ± 0.057 | −0.395 | 2/10 |
+| S2 | stand-in (b) | 0.418 ± 0.012 | 0.739 ± 0.030 | 0.867 ± 0.036 | −0.128 ± 0.062 | −0.456 | 2/10 |
+| S3 | control | 0 | 0.0595 | 0.0597 ± 0.0011 | −0.0002 ± 0.0011 | −0.008 | 10/10 |
+| S3 | arm 1 | 0.369 ± 0.015 | 0.240 ± 0.013 | 0.243 ± 0.015 | −0.004 ± 0.003 | −0.014 | 10/10 |
+| S3 | W1 | 0.361 ± 0.000 | 0.227 ± 0.000 | 0.230 ± 0.003 | −0.003 ± 0.003 | −0.015 | 10/10 |
+| S3 | W2 | 0.437 ± 0.000 | 0.314 ± 0.000 | 0.318 ± 0.005 | −0.004 ± 0.005 | −0.026 | 8/10 |
+| S3 | stand-in (a) | 0.437 ± 0.000 | 0.314 ± 0.000 | 0.313 ± 0.004 | +0.000 ± 0.004 | +0.023 | 8/10 |
+| S3 | stand-in (b) | 0.456 ± 0.001 | 0.341 ± 0.001 | 0.344 ± 0.003 | −0.004 ± 0.003 | −0.022 | 9/10 |
+
+- **Runs that never grew:** 5 runs never have more than 10 infectious at once, all in S2: W1 seed 8, W2 seeds 7 and 8,
+  stand-in (a) seed 8 and stand-in (b) seed 8. Their final S is 0.997–0.999, against a formula S∞ of 0.50–0.69.
+- **Identical scenarios:** stand-ins (a) and (b), and the control, give the same numbers in S3 as in S1.
+  - [Fact, from the code] T_H changes only when H agents die. These three decision functions do not read deaths.
+    Stand-in (b)'s prompts differ only in the death figures, which are the same for every agent on a day, so the
+    prompt groups and answer draws are the same.
+  - W2 differs between S1 and S3 because its mix uses each scenario's arm-1 caution.
+
+*Predictions (Max):*
+
+| Prediction | Result |
+|---|---|
+| \|S∞ − final S\| ≤ 0.02 in every run (high) | **Fails:** 109/156 arm runs are within 0.02 (control 30/30). |
+| 1 − m̄ ≈ 0.41 for arm 1 in S1 (high) | **Holds:** 0.406 ± 0.009, in 0.39–0.43 |
+| 1 − m̄ ≈ 0.37 for W1 in S1 (high) | **Holds:** 0.369 ± 0.000, in 0.35–0.39 |
+
+- *Prediction 1 by scenario:*
+  - **S1:** 47/53 within 0.02; every miss is ≤ 0.031.
+  - **S3:** 45/50 within 0.02; every miss is ≤ 0.026.
+  - **S2:** 17/53 within 0.02. Excluding the 5 runs that never grew, 17/48, with misses up to 0.43 in both
+    directions. The largest come from runs that barely grew (peak I 11–60).
+- [Speculation, medium] Two reasons for S2's misses:
+  - In S2, R0 × m̄ is about 1.0–1.3 (arm 2 1.04, W1 1.29), close to 1. There the formula's S∞ is very sensitive to m̄. Chance early fade-out
+    and small outbreaks are common, and the deterministic relation does not describe them.
+  - In S1 and S3, R0 × m̄ is about 1.4–1.9, and one weighted mean of protection predicts final S to within about
+    0.03 for every arm, arm 2 included. That suggests, for those scenarios, that the final-S differences between the
+    arms come mainly from their average protection while people are infectious, not from its timing. This is not
+    tested further.
+
 **C100 — One-fact-at-a-time test of Qwen (A75 item 2; A86 item 1). EXPLORATORY (Max, 16 Dec 2026). Design written 16
 Dec 2026, 13:56 (+08:00), before any check or request.** Batch 3, Part B. `experiments/step32_onefact.py`. **Spends
 API credits.**
@@ -7531,6 +7621,31 @@ API credits.**
 - *Report:* the checks, then a table of every fact's effect by base and model (ranked) beside arms 1 and 3, then each
   prediction, flagging anything that failed or surprised.
 - *Order:* design entries committed, then the checks (stop on a failure), then flash, then max.
+
+**C100 check results. EXPLORATORY. [Measured facts.]** Run 16 Dec 2026, `py -3.14 experiments/step32_onefact.py
+--check`. No request sent; the Qwen client is blocked from import in this mode.
+- *Output:* `results/onefact/check_console.log` and `results/onefact/design.json`.
+- **The frozen v2 template's fingerprint** (SHA-256 `fc75ff22…3259`) was checked through `step18.check_template`.
+- **Situations:** 198 per-base situations (P2 48, P8 48, M2 51, M8 51), but 178 unique prompts.
+  - Age-band levels are shared between the band-2 and band-8 bases. For example, P2's age band 8 is P8's base prompt.
+  - Each prompt would be asked once, with its answers serving every base it appears in.
+  - Planned decisions with every level kept: flash 3,560, max 1,780.
+- **Shown counts:** the shown past-week and week-before counts equal the intended levels in every situation.
+- **Check 1 (text diff): FAILED on 14 of 174 test prompts**, exactly the 14 named in the design entry:
+  - P2 and P8 at days 3, 30, 60, 120 and 300;
+  - M2 and M8 at days 3 and 10.
+  - In each case, line 2 (the death sentences) changes as well as line 0. Examples:
+    - P at day 30: "In the week before that, 0 died." replaces "Between the start of the outbreak and a week ago, 0
+      died."
+    - M at day 3: "Since the outbreak began, 2 people … A week ago, 0 people had died of it." replaces 5 and 5.
+  - The other 160 test prompts change only their intended line; the what-if lines are exactly the sentence plus the
+    base death line.
+- **Per C100, Part B stopped at check 1.** Checks 2–3 were not run, and no request was sent.
+- **Flagged, not a check:** the six P-base total levels (10, 50 and 200, bands 2 and 8) render as "In the past week,
+  0 … Between the start of the outbreak and a week ago, 0 died. In total, 10 [50, 200] people …", which is
+  self-contradictory.
+- **Fatality 0.1** renders as "about 10 in 100".
+- **Decision for Max:** how to treat the day fact (the 14 prompts), and whether to keep the P-base total levels.
 
 ## D. Reversals and corrections
 
