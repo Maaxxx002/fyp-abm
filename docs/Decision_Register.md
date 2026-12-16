@@ -8281,6 +8281,68 @@ not_in_prompt:
   the old and the new coding, the number of replies coded fatality only through the generic risk patterns
   (`\bvulnerab`, `\bsevere\b`, `\bhigh[- ]risk\b`, `\blow[- ]risk\b`), with no other fatality pattern matching.
 
+**C105 results. EXPLORATORY; the new coding was changed after the spot check. C103's coding stays primary.
+[Measured facts, except where labelled.]** Run 16 Dec 2026, `py -3.14 experiments/step36_batch5.py --p1`, after the
+patterns commit. No requests. Output: `results/batch5/p1_recode.log`, `p1_recode.json`.
+- *Check:* the old coder reproduces C103's committed `report.json` (shares and ρ): True. Valid replies: flash 640,
+  max 320.
+- *(ii) Share of valid replies mentioning each fact, C103 coding → new coding:*
+
+| Model | belief | fatality | age | action | ease | deaths | % normal | total | town | not in prompt | day |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| flash (n 640) | 0.92 → 0.92 | 0.81 → 0.80 | 0.74 → 0.74 | 0.63 → 0.61 | 0.62 → 0.68 | 0.58 → 0.61 | 0.33 → 0.29 | 0.14 → 0.16 | 0.12 → 0.08 | 0.09 → 0.12 | 0.03 → 0.03 |
+| max (n 320) | 0.98 → 0.98 | 0.98 → 0.98 | 0.96 → 0.96 | 0.79 → 0.79 | 0.82 → 0.87 | 0.72 → 0.72 | 0.33 → 0.25 | 0.10 → 0.18 | 0.16 → 0.10 | 0.02 → 0.02 | 0.11 → 0.11 |
+
+- *Replies whose code changed (lost / gained), both models:* action −11/+0, deaths −0/+20, ease −16/+76, fatality
+  −7/+1, not in prompt −0/+16, % normal −59/+5, total −0/+34, town −42/+0.
+- *Deaths share in the zero-death situations:* flash 0.807 → 0.857 (n 280); max 0.736 → 0.736 (n 140).
+- *Belief share in the belief 0 and 10 situations:* 1.000 → 1.000 in both (n 160 flash, 80 max).
+- *Ranking by mentions (10 facts) and Spearman ρ against C100's effect ranking (unchanged):*
+  - flash: belief, fatality, age, action, ease, deaths, % normal, total, town, day → belief, fatality, age, **ease,
+    action**, deaths, % normal, total, town, day. ρ +0.467 → +0.418.
+  - max: fatality, belief, age, ease, action, deaths, % normal, town, day, total → fatality, belief, age, ease,
+    action, deaths, % normal, **total, day, town**. ρ +0.794 → +0.818.
+- *C103's three mention-based verdicts, C103 coding → new coding:*
+  - "deaths in more than half": HOLDS → HOLDS;
+  - "belief mentioned less than its effect suggests": FAILS → FAILS;
+  - "ρ < 0.5 in each model": FAILS → FAILS (max's ρ is above 0.5 under both codings).
+
+| C105 prediction (Max) | Result |
+|---|---|
+| Town and % normal fall, deaths rises, in each model | **Fails.** flash: town 0.120 → 0.081, % normal 0.333 → 0.289, deaths 0.577 → 0.608 (all three as predicted). max: town 0.156 → 0.103 and % normal 0.334 → 0.253 fall, but deaths stays at 0.725 (all 20 gained deaths codes are flash's) |
+| The three verdicts stay (holds / fails / fails) | **Holds** |
+
+- *Information only (Max, 16 Dec 2026; changes no pattern or verdict):* replies coded fatality only through the
+  generic risk patterns ("low risk", "high risk", "severe", "vulnerab"), with no other fatality pattern matching:
+  - flash: 40 of 516 fatality-coded replies under the old coding, 40 of 510 under the new (640 valid);
+  - max: 1 of 315 under both codings (320 valid).
+- *Fresh 20, Claude Code's marks [Speculation; for Max to check].* Numbers are the order of the draw.
+  - **No miscode seen (6):** #6, #11, #12, #13, #14, #16. In #11 fix 1 works ("high community transmission" → not
+    in prompt, % normal removed). #14's action code is right but comes from "continuing", not from "my recent
+    behavior".
+  - **Ambiguous (1):** #1, where "resume normal activities … rather than remaining isolated" may refer to the
+    current action (stay home); not coded as action.
+  - **At least one probable miscode (13):**
+    - % normal missed for "half the population/town is carrying on / acting normally" (P bases show 50%): #2, #5,
+      #20. The new % pattern needs a digit.
+    - % normal coded from `\bsocial\b` where the word is not about others: #3 ("some social activity"), #4 ("social
+      inertia of continuing current behavior").
+    - Action missed for "my current behavior" (fix 6 covers only "currently"): #9, #17.
+    - Action coded only from `\bcontinu` describing the option chosen, not the current action: #2, #10, #15 (#7 too,
+      "continue my routine").
+    - Total missed for M8's "20 deaths" (M8's total is 20; its past week is 5): #18 ("20 local deaths"), #19 ("20
+      deaths in our small town", which is then coded deaths only). #7 ("only 20 deaths in a town of 15,000") gets
+      total only from "total isolation", and its deaths code comes from the total figure.
+    - Deaths coded from "death rate for my age group" through C103's `\bdeaths?\b`: #8 (fatality is now correctly
+      added there).
+    - Deaths missed and fatality coded for "a zero fatality rate in the local population" (fix 3 covers "mortality"
+      and "death", not "fatality"): #20.
+    - Ease missed for "significant difficulty staying home": #15.
+    - Possible further misses: fatality for "low severity for my age group" (#5) and "low perceived risk for my age
+      group" (#3); not in prompt for "ongoing spread" (#19).
+  - Old → new on the fresh 20 [Fact]: town removed from #1, #2, #20 ("population" not about the town's size), ease added to #3,
+    fatality added to #8, % normal removed from #11. Each of these changes looks right to Claude Code.
+
 **C106 — Re-weighting arm 2's real decisions by belief. EXPLORATORY, decided after seeing C101 and C104 (Max, 16 Dec
 2026). Design written 16 Dec 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 2.
 `experiments/step36_batch5.py --p2`. **No API calls.**
