@@ -7255,6 +7255,11 @@ situations, with every other input held at the situation's value:
   day/norm pair: their combined effect is −0.07 to −0.12, against +0.46 for current action and +0.20 for belief in
   precautions.
 
+*Note (Max, 16 Dec 2026).* [Decision (Max): keep the committed reading, with every input reported as "not
+separable". Add, as information only, a table from the method check (C95) giving, for each rule, arm 1 and input, the
+effect computed from the code beside the model's estimate, so readers can see which effect sizes the model recovers.]
+Section 3 is not re-graded; the one-fact test (C100) answers which facts Qwen reacts to.
+
 **C97 — The start-up calculation. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
 computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No API calls; no runs.
 
@@ -7372,6 +7377,160 @@ computed.** Section 5 of batch 2. `experiments/step30_free_batch2.py --s5`. No A
   - Rule 1's curve measures move mostly between p 0.1 and 0.2.
   - Rule 2's stretch jumps (×2.78–×9.11) because almost no one is infected.
   - Rule 5's peak reduction doubles (8.2 → 16.4%) from a small base.
+
+**C99 — Infectious-weighted protection and a final-size check. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec
+2026, 13:56 (+08:00), before any of it was computed.** Batch 3, Part A item 2. `experiments/step31_batch3.py --a2`.
+No API calls.
+- *Runs:* re-run each run so the susceptible-only counts are available; the stored series keep only S + E shares.
+  - arm 1, the control, W1, W2, stand-in (a) and stand-in (b): S1–S3, seeds 0–9.
+  - arm 2: S1 and S2, seeds 0–2, replayed from stored answers (0 requests).
+  - arm 2's S3 rows wait until all three S3 seeds have finished.
+- *Measures, per run:*
+  - m(t): the mean susceptibility multiplier among people still susceptible (S only, not E) at the end of day t, with
+    normal 1, precautions 0.5 and stay home 0 (arm 1's S^B is precautions);
+  - m̄: the mean of m(t) weighted by I(t), the number infectious (compartment I) at the end of day t, over days 0–599;
+  - S∞ from S∞ = exp(−R0 × m̄ × (1 − S∞)), with the scenario's R0 (S1 3, S2 2, S3 3). It is the root below 1 when
+    R0 × m̄ > 1, else 1;
+  - final S: the stored S fraction on day 599.
+- *Report:* per arm and scenario, the mean ± SE (n) of 1 − m̄, S∞, final S and S∞ − final S; the largest |S∞ − final
+  S|; and the number of runs within 0.02.
+- *Checks (Part A2 stops if one fails):*
+  - every re-run equals its stored series bit for bit (S, prevalence, incidence, deaths), against C55's cache, C92's
+    runs and C74's runs;
+  - the arm-2 replays reproduce `outputs.npz` bit for bit;
+  - the control's m(t) is 1 on every day.
+- *Predictions [Speculation] (Max), with their readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| The formula's S∞ is within 0.02 of final S | high | \|S∞ − final S\| ≤ 0.02 in every run (count reported per arm and scenario); a run that never grows is counted and named |
+| 1 − m̄ is about 0.41 for arm 1 in S1 | high | mean over seeds 0–9 within 0.39–0.43 (±0.02, fixed now) |
+| 1 − m̄ is about 0.37 for W1 in S1 | high | mean over seeds 0–9 within 0.35–0.39 |
+
+**C100 — One-fact-at-a-time test of Qwen (A75 item 2; A86 item 1). EXPLORATORY (Max, 16 Dec 2026). Design written 16
+Dec 2026, 13:56 (+08:00), before any check or request.** Batch 3, Part B. `experiments/step32_onefact.py`. **Spends
+API credits.**
+
+*Base situations (four):* age band 2 and age band 8, each in two states:
+
+| | Pre-death base (P) | Mid-epidemic base (M) |
+|---|---|---|
+| Day | 10 | 60 |
+| Past-week deaths | 0 | 5 |
+| Week-before deaths | 0 | 5 |
+| Total deaths | 0 | 20 |
+| % normal | 50 | 30 |
+
+- In all four bases:
+  - lately normal;
+  - ease 5 and belief 5 (fields 0.5);
+  - town 15,000;
+  - the band's own fatality line (band 2 "about 3 in 10,000", band 8 "about 4 in 100").
+
+*Facts changed one at a time (the base level is shared):*
+
+| Fact | Levels |
+|---|---|
+| Past-week deaths | 0, 1, 2, 5, 10, 25. Total set to max(base total, past week + week before), so 30 at 25 in M. |
+| Week-before deaths (M only) | 0, 2, 5, 10 |
+| Total deaths | base, +10, +50, +200 |
+| % normal | 100, 90, 70, 50, 30, 10 |
+| Day | 3, 10, 30, 60, 120, 300 |
+| Age band | all 10, each with its own fatality line |
+| Fatality line alone | about 1 in 10,000, 1 in 1,000, 1 in 100, 1 in 10 |
+| Ease | 0, 2, 5, 8, 10 |
+| Belief | 0, 2, 5, 8, 10 |
+| Current action | normal, precautions, stay home |
+| Town size | 1,000, 15,000, 1,000,000 |
+| What-if line | "In the past week, X new cases were reported in your town.", X = 0, 10, 100, 1,000, placed just before the death sentences (as the first sentence of the death line) |
+
+- *Rendering:* every prompt comes from `render_v2.render` on a PerceptionV2, with the frozen v2 template's fingerprint
+  checked (`step18.check_template`). The what-if sentence is the only text added outside the renderer.
+- *How the death figures are set:*
+  - past-week X is entered as deaths_7day_mean = X/7, and week-before Y as deaths_7day_mean_7d_ago = Y/7;
+  - the renderer shows half_up(7 × X/7), which is checked to equal X.
+- *Count:* 48 situations per P base (47 changes plus the base) and 51 per M base, so 198 in all.
+
+*Models and requests:*
+- qwen3.8-flash, 20 repeats per situation: 3,960 decisions.
+- qwen3.8-max, 10 repeats per situation: 1,980 decisions.
+- A79 settings, thinking off; A61 retries on an invalid reply; A64 parsing.
+- Each model has its own folder, `results/onefact/<model>/`, holding a ledger, `answers.jsonl` (one line per decision,
+  written as it completes, so a stopped run can resume) and `run.json`.
+- Task order is a fixed random permutation (`default_rng(20261216)`).
+- *Cost:* the exact numbers are printed before any call (`--plan`). The rough figures at ~320 input and ~13.5 output
+  tokens per call, International prices (C84):
+  - flash: about $0.22 for 3,960 calls, cap 4,356;
+  - max: about $1.47 for 1,980 calls, cap 2,178;
+  - total about $1.69, at most about $1.86 at both caps.
+  - Caps are 10% above the planned decisions.
+- *While S3 runs:*
+  - at most 2 requests at a time;
+  - on any HTTP 429, the run stops (no wait-and-retry), saves what it has, and reports.
+  - Other transport errors keep the client's own retries.
+
+*Arms 1 and 3 on the same situations:*
+- the 5 frozen Qwen v2 rules (hash checked);
+- arm 1 as C85 version (a), its one-day probability. Arm 1 has no stay-home state, so the stay-home level is left out
+  for arm 1.
+- One evaluation per situation; no SE. The what-if line is not a PerceptionV2 field, so arms 1 and 3 cannot see it,
+  and their effect there is 0 by construction.
+
+*Measures:*
+- For each base, model and fact level:
+  - mean caution (1 − P(normal)) and mean stay-home share, each ± SE (SD over valid decisions / √n, n printed);
+  - fallbacks (no valid reply after retries) are left out and counted.
+- *Effect:* the highest level mean minus the lowest, with SE √(SE_hi² + SE_lo²).
+  - Clear beyond 3 SE; weak at 2–3 SE.
+  - Facts are ranked by effect within each base and model.
+  - The signed end-to-end difference (last listed level − first) is also reported.
+- *Information only:* a heterogeneity test across each fact's levels, Q = Σ (mean_i − weighted mean)² / SE_i² with k −
+  1 df, and its p-value.
+  - [Speculation, high] Highest minus lowest is biased upward for a fact with no effect. With 6 levels and equal SEs,
+    a fact with no effect exceeds 2 SE about a third of the time; this is not computed.
+
+*Checks before any call (Part B stops if one fails):*
+1. **Text diff:** every test prompt differs from its base prompt only in the line meant to change, compared line by
+   line. For the what-if levels, the death line must equal the what-if sentence, a space, then the base death line.
+2. **Rules and arm 1 on the whole design:** a function's effect must be exactly 0 on every fact that changes only
+   fields its code does not read. The fields read, from the frozen source:
+   - arm 1: deaths_7day_mean, social_norm, current_action;
+   - rules 1, 2 and 5 read the day; rules 3 and 4 do not;
+   - every rule reads both weekly death figures, the total, social_norm, population, vulnerability, ease, belief and
+     current action, and rule 5 also the age band. The exact list is printed from the source.
+   - Max's example check: rules 1 and 2 are more careful at 10% normal than at 100% normal in every base.
+3. **Plan:** print the calls and cost per model, and set each cap 10% above.
+
+*Known before the checks [Fact, from `src/render_v2.py`]. Reported now so the stop, if it comes, is expected:*
+- **Day levels will fail check 1.** The renderer's death sentences depend on the day (three wordings: days 0–6, 7–13
+  and ≥ 14; the weekly figures are scaled by min(7, day) and min(7, day − 7)). So:
+  - in the P bases (day 10), every other day level (3, 30, 60, 120, 300) changes the death line's wording;
+  - in the M bases (day 60), days 3 and 10 change the death line's wording and figures. At day 3 it shows 2 deaths
+    since the start and 0 a week ago, instead of 5 and 5.
+  - That is 14 of 198 situations. Per Max's rule, Part B stops at check 1 and the choice goes to Max. Examples of the
+    choice: drop those levels; accept the changed wording, labelled; or use only day levels ≥ 14 for M and keep P's
+    day fact out.
+- **Total deaths in the P bases contradict the other figures.** At day 10, the death line says 0 died in the past
+  week and 0 between the start and a week ago, so totals of 10, 50 and 200 cannot be true. These levels pass check 1
+  (one line changes) but are flagged for Max.
+- **"About 1 in 10" renders as "about 10 in 100".** The renderer has no 1-in-10 form, and the prompt keeps the
+  renderer's text.
+
+*Predictions [Speculation] (Max), with their readings fixed now (graded per model; "every base" = all four):*
+
+| Prediction | Read as |
+|---|---|
+| Caution rises with past-week deaths by 0.03–0.15 in every base | mean(25) − mean(0) lies in 0.03–0.15 and is positive beyond 2 SE, in every base |
+| Current action and belief are in the top three in the pre-death bases | both rank in the top three facts by effect in each P base |
+| A lower % normal raises caution at zero deaths beyond 2 SE | mean(10%) − mean(100%) > 2 SE in each P base |
+| Day has no effect beyond 2 SE | the day effect (highest − lowest) is within 2 SE in every base, on the levels that pass check 1 |
+| The what-if cases raise caution beyond 2 SE | mean(X = 1,000) − mean(base, no line) > 2 SE in every base |
+| max's top three differ from flash's | the top-three sets differ in every base (the count of bases is reported) |
+| Town size has no effect beyond 2 SE | the town-size effect is within 2 SE in every base |
+
+- *Report:* the checks, then a table of every fact's effect by base and model (ranked) beside arms 1 and 3, then each
+  prediction, flagging anything that failed or surprised.
+- *Order:* design entries committed, then the checks (stop on a failure), then flash, then max.
 
 ## D. Reversals and corrections
 
