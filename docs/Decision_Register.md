@@ -7035,6 +7035,147 @@ the log.
 earlier actions, the "who is left" effect of C74. That would raise E24 for every rule that does not react, and would
 also explain stand-in (b)'s fall above p 0.2. The rise from 0.1 to 0.2 is not explained by it. Not tested.
 
+**C94 — What the Qwen rules' code does at zero deaths. EXPLORATORY, a reading, no predictions (Max, 16 Dec 2026;
+supervisor's question 1, A86 item 4). Design written 16 Dec 2026 before the rule files were opened for this
+batch.** Free analysis batch 2, section 1. No API calls; no runs.
+- *Source:* the frozen code in `src/arm3_rules/qwen_v2/`; hashes checked against the manifest (`step19.check_rules`).
+- *For each rule:*
+  - which prompt facts (PerceptionV2 fields) it reads;
+  - which terms make it careful when every death figure is 0: a fixed starting value, the age fatality, the traits,
+    the "normal" share, the day, or others.
+- *Tie to C91:* explain from the code why C91's S1 figure shows rules 1, 2 and 4 careful before any death and rules
+  3 and 5 near zero.
+- *The list C95 uses:* the facts that change the rule's output at zero deaths ("read at zero deaths"). It is
+  cross-checked against C95's computed effects: an input whose code-computed effect is exactly 0 is not read at zero
+  deaths.
+
+**C95 — Method check for the answer analysis, on decision rules whose inputs are known. EXPLORATORY (Max, 16 Dec
+2026). Design written 16 Dec 2026 before any of it was computed.** Section 2 of batch 2. Script
+`experiments/step30_free_batch2.py --s2`. No API calls.
+
+*Situations:* arm 2's S1 answers given before the run's first reported death (seeds 0–2).
+- An answer is pre-death if cumulative reported deaths are 0 when its question is asked, so all three death figures
+  in the prompt are 0. C74 counted 140,734 such answers.
+- [Choice, Claude Code] **One row per stored answer**, each counted once as in C74 and C81 Part D, so that C95 and
+  C96 use exactly the same rows. The number of decisions (agents asked) in the same days is reported as
+  information.
+- The prompt facts are recovered by replaying each run from its stored answers (0 requests), as C74 did. The replay
+  must reproduce `outputs.npz` bit for bit.
+- Each answer's facts are its prompt's: day, the "% going about normally" (social norm), current action, age band,
+  ease of staying home (occupation flexibility) and belief in precautions (response efficacy).
+  - The prompt shows the last two on a 0–10 scale and the social norm as a whole percent. The model uses these shown
+    values.
+  - The rules are evaluated on the first asked agent of that prompt (as C74), with its exact values, as arm 3 reads
+    them.
+
+*Decision functions evaluated on each situation:*
+- the five Qwen rules: their probability of stay home + precautions, with every death figure 0 and population
+  15,000;
+- arm 1: its chance of being careful after one day with the rates held fixed, as in C85 (`step26_methods.arm1_probs`,
+  version (a), one day). At zero deaths this is 0 from normal and e^(−μ_B × social norm) from precautions. Arm 1 is undefined
+  from stay home, so situations whose current action is stay home are left out for arm 1 only (as C85's "—").
+
+*Model, one fit per function:*
+- OLS of caution on day, the social norm (as shown), occupation flexibility and response efficacy (as shown, linear),
+  plus fixed effects for current action (3 levels) and age band (10 levels).
+
+*Effect of each input:*
+- *continuous inputs:* coefficient × (90th − 10th percentile of that input in these situations);
+- *age band:* the fitted band effect at the 90th-percentile band minus that at the 10th;
+- *current action:* the largest minus the smallest of the three level effects, with precautions − normal and stay
+  home − normal also reported.
+- How strongly day and the social norm move together: the Pearson correlation in these situations, overall and per
+  seed.
+
+*The code's own effect, for the pass rule:* the same change computed from the function itself, averaged over the
+situations, with every other input held at the situation's value:
+- f(input at its 90th percentile) − f(at its 10th);
+- for age band, the band and its age fatality together;
+- for action, each level in turn.
+
+*Pass rule, for each rule and for arm 1:*
+- every input it reads at zero deaths (C94; for arm 1, current state and the social norm) shows a model effect beyond
+  2 OLS SE, with the sign of the code's own effect;
+- every input it does not read shows a model effect below 10% of the largest model effect.
+- Where this fails, the inputs the model mixes up are named: the failing input and the input it is most correlated
+  with. Those inputs are reported as "not separable" when the model is used on Qwen's answers (C96).
+
+*Checks:*
+- the replays reproduce `outputs.npz` bit for bit;
+- seeds 0–2 give 140,734 pre-death answers in all (C74);
+- for each rule, the code-computed effect is exactly 0 for every input C94 lists as not read at zero deaths, and
+  non-zero for every input it lists as read.
+
+*Predictions [Speculation] (Max):*
+- the model passes for arm 1 and at least three rules (medium);
+- if anything gets mixed up, it is day with the social norm (medium).
+
+**C96 — The same model on Qwen's stored pre-death answers. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec
+2026 before any of it was computed; run only after C95 is done.** Section 3 of batch 2.
+`experiments/step30_free_batch2.py --s3`. No API calls.
+- *Data:* arm 2's pre-death answers (C95's definition, one row per stored answer), separately for S1, seeds 0–2, and
+  S2, seeds 0–2.
+  - S2's facts come from replaying S2's runs in the same way, again with a bit-for-bit check.
+  - S3 is done after its runs.
+- *Outcome:* the answer's stay-home share + precautions share.
+- *Model and effects:* as C95.
+- *SE:* clustered by seed (CR1). With only 3 clusters this SE is fragile, and every table says so.
+- Inputs that C95 found mixed up are reported as "not separable".
+- *Predictions [Speculation] (Max)*, with their readings fixed now:
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| Current action and age band have the largest effects | high | they are the two largest \|effects\| |
+| A lower social norm goes with more caution, holding the rest fixed | medium | the social-norm effect is negative, beyond 2 clustered SE |
+| Day adds little once the social norm is in the model | low | \|day effect\| below 10% of the largest effect |
+
+**C97 — The start-up calculation. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
+computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No API calls; no runs.
+
+*Calculation (two states, careful = stay home or precautions):*
+- Everyone starts normal; each day 30% of agents are asked.
+- An asked normal agent turns careful with chance a. An asked careful agent returns to normal with chance b.
+- So c(t) = c(t−1) + 0.3 × [(1 − c(t−1)) × a − c(t−1) × b], starting from c(−1) = 0.
+- c(t) is the share careful at the end of day t, after the askings of days 0..t, to match the stored daily caution.
+- a = the mean stay-home + precautions share over the answers whose current action is normal; b = the mean normal
+  share over the answers whose current action is precautions or stay home.
+
+*Check, on stand-in (b) first:*
+- a and b from its own pool: C74's 1,118,834 zero-signal answers, seeds 0–2.
+- The calculation must come within 0.03 of stand-in (b)'s simulated mean caution (C39's caution, S1, mean of seeds
+  0–2, C74's runs) on days 7, 14, 21 and 28.
+- If not, the size of the miss is reported and this section stops.
+
+*Then arm 2:*
+- a and b from arm 2's pre-death answers only (C95's set, S1, seeds 0–2).
+- The calculation is compared with arm 2's actual mean caution (C39, S1, mean of seeds 0–2) on the same days.
+
+*Predictions [Speculation] (Max):*
+- the check passes (medium-high);
+- the pre-death calculation comes within 0.05 of arm 2's actual caution on day 21 (medium).
+
+**C98 — Two follow-ups to batch 1. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
+computed.** Section 5 of batch 2. `experiments/step30_free_batch2.py --s5`. No API calls; no runs.
+
+*Overshoot:*
+- For arm 1 (C55's cache) and W1 (C92's runs), S1–S3, seeds 0–9: the share of a run's infections (daily incidence)
+  that happen on days after its own peak day. The peak day is the first day of maximum prevalence.
+- Paired by seed: arm 1 − W1, mean ± SE (n = 10), graded against 2 SE.
+- *Prediction [Speculation] (Max):* smaller for arm 1 than for W1 (medium-high), which would explain why W1 lowers the
+  peak more but ends with fewer people never infected (C92). Read as: arm 1 − W1 is negative, beyond 2 SE, in each
+  scenario.
+
+*From C93 (information, no grading):*
+- a table of each rule's stretch and peak reduction at each p in S1, next to its E24 under both signals;
+- per rule, the range over p of each.
+- Purpose: to show whether the measures of the outbreak's shape swing with p as much as E24 and E26 do.
+
+*Run order (C94–C98):*
+- C94's reading is done first, since C95's pass rule uses it.
+- C96 runs only after C95.
+- Pools use at most 8 workers.
+- A time estimate is printed before any step likely to take more than 15 minutes.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
