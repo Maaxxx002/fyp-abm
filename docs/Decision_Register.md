@@ -7647,6 +7647,30 @@ API credits.**
 - **Fatality 0.1** renders as "about 10 in 100".
 - **Decision for Max:** how to treat the day fact (the 14 prompts), and whether to keep the P-base total levels.
 
+*Amendment (Max, 16 Dec 2026), written before any request.* [Decision (Max), after check 1 failed:]
+1. **Day.**
+   - *P bases (before any death):* day is tested at 14, 20, 30, 60, 120 and 300, compared among themselves, with every
+     other fact at the base's values.
+     - 14 is the first day after which the death wording stops changing: with every death figure 0, days ≥ 14 all read
+       "In the past week, 0 … In the week before that, 0 died."
+     - The P base itself (day 10) is not part of the day set.
+   - *M bases:* day is tested at 30, 60 (the base), 120 and 300.
+     - Days 3 and 10 are kept as extra levels, labelled "day plus the early death wording". They are reported
+       separately and not counted in the day effect.
+   - *Check 1 for day:* each day set must differ only in the day line, checked between every pair of levels in the
+     set.
+2. **Total deaths:** the total-deaths levels are dropped from the P bases, because they contradict zero deaths in both
+   weeks. They are kept in the M bases.
+3. **Shared prompts:** each distinct prompt is asked once, and its answers are used for every base it appears in. The
+   results say so.
+4. **Fatality 0.1:** it renders as "about 10 in 100", the renderer's form for that value, and is kept.
+
+- *Then:* checks 2 and 3, printing the request count and cost per model. If both pass and the total cost is under $2,
+  the calls go ahead: at most 2 requests at a time, pausing and reporting on any rate-limit error. Otherwise Part B
+  stops and reports.
+- *Count after the amendment:* 194 per-base situations (P 46 each, M 51 each). The predictions' readings are
+  unchanged; prediction 4 uses the day sets above.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
