@@ -6380,6 +6380,38 @@ printed: the estimate prints request counts only, and no file under `results/arm
   only, as C69 and C77.
 
 
+*Operational note, 17 Dec 2026 (Max reported the completion; figures from the ledger and the console log only;
+blinding kept: `summary.json`, `outputs.npz`, `--summary` and the console's asked counts were not opened, printed or
+used). [Measured facts.]*
+- **S3 model check:** sent 16 Dec 2026, 02:08:05–02:08:07 (+08:00), before seed 0.
+  - 20 requests, all HTTP 200;
+  - 6,301 input and 265 output tokens = $0.0011;
+  - scored GO (C68's rule, as cited in C89);
+  - `results/arm2/model_check_S3/run.json` SHA-256 `0c6d501ebd7861ca99bb431aa0d25a4c46e45b53985fc2f37680257ba0e2f78a`.
+- **Seed 0: COMPLETE.** `--run --scenario S3 --n 15000 --seed 0 --cap 1500000`, one session, first request 16 Dec
+  2026 02:09:50, last reply 23:45:47 (+08:00). Console: "COMPLETE; requests in ledger 747955 (+747955 this
+  session); answers stored 747954; wall 77757s".
+  - **Requests: 747,955 in the ledger (cap 1,500,000), 747,954 answers stored.**
+    - The one extra is a request that got HTTP 429 (RateLimitError; ledger id 244,614, 16 Dec 09:02:15) and was
+      re-sent by the client's transport retry, which got a valid reply.
+    - 1 key has two ledger lines (error, then valid); 0 keys were re-sent after a valid answer.
+    - Every request id has a recorded response, and every answer key starts `S3|15000|0|` (A80).
+  - **Replies:**
+    - all 747,954 valid at the first attempt (A64); invalid replies 0; A61 retries 0;
+    - **fallbacks 0** (the "fallbacks applied" field summed over the console's 449 day lines);
+    - HTTP errors: the one 429 above, nothing else;
+    - finish "stop" on all; reasoning text 0 characters; model served "qwen3.8-flash"; cached input tokens 0.
+  - **Cost (pay-as-you-go equivalent):**
+    - 236,047,965 input and 10,026,696 output tokens (315.59 and 13.41 per reply);
+    - **$40.12** at $0.15 / $0.47 per M (C57), $30.50 at $0.113 / $0.382 per M (Max's prices, C77);
+    - the 429 request returned no token counts;
+    - Token Plan Credits: not available.
+  - **Time: 77,757 s (21.60 h)**, 9.62 requests per second.
+  - **Against this entry's estimate:**
+    - requests 747,955 against 612,747 (× 1.221);
+    - cost $40.12 against $32.87 (× 1.221; $0.00005364 per request against S1's $0.00005365);
+    - time 21.6 h against 18.0 h (9.62 against 9.44 requests per second).
+
 **C89 — Arm 2, S3: PRE-REGISTERED analysis (Max, 16 Dec 2026). PRE-REGISTRATION, written 16 Dec 2026 while S3
 seed 0 was running. Seen so far: request counts and console progress lines only; no S3 result of arm 2 or of an S3
 stand-in had been computed or read.** No API calls. Claude Code has not opened anything under
