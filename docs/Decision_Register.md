@@ -7671,6 +7671,124 @@ API credits.**
 - *Count after the amendment:* 194 per-base situations (P 46 each, M 51 each). The predictions' readings are
   unchanged; prediction 4 uses the day sets above.
 
+**C100 results (after the amendment). EXPLORATORY. [Measured facts, except where labelled.]** Requests sent 16 Dec 2026, 15:30–16:12 (+08:00).
+- *Commands:* `py -3.14 experiments/step32_onefact.py --check`, then `--run qwen3.8-flash`, `--run qwen3.8-max` and
+  `--report`.
+- *Output:* `results/onefact/` holds `check_console_amended.log`, `design.json`, `arms13.json`,
+  `<model>/{requests.jsonl, answers.jsonl, run_*.json}`, `run_*_console.log` and `report.{log,json}`. The report
+  log has every level mean ± SE.
+
+*Checks (all passed, before any request):*
+- **Check 1:** 210/210 comparisons change only their intended line. Every pair within each day set differs only in
+  the day line.
+  - The M bases' days 3 and 10 change lines 0 and 2, as labelled.
+  - Fatality 0.1 renders as "about 10 in 100" (kept).
+- **Check 2:**
+  - every function has exactly zero effect on every fact that changes only fields its code does not read;
+  - rules 1 and 2 are more careful at 10% than at 100% normal in all four bases (for example, P2 rule 1: 0.722 against
+    0.177).
+- **Check 3:** total about $1.40, at most $1.54 at both caps, under the $2 limit.
+
+*Situations:* 194 per-base situations (P 46 each, M 51 each) are 174 distinct prompts. Each distinct prompt was asked
+once and its answers serve every base it appears in (amendment 3). The age-band levels are shared between the band-2
+and band-8 bases, so the age-band row is identical in P2 and P8, and in M2 and M8.
+
+*Requests:*
+
+| Model | Decisions | Requests (cap) | Retries | Invalid replies | Fallbacks | HTTP statuses | Tokens in / out | Cost | Time |
+|---|---|---|---|---|---|---|---|---|---|
+| qwen3.8-flash | 3,480 (174 × 20) | 3,480 (3,828) | 0 | 0 | 0 | all 200, no 429 | 1,112,820 / 47,674 | $0.189 | 23.5 min |
+| qwen3.8-max | 1,740 (174 × 10) | 1,740 (1,914) | 0 | 0 | 0 | all 200, no 429 | 533,790 / 24,108 | $1.212 | 18.8 min |
+
+- Both models ran at 2 requests at a time; the total cost is $1.40.
+
+*Effect on stated caution:* the highest level mean minus the lowest, in caution share. ** marks clear (> 3 SE) and *
+marks weak (2–3 SE). The rank within the base and model is in brackets.
+
+| Fact | P2 flash | P8 flash | M2 flash | M8 flash | P2 max | P8 max | M2 max | M8 max |
+|---|---|---|---|---|---|---|---|---|
+| belief in precautions | 0.79** (1) | 0.80** (1) | 0.79** (1) | 0.78** (1) | 0.67** (1) | 0.66** (1) | 0.69** (1) | 0.68** (1) |
+| current action | 0.45** (2) | 0.42** (2) | 0.36** (2) | 0.32** (2) | 0.43** (3) | 0.11** (6) | 0.48** (3) | 0.13** (5) |
+| age band (with fatality line) | 0.19** (5) | 0.19** (6) | 0.12* (7) | 0.12* (7) | 0.54** (2) | 0.54** (2) | 0.48** (2) | 0.48** (2) |
+| fatality line alone | 0.11* (7) | 0.16** (9) | 0.10* (9) | 0.03 (12) | 0.26** (4) | 0.40** (4) | 0.16** (4) | 0.32** (4) |
+| ease of staying home | 0.09 (9) | 0.20** (4) | 0.14** (4) | 0.06 (9) | 0.15** (7) | 0.45** (3) | 0.16** (5) | 0.44** (3) |
+| % normal | 0.27** (3) | 0.22** (3) | 0.26** (3) | 0.32** (3) | 0.16** (6) | 0.07* (8) | 0.06** (7) | 0.05** (7) |
+| what-if cases line | 0.22** (4) | 0.20** (5) | 0.13* (5) | 0.20** (4) | 0.24** (5) | 0.19** (5) | 0.11** (6) | 0.03* (11) |
+| day (day sets) | 0.10** (8) | 0.18** (7) | 0.13** (6) | 0.19** (5) | 0.11** (8) | 0.10** (7) | 0.02* (10) | 0.04** (8) |
+| past-week deaths | 0.16** (6) | 0.16** (8) | 0.06 (11) | 0.08 (8) | 0.04 (9) | 0.02 (10) | 0.04** (8) | 0.07** (6) |
+| week-before deaths (M) | — | — | 0.04 (12) | 0.05 (10) | — | — | 0.02 (11) | 0.02 (12) |
+| total deaths (M) | — | — | 0.10* (8) | 0.04 (11) | — | — | 0.03* (9) | 0.03* (10) |
+| town size | 0.04 (10) | 0.09 (10) | 0.09* (10) | 0.17** (6) | 0.01 (10) | 0.03 (9) | 0.01 (12) | 0.04* (9) |
+| days 3, 10 vs 60 (M; separate) | — | — | 0.07 | 0.04 | — | — | 0.06** | 0.01 |
+
+*Arms 1 and 3 on the same situations:* highest minus lowest computed caution, given as the range over the four bases.
+Arm 1 is the one-day probability (C85 (a)), starting from normal, so it does not depend on % normal.
+
+| Fact | arm 1 | rule 1 | rule 2 | rule 3 | rule 4 | rule 5 |
+|---|---|---|---|---|---|---|
+| belief in precautions | 0.00 | 0.88–0.98 | 0.30–0.42 | 0.03–0.05 | 0.05 | 0.00 |
+| current action | 0.77–1.00 | 0.16–0.39 | 0.04–0.06 | 0.38–0.47 | 0.23 | 0.00 |
+| age band (with fatality line) | 0.00 | 0.11–0.16 | 0.02–0.03 | 0.00 | 0.01 | 0.00 |
+| fatality line alone | 0.00 | 0.13–0.21 | 0.02–0.03 | 0.00 | 0.01 | 0.00 |
+| ease of staying home | 0.00 | 0.10–0.14 | 0.17–0.23 | 0.01–0.02 | 0.05 | 0.00 |
+| % normal | 0.00 | 0.51–0.55 | 0.48–0.50 | 0.10 | 0.09 | 0.00 |
+| what-if cases line | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| day (day sets) | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+| past-week deaths | 0.38 | 0.25–0.49 | 0.05–0.07 | 0.00 | 0.00–0.01 | 0.00–0.04 |
+| week-before deaths (M) | 0.00 | 0.15–0.18 | 0.02–0.02 | 0.00 | 0.00–0.01 | 0.00 |
+| total deaths (M) | 0.00 | 0.17–0.22 | 0.08 | 0.01–0.02 | 0.00 | 0.00 |
+| town size | 0.00 | 0.00–0.37 | 0.00–0.18 | 0.00–0.03 | 0.00 | 0.00 |
+| days 3, 10 vs 60 (M; separate) | 0.00 | 0.04–0.05 | 0.00 | 0.00 | 0.00 | 0.00 |
+
+*Predictions (Max), graded per model:*
+
+| Prediction | flash | max |
+|---|---|---|
+| 1. Past week 25 − 0 in 0.03–0.15, > 2 SE, every base | **Fails:** P2 +0.152 ± 0.036 (just above 0.15), P8 +0.135 ± 0.055, M2 +0.007 ± 0.045, M8 +0.068 ± 0.054 | **Fails:** P2 +0.025 ± 0.015, P8 +0.020 ± 0.012, M2 +0.040 ± 0.010, M8 +0.065 ± 0.015 |
+| 2. Action and belief in the top three, P bases | **Holds:** belief, action, % normal in both | **Fails:** P2 belief, age band, action; P8 belief, age band, ease |
+| 3. 10% − 100% normal > 2 SE, P bases | **Holds:** +0.245 ± 0.044, +0.175 ± 0.047 | **Fails:** P2 +0.160 ± 0.019, but P8 −0.020 ± 0.020 |
+| 4. Day effect within 2 SE, every base | **Fails:** 0.105–0.188, 3.2–3.7 SE in every base | **Fails:** P2 0.115 (6.3 SE), P8 0.100 (4.4), M2 0.020 (2.2), M8 0.045 (3.3) |
+| 5. What-if 1,000 − base > 2 SE, every base | **Fails:** P2 +0.083 (2.4 SE), P8 +0.038, M2 +0.012, M8 +0.060 | **Fails:** P2 +0.095, P8 +0.040, M2 +0.050 (all > 2 SE), M8 +0.005 ± 0.005 |
+| 6. max's top three differ from flash's, every base | — | **Holds:** in 4/4 bases. flash: belief, action, % normal in all four; max: belief, age band, then action (P2, M2) or ease (P8, M8) |
+| 7. Town size within 2 SE, every base | **Fails:** M2 0.095 (2.3 SE), M8 0.167 (4.2 SE); P bases within | **Fails:** M8 0.035 (2.3 SE); the other three within |
+
+*What failed or surprised [Facts, from the level means in `report.log`]:*
+- **Death counts barely move either model.**
+  - Past-week deaths 0 → 25 changes caution by at most 0.16 (flash, P bases), and by ≤ 0.08 in the M bases and for
+    max.
+  - In flash's P bases most of the change is from 0 to 1 death (P2 0.443 → 0.557; P8 0.507 → 0.645), then flat.
+  - Week-before and total deaths are within or near 2 SE everywhere.
+  - By contrast, arm 1's one-day effect is 0.38, and rule 1's is 0.25–0.49.
+- **Belief in precautions is the largest effect in every base for both models** (0.66–0.80), and it is
+  monotone (P2 flash 0.075 → 0.860).
+- **max reacts strongly to age and fatality, flash much less.**
+  - max's caution rises almost steadily with age band, from 0.300 to 0.845 (P), against flash's non-monotone 0.335 to
+    0.528.
+  - max's fatality line alone moves caution by 0.16–0.40.
+- **"0 new cases" lowers caution below the base in all 8 base-model cells** (flash P2 0.443 → 0.305; max M2 0.410 →
+  0.350). That is why the what-if effect (highest − lowest) is large while 1,000 cases − base is small.
+- **Caution falls with the day at fixed deaths in every base.** The signed effect is negative in all 8 cells (for
+  example, max P2 0.400 at day 14 → 0.285 at day 300). The day-set wording is identical, so this is the day number
+  alone.
+  - M's separate early days (3 and 10, with the early wording) are 0.01–0.07 more careful than day 60, beyond 2 SE
+    only for max M2.
+- **Town size moves flash in M8** (1,000 people: 0.772; 15,000: 0.632; 1,000,000: 0.605).
+- **max is far less variable.**
+  - 13 of its 174 prompts gave 10 identical replies (caution SE 0), and its median is 3 distinct replies per prompt,
+    against 12 for flash.
+  - Its SEs are therefore small, and some z-values are inflated, or the Q test is undefined ("nan" in the report).
+  - [Speculation, medium] Grades for max should be read with this in mind: a 0.02–0.04 difference graded "clear" is
+    small in size.
+- **Ease is non-monotone for max in M2**, with the base value (5) the most careful: 0.410 against 0.255–0.335 at 0,
+  2, 8 and 10.
+- **Highest minus lowest is biased upward** for a fact with no effect (noted in the design). The Q p-values in the
+  report are the less biased information for the small effects.
+
+- [Speculation, medium] Taken with C96: in single prompts both models answer mainly to belief in precautions and
+  current action, and max also to age and fatality. The death figures, the only signal that changes during a run apart
+  from % normal and the day, move stated caution by a few points at most. This fits arm 2's weak reaction to deaths in
+  the runs (C89 Part A), but it is not tested against the runs here.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
