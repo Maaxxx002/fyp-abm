@@ -22,7 +22,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A6 | Three-level action: stay home / precautions / normal | Maps onto Weitz's continuous β reduction; sourced by CBF's `r` and PMT response cost |
 | A7 | **N = 3,000** | Revised up from 1,000 — see D3. Reaffirmed after C13's small-N/small-count viability concern was resolved (not the operative mechanism) — see D13/C20. **Reaffirmed again (A30)** after N=1,000 failed the pre-set C26/C27 decision rule |
 | A8 | Perception signal: **28-day rolling mean** of reported deaths | C7 — a 7-day window leaves the response ungraded at N ≤ 3,000. Smoothing itself is sourced to Weitz Methods; the 28-day length is a stated finite-population correction, not a behavioural claim. *Correction 13 Dec 2026 (the text before it is unchanged):* the smoothing is **not** sourced to Weitz Methods. Weitz Methods does not source the smoothing: Weitz's agents react to the current death rate, δ(t) = γ_H·H(t) (D10), and the paper's 7-day average is applied to mobility data. That reading of the paper is still to be checked against the PDF. Gozzi's `D_rep` is yesterday's deaths, not a mean (A24); the Sourcing Pack prints `D_rep(t−1)` (line 107). The smoothing is a modelling choice made on measured grounds (C2, C7), not a sourced one. The same holds for the 7-day window of A71. [Max, 13 Dec 2026] |
-| A9 | Deaths, not cases, as the awareness driver | Urmi et al. lag-0 correlation; Weitz mechanism is fatality-driven |
+| A9 | Deaths, not cases, as the awareness driver | Urmi et al. lag-0 correlation; Weitz mechanism is fatality-driven *Note 16 Dec 2026 (Max; the text before it is unchanged):* on 16 Dec 2026 the planning chat checked the published main texts of Weitz et al. 2020 (PMC7768772) and Gozzi et al. 2025 (doi 10.1073/pnas.2421993122). Both tie behaviour to deaths only (Weitz: death rate, cumulative deaths and fatigue; Gozzi: CBF and EFB use reported deaths, DDB uses mobility). Neither gives a reason for deaths over cases. Weitz notes that alternatives linked to cases, hospitalisations, deaths or a combination could be explored, and that the severity-behaviour link depends on how outcomes are reported. The supplements were not checked. |
 | A10 | Population: New York age structure, quota-drawn, frozen | Mean IFR 0.9718% vs Weitz's 1.000%; see B2 |
 | A11 | Vulnerability derived from age via `IFR_10age` | Zero free parameters |
 | A12 | `days_since_last_outing` **deleted** | No source; replaced by CBF's relaxation mechanism |
@@ -8343,6 +8343,10 @@ patterns commit. No requests. Output: `results/batch5/p1_recode.log`, `p1_recode
   - Old → new on the fresh 20 [Fact]: town removed from #1, #2, #20 ("population" not about the town's size), ease added to #3,
     fatality added to #8, % normal removed from #11. Each of these changes looks right to Claude Code.
 
+*Note (Max, 16 Dec 2026), recorded 16 Dec 2026:* re-coding stops here. C103's coding stays primary; C105 is reported
+as a robustness check (no verdict changed); the fresh-20 check is the coder's measured error rate (the planning
+chat's reading: about 13 wrong codes in 20 replies, roughly 1 in 9; worst for % normal and current action).
+
 **C106 — Re-weighting arm 2's real decisions by belief. EXPLORATORY, decided after seeing C101 and C104 (Max, 16 Dec
 2026). Design written 16 Dec 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 2.
 `experiments/step36_batch5.py --p2`. **No API calls.**
@@ -8450,6 +8454,9 @@ patterns commit. No requests. Output: `results/batch5/p1_recode.log`, `p1_recode
   day 28. [Speculation, medium] That is because more of those asked are already careful out of habit.
 - [Speculation, medium] With feedback, a more-believing population would also change who stays uninfected and how
   large the epidemic grows. This table cannot show either.
+
+*Note (Max, 16 Dec 2026), recorded 16 Dec 2026:* no paid re-run with a moved average belief; C106's numbers are
+reported as a quantified limitation.
 
 **C107 — Three small checks. EXPLORATORY, decided after seeing C103 and C104 (Max, 16 Dec 2026). Design written 16 Dec
 2026, 19:15 (+08:00), before any computation.** Batch 5, Part 3. `experiments/step36_batch5.py --p3`. **No API calls.**
@@ -8596,6 +8603,210 @@ patterns commit. No requests. Output: `results/batch5/p1_recode.log`, `p1_recode
 - [Speculation, medium] Together with (b): what arm 2 mostly saw is the step from 0 to 1 past-week death, at a third
   of S1's askings and a quarter of S2's. That is the one place where C100 found flash reacting in the before-any-death bases. Larger
   death figures, where C100 found little extra effect, barely occur.
+
+**C108 — Settled start: separating the placebo's start-up ramp from "who is left". EXPLORATORY (Max, 16 Dec 2026).
+Design written 16 Dec 2026, 23:40 (+08:00), before any run.** Batch 6, Test 1. `experiments/step37_batch6.py --t1`.
+**No API calls.**
+- *Why (Max):* the placebo (stand-in (b)) passes the "caution follows deaths" checks in S1 (C74, C87). The explanation
+  has two parts: everyone starts on "normal", so caution climbs in the first weeks alongside the epidemic; and
+  careful people avoid infection, so the people still deciding get more careful ("who is left"). This test separates
+  them.
+- *Design (Max):*
+  - Variant A: as now (infection seeded on day 0); the stored runs are used.
+  - Variant B ("settled start"): behaviour runs from day 0 with no infection; the 10 initial infections are seeded on
+    day 60; the run continues for 600 days after seeding. Every measure is computed on those 600 days, re-indexed so
+    the seeding day is day 0. The A55 stop counts only from the seeding day.
+  - Arms: the placebo (stand-in (b)); arm 1 (a control for the method: it has no start-up ramp); the no-behaviour
+    control (for peak reduction and final S); rules 1–5 as information.
+  - S1 and S2, seeds 0–9.
+  - Measures per arm, scenario and variant (mean ± SE over seeds, with n): E24 under both signals (28-day and 7-day,
+    A84); E26 pass count and its three parts; mean caution and its SD; attack rate; peak reduction and final S against
+    the control in the same variant.
+- *Implementation (Claude Code). Nothing in `src/` changes:*
+  - **B is a wrapper decision function around the unchanged arm.** Its `initial_actions` runs the 60 days with no
+    infection, then hands the day-60 actions to the unchanged `run_shared_world`. The world then seeds the 10
+    infections, sets them to normal (A38) and runs 600 days, with the A55 stop counted from its own day 0. That day 0
+    is the seeding day, so the days are already re-indexed.
+  - **Each of the 60 days copies what the world does on a decision day:**
+    - every agent is never ill and eligible;
+    - each is asked with p = 0.3, drawn from the world's decision stream;
+    - the view shows day t (0–59), no deaths (signal 0, no reported deaths) and the social norm. The social norm is
+      CBF's (S_normal + R)/N with R = 0, so it is the share acting normal.
+  - **The seeded agents.** The world's disease stream draws the 10 seeded agents before anything else, so A and B
+    seed the same 10 agents. In B they decide during the 60 days like everyone else and are set to normal at
+    seeding (A38), as in a world that infects them on day 60.
+  - **Random streams.** The decision stream continues from the 60 days into the epidemic, and so does the placebo's
+    own answer stream (seed, 74).
+  - **Separate answer keys.** The placebo's 60 days use their own answer key (run key + "|pre"). A settling-day
+    prompt can repeat a post-seeding prompt with the same day number, and the separate key stops the two phases
+    sharing an answer.
+  - **The day shown during the 60 days (0–59).** Rules 1–5 read the day only through death figures, which are all
+    zero before seeding, so it changes none of their answers. For the placebo it changes only which agents share an
+    answer.
+  - **[Fact, by construction] Arm 1 and the control cannot change during the 60 days.** With no deaths, arm 1's
+    adoption rate is β_B(1 − e^(−γ·0)) = 0, and nobody starts in precautions. The control always acts normal.
+    - Their B runs are therefore their A runs. With this implementation they are bit-identical, because the
+      disease stream is not drawn during the settling days.
+    - **So arm 1's prediction holds by construction here.** It checks only that the re-indexing and scoring add
+      nothing.
+    - In a world that drew the disease stream during the 60 days, arm 1's B runs would be other realisations of the
+      same distribution.
+  - **Scoring is C87's code:**
+    - E24 = the lag-0 Spearman DR (C39). The 28-day signal is rebuilt from deaths (`step26.sig`); the 7-day signal
+      is the world's stored signal.
+    - E26 is the C50 version (`step8.per_run_rev`): (i) max-lag DR ≥ 0.3 over lags −42…+42; (ii) caution SD ≥ 0.05;
+      (iii) attack ≥ 0.10. PASS if more than half the runs meet all three.
+    - Caution is as stored: C39 for the placebo and the rules, C55 for arm 1.
+    - Mean caution and the per-run caution SD are taken over active days.
+    - Attack = 1 − final S. Peak reduction = 1 − peak I / the same-seed control's peak I.
+- *Checks (Max; Test 1 stops if one fails):*
+  - **Variant A, recomputed, reproduces the stored series bit for bit**, every stored field:
+    - the placebo: `results/arm2/noreaction/runs.npz` and `runs_S2.npz`;
+    - rules 1–5: `results/step19/arm3_qwen_runs.npz`;
+    - arm 1 and the control: `results/step7/step12_runs.npz`.
+  - **In variant B there are no infections or deaths before day 60.** By construction the epidemic does not exist
+    during the settling days. Checked: when the world starts, it holds exactly 10 infected agents and N − 10
+    susceptible ones (read from the world's state at the `initial_actions` call).
+  - **The placebo's caution has settled by day 60:** its change between days 53 and 60 is under 0.01 in every run.
+    - Caution here = the share of all 15,000 agents (all never ill) in precautions or stay home.
+    - It is compared at the start of day 53 and the start of day 60 (= the end of days 52 and 59).
+- *Predictions [Speculation] (Max), readings fixed now:*
+
+| Prediction | Confidence |
+|---|---|
+| Arm 1's E24 under B is within 2 SE of A's, in S1 and S2, under both signals | medium-high |
+| The placebo's E24 in S1 is lower under B than under A by more than 2 SE, under both signals | medium |
+| Under B, the placebo fails E26 in S1 in at least 6 of 10 runs | medium-low |
+
+- *Where the readings leave a detail open (Claude Code, fixed now):*
+  - "2 SE" is the SE of the paired same-seed difference B − A over the seeds (SD/√n, n = runs where both are
+    defined). The unpaired SE, √(SE_A² + SE_B²), is printed beside it.
+  - The E26 prediction is read under each signal separately and reported for both.
+
+**C109 — Qwen's decisions against human data (PMT). EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026,
+23:40 (+08:00), before any computation.** Batch 6, Test 2. `experiments/step37_batch6.py --t2`. **No API calls.**
+- *Why (Max):* nothing yet checks arm 2's individual decisions against human evidence.
+  - The PMT meta-analysis in `docs/Sourcing_Pack_v3.md` (section 3a) gives standardized effects: response efficacy
+    +0.251, perceived severity +0.197, perceived vulnerability +0.160, response cost −0.074.
+  - Self-efficacy (+0.270) is excluded by design.
+- *Mapping (Max):*
+  - belief in precautions → response efficacy;
+  - the age fatality rate (vulnerability = IFR_10age[age_band]) → severity and vulnerability;
+  - ease of staying home (occupation_flex) → response cost, reversed. The human value to compare is therefore +0.074.
+- *Data (Max):* arm 2's S1 and S2 runs, seeds 0–2, replayed from stored answers (0 requests).
+- *Method (Max):*
+  - **Per agent:** mean stated caution (1 − P(normal)) over its askings (a) before the run's first death and (b) over
+    the whole run. Agents with no askings in a window are left out; n is reported.
+  - **Across agents:** regress it on the three traits together, each standardized: belief, the age fatality rate (as
+    IFR and, separately, log IFR) and ease. Report standardized β with a bootstrap 95% CI over agents, plus the simple
+    correlations, per scenario and window.
+  - **No control for current action:** like the surveys, this is the total association.
+  - **Information:** the same on C104's 1,000 sampled prompts, for flash and for max (per prompt, weighted as in
+    C104).
+- *Stated with every table (Max):* a rough comparison — survey effects on self-reported intention or behaviour versus
+  Qwen's stated probabilities in our simulated population, whose trait spreads are partly invented (C101, C106).
+- *Checks (Max):* the replays reproduce `outputs.npz` bit for bit; the correlations among the three traits are
+  printed.
+- *Implementation (Claude Code), fixed now:*
+  - **The replay** is C106's: arm 2's decision code with the stored answers and no model. An answer missing from the
+    store is an error.
+  - **An asking's stated caution** = 1 − P(normal) of the answer the agent drew (the stored answer at its picked
+    index). Fallback answers (none in these runs) are left out and counted.
+  - **Window (a)** = askings whose prompt shows a total of 0 deaths (C104's "before the first death"). One death
+    reported as 0.7 rounds to 1, so this is exactly the days up to and including the day of the run's first
+    realised death (deaths are counted at the end of the day). **Window (b)** = every asking.
+  - **Pooling over seeds.** All six runs have the same 15,000 agents, so per scenario an agent's value is the mean
+    over its askings in all three seeds. Per-seed β are printed as information.
+  - **Traits:**
+    - belief = `response_efficacy`, the value, not the 0–10 level shown;
+    - the age fatality rate = `vulnerability`, 10 distinct values;
+    - ease = `occupation_flex`.
+  - **Standardized β** = the OLS coefficients of the z-scored outcome on the three z-scored traits, z-scored over the
+    agents in that window. There are two regressions, one with IFR and one with log IFR.
+    - Bootstrap: 1,000 resamples of agents, `default_rng(1216)`, percentile 95% CI.
+    - Simple correlations are Pearson's r.
+  - **C104 information:**
+    - per prompt and model, the mean caution over its 3 answers;
+    - C104's weights, with weighted z-scores and weighted least squares;
+    - windows: C104's pre_death prompts, and all 1,000;
+    - CI from 1,000 bootstrap resamples of prompts within C104's strata (`default_rng(1216)`).
+- *Predictions [Speculation] (Max), readings fixed now:*
+
+| Prediction | Confidence |
+|---|---|
+| Qwen's standardized β for belief is at least 0.50 (twice the human +0.251), in S1 and S2, before the first death | medium |
+| By \|β\|, the three traits rank as in PMT: belief > age fatality rate > ease | medium |
+
+- *Where the readings leave a detail open (Claude Code, fixed now):*
+  - Prediction 1 is read on the point estimate, in both the IFR and the log-IFR regression.
+  - Prediction 2 is read on arm 2's eight regressions (S1 and S2 × both windows × IFR and log IFR). The number in
+    which the order holds is reported.
+
+**C110 — Raw death counts versus death rate. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026, 23:40
+(+08:00), before any check or request.** Batch 6, Test 3. `experiments/step37_batch6.py --t3check`,
+`--t3run <model>`, `--t3report`. **Spends Qwen credits: up to $0.50 approved (plan about $0.20).**
+- *Why (Max):* arm 2 saw tiny death numbers partly because the town has 15,000 people.
+  - C100 held the counts fixed and changed the town size (flash M8: 0.772 at 1,000; 0.632 at 15,000; 0.605 at
+    1,000,000).
+  - This test holds the death RATE fixed instead, to see whether Qwen reacts to bigger raw numbers.
+- *Design (Max):*
+  - C100's four bases (P2, P8, M2, M8), frozen v2 template, rendered exactly as in C100.
+  - Two death levels per 15,000 people: 1 and 5 deaths in the past week.
+  - Town sizes 15,000, 150,000 and 1,000,000, with past-week, week-before and total deaths scaled by the same factor
+    (×10, ×66.7, rounded to whole numbers).
+    - P bases: week before 0, total = past week.
+    - M bases: week before equal to past week, total 20 per 15,000 (200 and 1,333 when scaled).
+  - 4 bases × 2 levels × 3 sizes = 24 prompts. flash 20 repeats, max 10 (480 + 240 requests); A79 settings, thinking
+    off.
+- *Checks before any call (Max; stop if one fails):*
+  - text diff: each prompt differs from its base only in the town-size and death lines;
+  - where a prompt equals one already asked in C100, reuse its answers and say so;
+  - plan: print calls and cost per model, with caps 10% above.
+- *Measures (Max):*
+  - mean caution per prompt;
+  - per base, level and model: the change from 15,000 to 1,000,000 at a fixed rate, beside C100's change at fixed
+    counts.
+- *Implementation (Claude Code), fixed now:*
+  - **Fields** are C100's `base_fields` (P: day 10; M: day 60; social norm, age band, fatality, ease 0.5, belief 0.5,
+    action normal as C100), with:
+    - population = 15,000, 150,000 or 1,000,000;
+    - deaths_7day_mean = past week / 7 and deaths_7day_mean_7d_ago = week before / 7 (as C100);
+    - deaths_cumulative = total.
+  - **Scaled counts** are rounded half up to whole numbers:
+    - 1 → 1, 10, 67;
+    - 5 → 5, 50, 333;
+    - 20 → 20, 200, 1,333.
+    - Checked: the rendered past-week, week-before and total figures equal these counts.
+  - **The text-diff base** is the same base at 15,000 with the same level. The town line and the death line are
+    `{population}`'s and `{deaths_recent}`'s template lines.
+  - **Reuse** is matched by the SHA-256 of the prompt against C100's design. C100 asked every prompt 20 times to
+    flash and 10 times to max, so a reused prompt keeps its C100 answers and is not asked again.
+  - **Requests:**
+    - C100's client and loop (A79 settings, thinking off, A64/A61 as in the runs), at most 2 at a time;
+    - stop on any HTTP 429;
+    - order permuted with `default_rng(20261216)`;
+    - stored in `results/ratefix/<model>/`;
+    - cap per model = planned decisions × 1.10, rounded;
+    - flash first.
+  - **Cost estimate:** C100's token model (53.03 + 0.2635 × characters in, 13.5 out; max 13 fewer in); prices C57.
+  - **Caution:**
+    - per prompt: the mean of 1 − P(normal) over its valid answers, SE = SD/√n;
+    - the change 15,000 → 1,000,000: the difference of the two means, SE = √(SE₁² + SE₂²);
+    - C100's change at fixed counts: the same estimator on C100's town levels 15,000 and 1,000,000 (the base's own
+      counts).
+    - The 150,000 means are printed as information.
+- *Prediction [Speculation] (Max), reading fixed now:* at a fixed death rate, moving from 15,000 to 1,000,000 people
+  raises caution by more than 2 SE in at least half of the 16 model × base × level cells (low-medium).
+  - Claude Code's reading of "raises by more than 2 SE": the difference is positive and larger than 2 SE.
+
+*Order (C108–C110):*
+- these entries are committed first;
+- then Test 1, then Test 2, then Test 3's checks and plan, then its requests (flash first);
+- a test whose checks fail stops and is reported;
+- results and code are committed and pushed at the end.
+- Pools use at most 8 workers.
+- S3: the runner, `results/arm2/S3_N15000_seed*`, `experiments/step18_arm2_run.py`, `src/` and `prompts/` are not
+  touched.
 
 ## D. Reversals and corrections
 
