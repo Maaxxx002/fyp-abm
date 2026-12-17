@@ -6412,6 +6412,32 @@ used). [Measured facts.]*
     - cost $40.12 against $32.87 (× 1.221; $0.00005364 per request against S1's $0.00005365);
     - time 21.6 h against 18.0 h (9.62 against 9.44 requests per second).
 
+*Operational note, 17 Dec 2026, seed 1 (Max reported the completion; figures from the ledger and the console log only;
+blinding kept as for seed 0). [Measured facts.]*
+- **Seed 1: COMPLETE.** `--run --scenario S3 --n 15000 --seed 1 --cap 1544636`, one session, first request 17 Dec
+  2026 00:12:36, last reply 15:15:39 (+08:00). Console: "COMPLETE; requests in ledger 516256 (+516256 this
+  session); answers stored 516256; wall 54183s".
+  - **Requests: 516,256 in the ledger (cap 1,544,636), 516,256 answers stored. No gap:** every request got a valid
+    answer on its first send.
+    - No key has two ledger lines; every request id has a recorded response; every answer key starts
+      `S3|15000|1|` (A80).
+  - **Replies:**
+    - all 516,256 valid at the first attempt (A64); invalid replies 0; A61 retries 0;
+    - **fallbacks 0** (the "fallbacks applied" field summed over the console's 315 day lines);
+    - **HTTP errors 0** (all 200);
+    - finish "stop" on all; reasoning text 0 characters; model served "qwen3.8-flash"; cached input tokens 0.
+  - **Cost (pay-as-you-go equivalent):**
+    - 162,874,012 input and 6,924,523 output tokens (315.49 and 13.41 per reply);
+    - **$27.69** at $0.15 / $0.47 per M (C57), $21.05 at $0.113 / $0.382 per M;
+    - Token Plan Credits: not available.
+  - **Time: 54,183 s (15.05 h)**, 9.53 requests per second.
+  - **Against this entry's estimate:**
+    - requests 516,256 against 772,318 (× 0.668);
+    - cost $27.69 against $41.43;
+    - time 15.05 h against 22.7 h.
+  - **S3 so far (seeds 0–1):** 1,264,211 requests, $67.81, 36.65 h. The pooled ratio of real to estimated requests
+    is × 0.913.
+
 **C89 — Arm 2, S3: PRE-REGISTERED analysis (Max, 16 Dec 2026). PRE-REGISTRATION, written 16 Dec 2026 while S3
 seed 0 was running. Seen so far: request counts and console progress lines only; no S3 result of arm 2 or of an S3
 stand-in had been computed or read.** No API calls. Claude Code has not opened anything under
