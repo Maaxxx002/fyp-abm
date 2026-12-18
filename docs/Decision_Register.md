@@ -4740,6 +4740,10 @@ The grading describes the strength of evidence only; pass marks keep their own d
 pass mark (a), E26, C42). Point 3's cell-adjusted level difference and C76's information items have no
 threshold in C76, and this note adds none.
 
+*Note 18 Dec 2026 (Max; the text above is unchanged):* point 2's main test compares arm 2 with stand-in (b), which draws from
+C74's zero-death pool, so the timing caveat at the end of C74 may apply. The test compares the change from S1 to S2, and both
+scenarios use the same pool, so the mismatch may partly cancel. This has not been checked. Point 3 does not use the stand-in.
+
 
 **C77 — Arm 2, S2, seed 0: COMPLETE; S2 model check: GO. [Measured facts only; no outcome measure.]**
 Run 7–8 Dec 2026 on Max's PC, `experiments/step18_arm2_run.py --run --scenario S2 --n 15000 --seed 0
@@ -5110,6 +5114,11 @@ either way') stands as the pre-registered result; see C82–C83 for the explorat
 C81's arm-1 reference change (+0.0163 ± 0.0060) came from seeds 0–2 and does not hold on 10 seeds: on
 seeds 0–9 it is −0.0090 ± 0.0155 (C82).
 
+*Note 18 Dec 2026 (Max; the text above is unchanged):* Part E's main test (D = +0.0159, 1.40 SE, no evidence either way)
+compares arm 2 with stand-in (b), which draws from C74's zero-death pool, so the timing caveat at the end of C74 may apply.
+D compares the change from S1 to S2, and both scenarios use the same pool, so the mismatch may partly cancel. This has not
+been checked.
+
 **C82 — Why did arm 1's mean caution rise from S1 to S2, and does the same explain arm 2's? EXPLORATORY,
 NOT PRE-REGISTERED.** Asked by Max on 10 Dec 2026, after C81's results were seen. The hypotheses and
 definitions below were written into this entry before anything in it was computed (written 10 Dec 2026, 21:54 (+08:00); the
@@ -5459,6 +5468,10 @@ entry. Command: `py -3.14 experiments/step24_c82_caution.py --c83`. Log: `result
   The seed-mean signal last exceeds 0.05 on day 132 in S1 and day 164 in S2. So the fixed window removes the
   length confound but not the difference in timing. [Speculation] Whether that matters for D is untested.
 - C81's pre-registered result stands; a dated note was added to C81.
+
+*Note 18 Dec 2026 (Max; the text above is unchanged):* D (−0.0179, 1.94 SE, no evidence either way) compares arm 2 with
+stand-in (b), which draws from C74's zero-death pool, so the timing caveat at the end of C74 may apply. D compares the change
+from S1 to S2, and both scenarios use the same pool, so the mismatch may partly cancel. This has not been checked.
 
 **C84 — Model comparison across Qwen model sizes (A75 (3); supervisor, Meeting 5: the same prompts, different
 models, as Haiku vs Sonnet vs Opus). PRE-REGISTRATION, written 12 Dec 2026 before any comparison call.
