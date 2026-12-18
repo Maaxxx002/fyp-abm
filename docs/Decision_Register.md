@@ -6956,6 +6956,10 @@ The y-axes are the same for every arm within a scenario.
 - *Label change:* the comparison figures' lower y-label is shortened, because it ran into the upper panel's. S1's and
   S2's comparison figures keep the old label until `--s2` is run again.
 
+*Addition, 18 Dec 2026 (batch 7): S1's and S2's comparison figures redrawn with the shortened y-label,* so all three
+scenarios match. `py -3.14 experiments/step29_free_batch1.py --s2-labels`, log `results/free_batch1/s2_figures_labels.log`.
+Only those four PNGs changed; their CSVs and the other figures are byte-identical to before.
+
 **C92 — Why the arms differ: protection over time and what-if runs. EXPLORATORY (Max, 16 Dec 2026). Design written
 16 Dec 2026 before any of its runs or computations.** Section 3 of free batch 1. Script
 `experiments/step29_free_batch1.py --s3a | --s3b`. No API calls.
@@ -7535,6 +7539,34 @@ Section 3 is not re-graded; the one-fact test (C100) answers which facts Qwen re
   - **Ease:** rules 1, 3 and 5 (+0.064 against +0.111; −0.003 against +0.016; −0.001 against +0.010).
   - **Age band:** rules 1, 3 and 5 (+0.075 against +0.019; +0.012 against 0.000; +0.010 against +0.001).
 - Current action, and the larger effects of rules 2 and 4, come out within about 0.03 of the code.
+
+*Addition, 18 Dec 2026: the S3 row ("S3 is done after its runs"). EXPLORATORY. [Measured facts, except where labelled.]*
+`py -3.14 experiments/step30_free_batch2.py --s3-s3`, output `results/free_batch2/s3_qwen_answers_S3.{log,json}` and
+`predeath_S3.npz`. Same model, 0 requests.
+- *Checks:* the S3 replays (seeds 0–2) reproduce `outputs.npz` bit for bit, and every stored answer was recorded once.
+- **Same caveats:** every input is "not separable" (C95), and the SE is clustered by seed (CR1, 3 clusters: fragile).
+- *Data:* 137,054 pre-death answers (35,491 / 61,690 / 39,873), days 0–28; mean stated caution 0.703; R² 0.797; r(day, %
+  normal) −0.823.
+
+| Input | S3 effect ± clustered SE (\|effect\|/SE) |
+|---|---|
+| current action (precautions / stay home vs normal) | +0.451 ± 0.010 (45.7); levels +0.451 / +0.447 |
+| belief in precautions (0.2–0.8) | +0.221 ± 0.009 (25.8) |
+| % normal (0.23–0.81) | −0.096 ± 0.014 (6.9) |
+| day (2–22) | −0.084 ± 0.017 (4.8) |
+| age band (2–7) | +0.032 ± 0.004 (8.3) |
+| ease of staying home (0.2–1.0) | +0.012 ± 0.001 (9.4) |
+
+| Prediction (Max) | S3 |
+|---|---|
+| Current action and age band are the two largest effects (high) | **Fails:** the top two are current action and belief, as in S1 and S2 |
+| A lower % normal goes with more caution, beyond 2 clustered SE (medium) | **Holds** (−0.096, 6.9 SE), but not separable from day |
+| \|Day effect\| < 10% of the largest (low) | **Fails** (0.084 against 0.045) |
+
+- Current action, belief, age band and ease agree with S1 and S2 within 0.025.
+- The day and % normal effects are both larger than in S1 and S2, and their sum is −0.18, outside the −0.07 to −0.12
+  quoted above. Before a death, day rises while % normal falls (r −0.82), so over the actual days the two effects largely
+  cancel. Their split, and their sum, should not be read.
 
 **C97 — The start-up calculation. EXPLORATORY (Max, 16 Dec 2026). Design written 16 Dec 2026 before any of it was
 computed.** Section 4 of batch 2. `experiments/step30_free_batch2.py --s4`. No API calls; no runs.
@@ -9315,6 +9347,116 @@ Design written 18 Dec 2026, 22:47 (+08:00), before any of it was run or computed
 
 - *Also in batch 7, with no new design:* C96's S3 rows (Part 2) and C91's S1 and S2 comparison figures redrawn with the
   shortened y-label (Part 3). They are added under C96 and C91.
+
+**C111 results. EXPLORATORY. [Measured facts, except where labelled.]** Run 18 Dec 2026, `py -3.14
+experiments/step38_batch7.py --check`, then `--runs` (30 runs, 1.6 min, 8 workers), `--report` and `--info`. 0 requests.
+Output: `results/batch7/c_check.log`, `c_runs.npz`, `c_report.{log,json}`, `c_info.{log,json}`.
+
+*Checks (all passed):*
+- **Split off = stand-in (b):** with one belief level, the code reproduces (b)'s stored S1 runs bit for bit (11 fields and
+  the number of answers drawn, seeds 0–9).
+- C81's S1 rows equal C74's pool file row by row, and the weekly figure shown is 0 exactly on the pool's zero-signal rows.
+- Each cell's belief level equals the number in the prompt, for every distinct prompt of every run.
+- (c)'s S3 runs equal its S1 runs bit for bit in everything except H, deaths and the death signal (seeds 0–9).
+- The protection code reproduces C92's stored values for (b) and arm 2.
+- Settled start: every run starts with 10 infected and 14,990 susceptible people. Caution at seeding is 0.727, and
+  changes by at most 0.0091 between days 53 and 60 (C108's limit 0.01).
+
+*Merges: 8 of 330 cells.* The pool has 1,118,834 answers. The other 322 cells hold 65 or more each (median 2,119).
+
+| current action | age band | belief | own answers | levels used | answers after merging | people with this band and belief | answers drawn, S1 seeds 0–9 |
+|---|---|---|---|---|---|---|---|
+| normal | 9 | 10 | 26 | 9–10 | 369 | 3 | 100 |
+| stay home | 0 | 0 | 26 | 0–1 | 589 | 10 | 79 |
+| stay home | 1 | 0 | 49 | 0–1 | 531 | 14 | 155 |
+| stay home | 2 | 0 | 28 | 0–1 | 434 | 6 | 45 |
+| stay home | 3 | 0 | 33 | 0–1 | 494 | 9 | 114 |
+| stay home | 6 | 0 | 43 | 0–1 | 745 | 10 | 125 |
+| stay home | 7 | 0 | 25 | 0–1 | 1,072 | 8 | 123 |
+| stay home | 9 | 0 | 28 | 0–1 | 1,096 | 3 | 82 |
+
+- The merged cells supplied 823 of 3,194,945 answers drawn (0.03%).
+
+*Measures (mean ± SE). (b) and (c) have the same infections and caution in S3 as in S1, so only their death-dependent rows
+differ there:*
+
+| Measure | (b), S1, 0–9 | (c), S1, 0–9 | (b), S1, 0–2 | (c), S1, 0–2 | arm 2, S1, 0–2 | arm 2, S3, 0–2 |
+|---|---|---|---|---|---|---|
+| mean caution | 0.726 ± 0.000 | 0.724 ± 0.001 | 0.725 ± 0.001 | 0.722 ± 0.001 | 0.761 ± 0.003 | 0.779 ± 0.006 |
+| peak reduction | 0.703 ± 0.006 | 0.695 ± 0.007 | 0.686 ± 0.010 | 0.688 ± 0.003 | 0.849 ± 0.024 | 0.860 ± 0.012 |
+| final S | 0.344 ± 0.003 | 0.346 ± 0.004 | 0.346 ± 0.002 | 0.351 ± 0.005 | 0.493 ± 0.010 | 0.503 ± 0.004 |
+| stretch | ×2.73 ± 0.06 | ×2.71 ± 0.07 | ×2.56 ± 0.04 | ×2.64 ± 0.10 | ×5.18 ± 0.28 | ×4.85 ± 0.30 |
+| E24 28-day | +0.754 ± 0.026 | +0.709 ± 0.030 | +0.794 ± 0.056 | +0.688 ± 0.043 | +0.838 ± 0.048 | +0.709 ± 0.017 |
+| E24 7-day | +0.687 ± 0.024 | +0.528 ± 0.039 | +0.687 ± 0.026 | +0.510 ± 0.052 | +0.728 ± 0.075 | +0.662 ± 0.034 |
+| E26, both signals | PASS 10/10 | PASS 10/10 | PASS 3/3 | PASS 3/3 | PASS 3/3 | PASS 3/3 |
+| protection to the first death | 0.322 ± 0.015 | 0.326 ± 0.014 | 0.307 ± 0.042 | 0.310 ± 0.034 | 0.353 ± 0.043 | 0.371 ± 0.016 |
+| protection to the control's peak | 0.377 ± 0.001 | 0.377 ± 0.001 | 0.379 ± 0.002 | 0.378 ± 0.001 | 0.457 ± 0.016 | 0.453 ± 0.010 |
+| protection, infection days | 0.437 ± 0.000 | 0.437 ± 0.000 | 0.437 ± 0.001 | 0.436 ± 0.000 | 0.476 ± 0.004 | 0.493 ± 0.007 |
+| 1 − m̄ (infection-weighted) | 0.456 ± 0.001 | 0.454 ± 0.001 | 0.456 ± 0.001 | 0.454 ± 0.000 | 0.536 ± 0.006 | 0.539 ± 0.006 |
+
+- S3's own E24, seeds 0–9: (b) +0.723 / +0.682 (28-day / 7-day), (c) +0.746 ± 0.034 / +0.605 ± 0.039. Seeds 0–2: (c)
+  +0.710 / +0.562. (c) passes E26 in S3 too (10/10 under both signals).
+
+*Paired comparisons (mean ± SE, |mean|/SE, grade: **C** clear, **W** weak, **N** no evidence either way):*
+
+| Measure | (c) − (b), S1, n = 10 | arm 2 − (c), S1, n = 3 | arm 2 − (c), S3, n = 3 |
+|---|---|---|---|
+| mean caution | −0.0017 ± 0.0007, 2.58 C | +0.038 ± 0.003, 12.3 C | +0.056 ± 0.006, 8.72 C |
+| peak reduction | −0.008 ± 0.005, 1.45 N | +0.161 ± 0.024, 6.66 C | +0.171 ± 0.016, 11.0 C |
+| final S | +0.002 ± 0.002, 0.76 N | +0.142 ± 0.015, 9.69 C | +0.152 ± 0.007, 22.0 C |
+| stretch | −0.02 ± 0.06, 0.29 N | +2.54 ± 0.35, 7.33 C | +2.21 ± 0.25, 8.67 C |
+| E24 28-day | −0.044 ± 0.034, 1.32 N | +0.150 ± 0.077, 1.94 N | −0.001 ± 0.031, 0.04 N |
+| E24 7-day | −0.160 ± 0.024, 6.53 C | +0.218 ± 0.083, 2.63 W | +0.100 ± 0.057, 1.77 N |
+| protection to the first death | +0.004 ± 0.006, 0.66 N | +0.042 ± 0.015, 2.84 W | +0.040 ± 0.009, 4.42 C |
+| protection to the control's peak | +0.001 ± 0.001, 1.18 N | +0.078 ± 0.015, 5.30 C | +0.075 ± 0.009, 8.38 C |
+| protection, infection days | +0.000 ± 0.001, 0.87 N | +0.040 ± 0.004, 10.8 C | +0.057 ± 0.008, 7.39 C |
+| 1 − m̄ | −0.0011 ± 0.0004, 3.16 C | +0.082 ± 0.006, 13.7 C | +0.085 ± 0.006, 13.3 C |
+
+- In S3, (c) − (b) on E24 (information, n = 10) is +0.023 ± 0.051 (28-day, N) and −0.077 ± 0.043 (7-day, N).
+
+*Settled start (C108's variant B), S1, seeds 0–9, information:*
+
+| | E24 28-day | E24 7-day | E26 (i)/(ii)/(iii)/all, both signals | caution SD |
+|---|---|---|---|---|
+| (c), settled | +0.711 ± 0.025 | +0.555 ± 0.025 | 10/0/10/0, FAIL | 0.0112 ± 0.0003 |
+| (c), as run | +0.709 ± 0.030 | +0.528 ± 0.039 | 10/10/10/10, PASS | 0.0824 ± 0.0015 |
+| (b), settled (C108) | +0.675 ± 0.021 | +0.687 ± 0.028 | 10/0/10/0, FAIL | 0.0085 ± 0.0003 |
+
+| Prediction (Max) | Result |
+|---|---|
+| (c) closes at least half of the peak-reduction gap between (b) and arm 2, in S1 and S3 (low-medium) | **Fails:** 1.5% in S1 and 1.4% in S3 (seeds 0–2). With (b) and (c) on seeds 0–9: −5.4% and −5.0% |
+| (c) passes E26 under both signals (high) | **Holds:** 10/10 under each |
+| (c)'s E24 is at least (b)'s under both signals (medium) | **Fails:** lower under both, +0.709 against +0.754 (28-day, N) and +0.528 against +0.687 (7-day, C) |
+| Under the settled start, (c) fails E26 in at least 6 of 10 runs (medium) | **Holds:** 10 of 10 under each signal, all on (ii) (caution SD) |
+
+*Did the belief split work? Information, added after seeing the result above (`--info`; S1, seeds 0–2; every run's
+infections equal its stored run):*
+
+| | Share careful on day 60, never-ill people, belief 0–2 / 3–4 / 5–6 / 7–8 / 9–10 | Careful on day 90: people careful on day 60 minus the others | Caution on day 7 |
+|---|---|---|---|
+| (b) | 0.744 / 0.750 / 0.747 / 0.747 / 0.751 | +0.017 ± 0.001 | 0.523 ± 0.003 |
+| (c) | 0.518 / 0.679 / 0.769 / 0.855 / 0.913 | +0.089 ± 0.007 | 0.539 ± 0.001 |
+| arm 2 | 0.664 / 0.779 / 0.857 / 0.909 / 0.944 | +0.084 ± 0.004 | 0.617 ± 0.003 |
+
+- **[Fact]** The split works. In (c) the same high-belief people stay careful, about as persistently as in arm 2. In (b) who
+  is careful does not depend on belief.
+
+*Reading:*
+- **[Fact]** Making the same people careful changes the epidemic hardly at all. (c)'s curve is not distinguishable from
+  (b)'s on seeds 0–9, and the gap to arm 2 stays (peak reduction +16 to +17 points, clear in S1 and S3). Candidate reason
+  (ii) is not supported.
+- **[Fact]** Arm 2's extra protection is a matter of level: it is more careful than (c) at every belief level on day 60,
+  and gives 0.46 against 0.38 protection up to the control's peak.
+- **[Fact]** Part of that level is there before any death. On day 7, arm 2's caution is 0.617 against (c)'s 0.539. No one
+  has died yet in any of arm 2's three runs (first deaths on days 9, 37 and 18). A reaction to deaths cannot cause that
+  part.
+- **[Speculation, medium-high]** The pool itself explains that early part. Both stand-ins draw at every moment from all of
+  arm 2's zero-signal answers, and 87% of those were given after the first death, half of the pool on day 288 or later. They
+  are less cautious than the answers given before any death (C97: an asked normal person turns careful with chance 0.348 in
+  the pool against 0.406 before any death; a careful person returns to normal with chance 0.124 against 0.098).
+  - So the gap between arm 2 and either stand-in is not only arm 2's reaction to deaths. Candidate reason (i) is neither
+    confirmed nor measured here.
+- Not explained: why (c)'s 7-day E24 falls below (b)'s in S1.
 
 ## D. Reversals and corrections
 

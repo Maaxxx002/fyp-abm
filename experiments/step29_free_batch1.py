@@ -3,6 +3,8 @@ Free analysis batch 1 (register C90-C93; A86 item 4). EXPLORATORY. NO API CALLS.
 
   --s2-s3 | --s3b-s3 | --s3a-s3   arm 2's S3 additions to C91 and C92 (18 Dec 2026, after all three S3 seeds
                finished): the same code with arm 2's S3 runs included, from the saved runs; own _S3arm2 logs/JSON
+  --s2-labels  C91's S1 and S2 comparison figures redrawn with the shortened y-label (batch 7); nothing else is
+               written
   --s1         C90 thinning check: controls, S1 vs S3, seeds 0-9 (C55's cache; no runs)
   --s2         C91 per-arm figures (cached runs only; arm 2's S3 figures wait for its S3 runs)
   --s3b        C92 3b what-if runs (checks first, then W1 / W2 / stand-in (a) in S2-S3) and their report
@@ -213,7 +215,7 @@ def _csv(path, cols):
             w.writerow([("" if not np.isfinite(cols[c][i]) else f"{cols[c][i]:.6g}") for c in names])
 
 
-def section2(scs=SCS, logname="s2_figures.log"):
+def section2(scs=SCS, logname="s2_figures.log", comparison_only=False):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -221,7 +223,8 @@ def section2(scs=SCS, logname="s2_figures.log"):
     log = Tee(os.path.join(OUT, logname))
     D = Data()
     days = np.arange(600)
-    log("C91 - per-arm figures. " + ("S3 redrawn with arm 2 included, and the S3 comparison figures." if A2S3 else
+    log("C91 - per-arm figures. " + ("S1 and S2 comparison figures only, with the shortened y-label."
+        if comparison_only else "S3 redrawn with arm 2 included, and the S3 comparison figures." if A2S3 else
         "Arm 2's S3 figures and the S3 comparison figures wait for arm 2's S3 runs."))
     written = 0
     for sc in scs:
@@ -243,7 +246,7 @@ def section2(scs=SCS, logname="s2_figures.log"):
         ymax_i = 1.05 * max(d["prevalence"].max() for d in ser.values())
         ymax_s = 1.05 * max(d["awareness_signal"].max() for d in ser.values())
         os.makedirs(os.path.join(FIG, sc), exist_ok=True)
-        for (k, n), d in ser.items():
+        for (k, n), d in ({} if comparison_only else ser).items():
             fig, axs = plt.subplots(3, 1, figsize=(9, 7.2), dpi=150, sharex=True,
                                     gridspec_kw=dict(height_ratios=[1, 1, 1], hspace=0.14))
             col, lw, al = COLOUR[k], (1.6 if n == 3 else 1.1), (0.9 if n == 3 else 0.55)
@@ -564,6 +567,10 @@ def s3_figures():
     section2(("S3",), "s2_figures_S3arm2.log")
 
 
+def comparison_labels():
+    section2(("S1", "S2"), "s2_figures_labels.log", comparison_only=True)
+
+
 def s3_whatif():
     global A2S3
     A2S3 = True
@@ -767,6 +774,7 @@ if __name__ == "__main__":
     mp.freeze_support()
     os.makedirs(OUT, exist_ok=True)
     for flag, fn in (("--s2-s3", s3_figures), ("--s3b-s3", s3_whatif), ("--s3a-s3", s3_protection),
+                     ("--s2-labels", comparison_labels),
                      ("--s1", section1), ("--s2", section2), ("--s3b", section3b), ("--s3a", section3a), ("--s4-timing", s4_timing),
                      ("--s4", section4), ("--s4-report", report4)):
         if flag in sys.argv:

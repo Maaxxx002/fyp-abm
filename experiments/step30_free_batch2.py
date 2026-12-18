@@ -6,10 +6,12 @@ Free analysis batch 2 (register C94-C98): why caution rises before any death. EX
   --s2   C95 method check: replay arm 2's S1 runs (seeds 0-2, bit-for-bit check), keep the pre-death answers,
          evaluate the five rules and arm 1 on them, fit the model, apply the pass rule
   --s3   C96 the same model on arm 2's pre-death answers, S1 and S2 (S2 replayed the same way); SE clustered by seed
+  --s3-s3  C96's S3 rows (batch 7, 18 Dec 2026, after arm 2's S3 runs finished): the same code on S3, own files
+           (s3_qwen_answers_S3.*, predeath_S3.npz)
   --s4   C97 the start-up calculation (stand-in (b) check, then arm 2)
   --s5   C98 overshoot (arm 1 vs W1) and C93's shape measures by p
 
-Never opens results/arm2/S3_N15000_seed*. Nothing the arm-2 runner uses is edited; step18/step22 are imported
+Only --s3-s3 opens results/arm2/S3_N15000_seed*. Nothing the arm-2 runner uses is edited; step18/step22 are imported
 unchanged. Pools use at most 8 processes.
 
 Usage:  py -3.14 experiments/step30_free_batch2.py --s1 | --s2 | --s3 | --s4 | --s5
@@ -134,7 +136,7 @@ def _replay(task):
     from population import build_population
     from shared_world import run_shared_world
     sc, seed = task
-    assert sc in ("S1", "S2")
+    assert sc in ("S1", "S2", "S3")
 
     class Rec(s18.Arm2LLM):
         def fetch(self, missing):
@@ -420,15 +422,15 @@ def section2():
               default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
 
 
-def section3():
-    log = Tee(os.path.join(OUT, "s3_qwen_answers.log"))
+def section3(scs=("S1", "S2"), name="s3_qwen_answers"):
+    log = Tee(os.path.join(OUT, f"{name}.log"))
     s2 = json.load(open(os.path.join(OUT, "s2_method_check.json")))
     ns = set(s2["not_separable"])
     log("C96 - the C95 model on arm 2's stored pre-death answers (one row per stored answer). SE clustered by seed "
-        "(CR1, 3 clusters: FRAGILE). S3 after its runs.")
+        "(CR1, 3 clusters: FRAGILE)." + (" S3 after its runs." if "S3" not in scs else ""))
     log(f"inputs C95 found mixed up, reported as 'not separable': {[LABEL[v] for v in sorted(ns)] or 'none'}")
     out = {}
-    for sc in ("S1", "S2"):
+    for sc in scs:
         D = situations(sc, log)
         m = np.ones(len(D["day"]), bool)
         r = fit(D, D["caution"], m, cluster=D["seed"])
@@ -454,7 +456,7 @@ def section3():
         log(f"  PREDICTION 3 (|day effect| < 10% of the largest): {abs(E['day'][0]):.4f} vs {0.1 * big:.4f} -> "
             f"{'HOLDS' if p3 else 'FAILS'}{' [not separable per C95]' if 'day' in ns else ''}")
         out[sc] = dict(model=r, order=order, p1=p1, p2=bool(p2), p3=bool(p3))
-    json.dump(out, open(os.path.join(OUT, "s3_qwen_answers.json"), "w"), indent=1,
+    json.dump(out, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1,
               default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
 
 
@@ -567,7 +569,7 @@ def section5():
 if __name__ == "__main__":
     mp.freeze_support()
     os.makedirs(OUT, exist_ok=True)
-    for flag, fn in (("--s1", section1), ("--s2", section2), ("--s3", section3), ("--s4", section4),
+    for flag, fn in (("--s3-s3", lambda: section3(("S3",), "s3_qwen_answers_S3")), ("--s1", section1), ("--s2", section2), ("--s3", section3), ("--s4", section4),
                      ("--s5", section5)):
         if flag in sys.argv:
             fn()
