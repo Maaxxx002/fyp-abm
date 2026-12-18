@@ -6438,6 +6438,31 @@ blinding kept as for seed 0). [Measured facts.]*
   - **S3 so far (seeds 0–1):** 1,264,211 requests, $67.81, 36.65 h. The pooled ratio of real to estimated requests
     is × 0.913.
 
+*Operational note, 18 Dec 2026, seed 2 (Max reported the completion; figures from the ledger and the console log only;
+blinding kept as for seeds 0 and 1). [Measured facts.]*
+- **Seed 2: COMPLETE.** `--run --scenario S3 --n 15000 --seed 2 --cap 1500000`, one session, first request 17 Dec
+  2026 23:17:58, last reply 18 Dec 15:04:40 (+08:00). Console: "COMPLETE; requests in ledger 524477 (+524477 this
+  session); answers stored 524477; wall 56802s".
+  - **Requests: 524,477 in the ledger (cap 1,500,000), 524,477 answers stored. No gap.** No key has two ledger
+    lines; every request id has a recorded response; every answer key starts `S3|15000|2|` (A80).
+  - **Replies:** all valid at the first attempt (A64); invalid replies 0; A61 retries 0; **fallbacks 0** (summed over
+    the console's 306 day lines); **HTTP errors 0**; finish "stop" on all; reasoning text 0 characters; model served
+    "qwen3.8-flash"; cached input tokens 0.
+  - **Cost (pay-as-you-go equivalent):** 165,443,843 input and 7,031,907 output tokens (315.45 and 13.41 per reply) =
+    **$28.12** at $0.15 / $0.47 per M (C57), $21.38 at $0.113 / $0.382 per M.
+  - **Time: 56,802 s (15.78 h)**, 9.23 requests per second.
+  - **Against this entry's estimate:** requests 524,477 against 617,084 (× 0.850); cost $28.12 against $33.11; time
+    15.8 h against 18.2 h.
+
+| S3 (operational totals) | requests | estimate | ratio | $0.15 / $0.47 | $0.113 / $0.382 | wall time |
+|---|---|---|---|---|---|---|
+| seed 0 | 747,955 | 612,747 | 1.221 | $40.12 | $30.50 | 21.60 h |
+| seed 1 | 516,256 | 772,318 | 0.668 | $27.69 | $21.05 | 15.05 h |
+| seed 2 | 524,477 | 617,084 | 0.850 | $28.12 | $21.38 | 15.78 h |
+| **S3** | **1,788,688** | 2,002,149 | **0.893** | **$95.93** | **$72.93** | **52.43 h** |
+
+- **The S3 blinding ends when this note is pushed (Max, 18 Dec 2026).** No S3 arm-2 result was opened before it.
+
 **C89 — Arm 2, S3: PRE-REGISTERED analysis (Max, 16 Dec 2026). PRE-REGISTRATION, written 16 Dec 2026 while S3
 seed 0 was running. Seen so far: request counts and console progress lines only; no S3 result of arm 2 or of an S3
 stand-in had been computed or read.** No API calls. Claude Code has not opened anything under
