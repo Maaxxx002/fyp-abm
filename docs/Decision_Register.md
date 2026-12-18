@@ -100,6 +100,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A84 | **E24 and E26 are reported under both the 28-day and the 7-day death signal, side by side, with neither as the main one.** The report says that the 28-day version was defined first (E24 as implemented in C39; E26, C46/C50), when agents read a 28-day signal (A8), and that the 7-day version matches what agents read now (A71). Where a verdict or grade differs between the two (C87: rule 1's E26 in S3; 10 of the 30 E24 grades; the sign of arm 2 − rule 3 in S2), the difference is reported as a finding about the measure itself | [Decision, Max, 13 Dec 2026] Evidence C87. Recorded 13 Dec 2026 |
 | A85 | **Arm 2 runs in S3, seeds 0–2, as originally planned. This reverses C75's cost-based drop of S3** (C75 ran arm 2 in S1 and S2 only, following Scenario_Spec §3's pre-stated choice of S3 as the scenario to drop). Setup as S2's (C75), with R0 = 3 and T_H = 28 (Scenario_Spec §3); runner change, tests, estimate and caps in C88. **Budget:** the professor checked the lab key's balance; no specific budget is set, the instruction is to finish S3 | [Decision, supervisor, 14 Dec 2026; reported by Max 15 Dec 2026. Budget: Max, 16 Dec 2026] Recorded 16 Dec 2026 |
 | A86 | **Further analyses, plans only. Each design gets its own register entry before it runs:** (1) a one-input-at-a-time test of Qwen's answers: change prompt inputs one at a time and read the answers, with arms 1 and 3 on the same situations (finishes A75 item 2); (2) a separate stated-reasons test on fixed situations, **not** a re-run of arm 2; (3) qwen3.8-max vs qwen3.8-flash on about 1,000 real situations taken from the arm-2 runs; (4) no-API analyses: why caution rises before any death, why the arms differ, a re-decide-rate sweep with arm 3 and stand-in (b) (the E2 sweep of A41), and per-arm time-series figures; (5) the report states that deaths-only perception is a design-level limitation and that flash was chosen for cost. **Not chosen:** small max/flash runs, and the Beta-shape sweep | [Decision, Max, 16 Dec 2026] [Note, Claude Code] E2 as updated by A41 says the sweep runs with arm 3 and "NOT with a stand-in rule"; item (4) adds stand-in (b), C74's matched resampling of arm 2's answers. Left for (4)'s design entry |
+| A87 | **No settled-start run of arm 2** (C108's variant B). The stricter check would be E26 after the start-up ramp is removed. Arm 2's reaction to deaths is measured directly at the answer level instead: C89 Part D, C100 and C107 | [Decision, Max, 18 Dec 2026] Reason: Qwen's caution also drifts with the day number, so even after a settled start a pass or fail could not be put down to deaths. Evidence: C100 (the day alone moves flash's caution by 0.105–0.188, beyond 2 SE in all four base prompts); C96 (a day effect of −0.05 to −0.08 before any death, not separable from % normal) |
 
 ## B. Sources — extraction status
 
@@ -4590,6 +4591,27 @@ and data in `results/arm2/noreaction/` (`pool.log`, `sim.log`, `score.log`, `poo
   only, which are somewhat less cautious (mean caution 0.705–0.725 against arm 2's 0.761).
 
 
+*Caveat, 18 Dec 2026 (Max; the text above is unchanged): comparing arm 2's outcomes with these stand-ins mixes two things.*
+- **[Measured] The zero-death pool is mostly late answers.** 978,100 of its 1,118,834 answers (87%) were given after the
+  run's first death. Half of the whole pool was given on day 288 or later (median day of the after-first-death answers:
+  305).
+- **[Measured] Those answers are less cautious than the ones given before any death:**
+
+| Answers | Asked normal person turns careful | Asked careful person returns to normal |
+|---|---|---|
+| before any death (C97) | 0.406 | 0.098 |
+| whole pool (C97) | 0.348 | 0.124 |
+| pool, after the first death | 0.337 | 0.127 |
+
+- **[Measured] Arm 2 is ahead before any death.** On day 7 in S1 (seeds 0–2), before the first death in all three of its
+  runs, its caution is 0.617, against 0.539 for stand-in (c) and 0.523 for stand-in (b) (C111).
+- **[Decision (Max)]** So outcome comparisons between arm 2 and stand-ins (b) and (c) mix any reaction to deaths with this
+  timing mismatch: peak reduction, final S, protection, and the last step of C92's 3b. They are **not read as evidence of a
+  reaction to deaths.**
+- **The E24 and E26 placebo results are unaffected:** the stand-ins are still rules with no reaction to deaths.
+- [Note, Claude Code] Stand-in (a)'s mix is the mean of the same pool, so the same caveat applies to its outcome
+  comparisons with arm 2.
+
 **C75 — Arm 2 runs in S1 and S2 only, 3 runs each; S3 is not run for arm 2. [Decision, Max, 7 Dec
 2026.]**
 *Note 16 Dec 2026 (the text below is unchanged):* the S3 drop is **reversed by A85** (supervisor, 14 Dec 2026):
@@ -6787,6 +6809,12 @@ evidence either way):*
   deaths, but slightly, on a level of about 0.72 that needs no deaths. Its E24 and E26 do not separate it from a
   stand-in that ignores deaths.
 
+*Caveat, 18 Dec 2026 (Max; the text above is unchanged), on Part C:* stand-in (b)'s pool is mostly late, less cautious
+answers, and arm 2 is ahead of it before any death (full caveat with numbers at the end of C74). Part C's clear differences
+in peak reduction (+0.174) and final S (+0.157) mix any reaction to deaths with that timing mismatch, and are **not read as
+evidence of a reaction to deaths.** Part C's E24 rows and stand-in (b)'s E26 are unaffected. Part D does not use the
+stand-in.
+
 **C90 — Thinning check: when do deaths come in S3 against S1? EXPLORATORY (Max, 16 Dec 2026; follow-up to C89's
 results, part 1). Design written 16 Dec 2026 before anything in it was computed.** Free analysis batch 1 (A86 item
 4), section 1. Script `experiments/step29_free_batch1.py --s1`. No API calls; no runs; nothing under
@@ -7160,6 +7188,11 @@ information, arm 2 on 0–2):**
 - The gap is wider than in S1 (42.7 points) because arm 1 does worse in S3 (23.1% against 42.2%), not because arm 2 does
   better (86.0% against 84.9%). The extra falls mostly in "starting early" (+28.8 against +11.1 points).
 - As before, the steps depend on the order chosen.
+
+*Caveat, 18 Dec 2026 (Max; the text above is unchanged), on 3b:* the last step, (b) → arm 2 ("the rest": 16.3 points in S1,
+0.7 in S2, 17.4 in S3, seeds 0–2), mixes any reaction to deaths with the timing mismatch in stand-in (b)'s pool (full caveat
+with numbers at the end of C74). It is **not read as evidence of a reaction to deaths.** The same holds for 3a's protection of
+arm 2 against the stand-ins.
 
 **C93 — Re-decide-rate test (A41's E2) with arm 3, plus a placebo check of the measures. EXPLORATORY (Max, 16 Dec
 2026). Design written 16 Dec 2026 before any of its runs.** Section 4 of free batch 1. Script
@@ -9457,6 +9490,11 @@ infections equal its stored run):*
   - So the gap between arm 2 and either stand-in is not only arm 2's reaction to deaths. Candidate reason (i) is neither
     confirmed nor measured here.
 - Not explained: why (c)'s 7-day E24 falls below (b)'s in S1.
+
+*Caveat, 18 Dec 2026 (Max; the text above is unchanged):* stand-in (c) draws from the same zero-death pool as (b), so the
+caveat at the end of C74 applies. The differences between arm 2 and (c) in peak reduction, final S and protection mix any
+reaction to deaths with the pool's timing mismatch, and are **not read as evidence of a reaction to deaths.** The E24 and E26
+results are unaffected. So is (c) − (b), because both draw from the same pool.
 
 ## D. Reversals and corrections
 
