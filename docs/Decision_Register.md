@@ -5119,6 +5119,31 @@ compares arm 2 with stand-in (b), which draws from C74's zero-death pool, so the
 D compares the change from S1 to S2, and both scenarios use the same pool, so the mismatch may partly cancel. This has not
 been checked.
 
+*Note 19 Dec 2026 (Max; the text above is unchanged): arm 2's S2 stretch is TRUNCATED under A35.*
+- **Rule (A35):** stretch (T10–90) is valid for a config only if every run has E + I = 0 by day 600. Otherwise the config is
+  flagged TRUNCATED and its stretch is not reported as a duration.
+- **Arm 2, S2, seeds 0–2:** seed 1 still has 1 infectious person at the end of day 599, the last day of the run. So:
+  - arm 2's S2 stretch (×4.60) is **TRUNCATED**;
+  - seed 1's ×10.17 is a lower bound. [Measured] This holds unless more than 7,000 further people were infected after day
+    600, about three times the 2,280 infected in the whole run; the early end of the T10–90 window would then move later too;
+  - arm 2's 1st place in Part D's S2 stretch ranking, and Part C's stretch row, must be read with that flag.
+- **Other configs whose stretch is reported in C66–C111 (Claude Code, checked from the stored E and I of every run):** 98
+  distinct configs, 959 runs, arm 2's S2 included. Besides arm 2's S2, **five more are TRUNCATED:**
+
+| Config | Where its stretch is reported | Stretch (mean per-run, seeds 0–9) | Runs with E + I > 0 at the end of day 599 |
+|---|---|---|---|
+| stand-in (a), S2 | C92 3b table | ×3.93 | seed 2 (4 people) |
+| stand-in (b), S2 | C92 3b table | ×4.06 | seed 7 (5 people) |
+| W2, S2 | C92 3b table | ×3.37 | seed 2 (1 person) |
+| rule 2, S3, p = 0.2 | C93, log table and the rules' order | ×10.55 | seeds 5 and 7 (3 and 7 people) |
+| rule 2, S3, p = 0.5 | C93, log table and the rules' order | ×8.51 | seed 6 (10 people) |
+
+  - Arm 2's S2 runs appear again in C92's table (×4.62, the mean of per-run ratios), so the flag applies there too.
+  - Every other config has E + I = 0 at the end of day 599 in every run: arm 1 and the controls (S1–S3), rules 1–5 at p = 0.3
+    (S1–S3), the other p values of C93, arm 2 in S1 and S3, W1, W2 in S1 and S3, stand-ins (a) and (b) in S1 and S3, and
+    stand-in (c) in S1 and S3.
+- Peak reduction, final S, E24 and E26 do not use T10–90, so this flag does not apply to them.
+
 **C82 — Why did arm 1's mean caution rise from S1 to S2, and does the same explain arm 2's? EXPLORATORY,
 NOT PRE-REGISTERED.** Asked by Max on 10 Dec 2026, after C81's results were seen. The hypotheses and
 definitions below were written into this entry before anything in it was computed (written 10 Dec 2026, 21:54 (+08:00); the
