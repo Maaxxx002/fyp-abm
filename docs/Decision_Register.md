@@ -9264,6 +9264,58 @@ Output: `results/ratefix/` (`check.log`, `design.json`, `<model>/answers.jsonl`,
 time typed before it had passed. The entries were committed at 23:22:43 (+08:00) (commit 4b88bbc); Test 1 started
 after that, at about 23:27.
 
+**C111 — Stand-in (c): a belief-matched placebo. EXPLORATORY, decided after seeing C89's results (Max, 18 Dec 2026).
+Design written 18 Dec 2026, 22:47 (+08:00), before any of it was run or computed.** Batch 7, Part 1.
+`experiments/step38_batch7.py --c`. **No API calls.**
+- *Why (Max):* in S1 and S3 arm 2 flattens the epidemic far more than stand-in (b) (S3, C89 Part C: +17.4 points of
+  peak reduction, +0.157 final S), although E24 does not separate the two. Two candidate reasons:
+  - (i) arm 2's small reaction to deaths (C89 Part D: +0.0118 per weekly death) comes when many people are infectious;
+  - (ii) in arm 2 the same high-belief people stay careful, while stand-in (b) resamples by current action and age band
+    only, so who is careful reshuffles over time.
+  - Stand-in (c) keeps (ii) and still has no reaction to deaths.
+- *Design (Max):*
+  - **Built exactly as stand-in (b)** (C74/C76): C74's pool of arm 2's S1 answers given at a zero 7-day death figure,
+    seeds 0–2, and arm 2's own decision code. The only change is the cells: current action × age band × shown belief
+    level (0–10), 330 cells instead of 30.
+  - **Cell-size rule, fixed now:** a cell with fewer than 50 answers is merged with the nearest belief level(s) in the
+    same action × age band until it has at least 50. Every merge is reported.
+  - **Runs:** S1, seeds 0–9.
+  - **Measures, as for stand-in (b) (C74, C87, C89):** mean caution; peak reduction and final S against the control;
+    stretch; E24 and E26 under both signals; C92's protection over time; C99's infectious-weighted protection.
+  - **Comparisons (C70 grading):** (c) − (b), seeds 0–9, paired; arm 2 − (c) in S1 and in S3, seeds 0–2, paired.
+  - **Information:** (c) under C108's settled start (variant B), S1, seeds 0–9: E24, E26 and caution SD.
+- *Check (Max; Part 1 stops if it fails):* with the belief split switched off, the code reproduces stand-in (b)'s stored
+  S1 runs (`results/arm2/noreaction/runs.npz`, seeds 0–9) bit for bit in every stored field.
+- *Where the design leaves a detail open (Claude Code, fixed now):*
+  - **Random stream:** (run seed, 74), as stand-in (b)'s. The check needs it. The same seed picks different answers once
+    the cells differ.
+  - **Shown belief** is the whole number in the prompt, half-up of 10 × response efficacy. For the pool it is read from
+    each answer's prompt text: `results/arm2/answers_table.npz` (C81), whose S1 rows must equal C74's pool file row by
+    row (day, zero signal, action, age band, the three shares). If they do not, Part 1 stops.
+  - **Merging:** the small cell adds the levels one step away on both sides, then two steps, and so on, until it has at
+    least 50 answers, and draws uniformly from them all. A neighbour with 50 or more keeps its own cell, so a merge
+    never blurs a large cell. Each merge is listed with the number of people in the population who could use it and the
+    answers drawn from it.
+  - **S3 runs.** Max's design checks on seed 0 that (c)'s S3 run equals its S1 run in infections and caution, then uses
+    the S1 runs for the S3 comparisons. That covers caution, peak reduction, final S, stretch and protection. E24, E26
+    and the window "before the first death" need S3's own deaths, so (c) is run in S3 on seeds 0–9 and the identity is
+    checked on all ten. If it fails, the S3 comparisons stop.
+  - **Code for the measures:** C87's and C108's for E24 and E26, C66's for the rest, C92's three windows, C99's 1 − m̄.
+    Stand-in (b)'s and arm 2's values are the stored ones of C92 and C99, or are recomputed from their stored runs.
+  - **Grading:** within 2 SE no evidence either way; beyond 2 SE weak; beyond t(0.975, n − 1) clear (4.30 at n = 3, 2.26
+    at n = 10). SE = SD/√n of the paired differences.
+- *Predictions [Speculation] (Max), with readings fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| (c) closes at least half of the peak-reduction gap between (b) and arm 2, in S1 and in S3 | low-medium | [mean (c) − mean (b)] / [mean arm 2 − mean (b)] ≥ 0.5 on seeds 0–2, in both scenarios. Seeds 0–9 for (b) and (c), with arm 2 on 0–2, as information |
+| (c) passes E26 under both signals | high | S1, seeds 0–9: more than half the runs meet (i)–(iii), under each signal. S3 as information |
+| (c)'s E24 is at least as high as (b)'s under both signals | medium | S1, seeds 0–9: mean E24 of (c) ≥ mean E24 of (b), under each signal. S3 as information |
+| Under the settled start, (c) fails E26 in at least 6 of 10 runs | medium | S1, seeds 0–9, read under each signal separately and reported for both, as C108 did |
+
+- *Also in batch 7, with no new design:* C96's S3 rows (Part 2) and C91's S1 and S2 comparison figures redrawn with the
+  shortened y-label (Part 3). They are added under C96 and C91.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
