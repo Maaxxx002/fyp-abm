@@ -23,6 +23,8 @@ Usage:  py -3.14 experiments/step23_arm2_s2.py --answers   (replay the six runs;
         py -3.14 experiments/step23_arm2_s2.py --score     (B-E; prints; results/arm2/step23_scores.json)
         py -3.14 experiments/step23_arm2_s2.py --figures   (F)
 Stand-in (b) in S2 first: py -3.14 experiments/step22_noreaction.py --sim --scenario S2
+S3 (C89): experiments/step28_s3_arm2.py calls _replay, parts_bcd and figures with the scenario S3 (plumbing only;
+the defaults are S2, as before).
 """
 import hashlib
 import json
@@ -111,7 +113,7 @@ def _replay(sc, seed):
     store = s22._ReadOnlyStore(os.path.join(d, "answers.jsonl"))
     pop = build_population(N=s19.N, seed=0)
     dec = _Recorder(s22._NoModel(), store, pop, f"{sc}|{s19.N}|{seed}", log=lambda *a: None)
-    dec.chunks, dec.scen, dec.seed = [], 0 if sc == "S1" else 1, seed
+    dec.chunks, dec.scen, dec.seed = [], {"S1": 0, "S2": 1, "S3": 2}[sc], seed
     o = run_shared_world(N=s19.N, seed=seed, decision=dec, days=s18.DAYS, f_D=pop.vulnerability, window=7,
                          detection_rate=0.7, redecide_prob=s18.P_REDECIDE, stop_deciding_when_no_infection=True,
                          **s18.SCENARIOS[sc])
@@ -169,11 +171,11 @@ def grade(t, t2):
 
 # ------------------------------------------------------------------ B-D
 
-def parts_bcd(out):
+def parts_bcd(out, sc="S2"):
     from scipy import stats
     t2 = stats.t.ppf(0.975, 2)
-    s21.SC = "S2"
-    get = s21.make_get("S2")
+    s21.SC = sc
+    get = s21.make_get(sc)
     s21.part_b(get, out)
     s21.part_c(get, out)
     print("\nPART C graded by C76's rule (beyond 2 SE weak, beyond 4.30 SE clear, within 2 SE no evidence either way):")
@@ -325,8 +327,8 @@ def score():
     print(f"\nwritten {os.path.relpath(OUT_JSON, ROOT)}")
 
 
-def figures():
-    s21.SC = "S2"
+def figures(sc="S2"):
+    s21.SC = sc
     s21.figures()
 
 

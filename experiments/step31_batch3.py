@@ -6,8 +6,10 @@ Batch 3, Part A (register C96 note, C99). EXPLORATORY. NO API CALLS.
   --a2   C99 infectious-weighted protection and the final-size check: re-runs (arm 1, control, W1, W2, stand-ins (a)
          and (b): S1-S3, seeds 0-9) and arm-2 replays (S1, S2, seeds 0-2; 0 requests), each checked bit for bit
          against its stored series
+  --a2-s3  C99 for arm 2 in S3 (18 Dec 2026, after all three S3 seeds finished): the three replays (0 requests), same
+         code; the other arms' rows are those of --a2 (a2_final_size.json)
 
-Never opens results/arm2/S3_N15000_seed*. Nothing the arm-2 runner uses is edited; step18/step22/step29 are imported
+Only --a2-s3 opens results/arm2/S3_N15000_seed*. Nothing the arm-2 runner uses is edited; step18/step22/step29 are imported
 unchanged. Pools use at most 8 processes.
 
 Usage:  py -3.14 experiments/step31_batch3.py --a1 | --a2
@@ -158,7 +160,7 @@ def _replay(task):
     from population import build_population
     from shared_world import run_shared_world
     sc, seed = task
-    assert sc in ("S1", "S2")
+    assert sc in SCS
 
     class Rec(s18.Arm2LLM):
         def fetch(self, missing):
@@ -264,11 +266,49 @@ def section_a2():
     json.dump(out, open(os.path.join(OUT, "a2_final_size.json"), "w"), indent=1)
 
 
+def section_a2_s3():
+    """C99's arm-2 rows in S3: the same replay, m(t), S_inf and table as section_a2."""
+    log = Tee(os.path.join(OUT, "a2_final_size_S3arm2.log"))
+    log("C99, arm 2 in S3 (seeds 0-2): replays from stored answers, 0 requests.")
+    t0 = time.time()
+    with mp.Pool(3) as p:
+        got = p.map(_replay, [("S3", s) for s in SEEDS3], chunksize=1)
+    ok = all(same for _, same, _ in got)
+    log(f"CHECK arm-2 replays reproduce outputs.npz bit for bit: {ok} { {t: s for t, s, _ in got} } "
+        f"({time.time() - t0:.0f} s)")
+    if not ok:
+        log("STOP (C99): a replay is not bit-identical.")
+        sys.exit(1)
+    rows = []
+    for (_, sc, s), _, r in got:
+        si = s_inf(s19.SCEN[sc]["R0"], r["mbar"])
+        rows.append(dict(seed=s, prot=1 - r["mbar"], mbar=r["mbar"], s_inf=si, final_S=r["final_S"],
+                         diff=si - r["final_S"], peak_I=float(np.max(r["prevalence"]))))
+        x = rows[-1]
+        log(f"  seed {s}: 1 - m_bar {x['prot']:.4f} | R0 x m_bar {s19.SCEN[sc]['R0'] * x['mbar']:.3f} | S_inf "
+            f"{si:.4f} | final S {x['final_S']:.4f} | diff {x['diff']:+.4f} | peak I {x['peak_I']:.0f}")
+    P, SI, FS, DF = (ms([x[c] for x in rows]) for c in ("prot", "s_inf", "final_S", "diff"))
+    big = max(rows, key=lambda x: abs(x["diff"]))
+    nin = sum(abs(x["diff"]) <= TOL for x in rows)
+    log(f"| S3 | arm 2 | {P[0]:.4f} ± {P[1]:.4f} | {SI[0]:.4f} ± {SI[1]:.4f} | {FS[0]:.4f} ± {FS[1]:.4f} "
+        f"| {DF[0]:+.4f} ± {DF[1]:.4f} | {big['diff']:+.4f} (seed {big['seed']}) | {nin}/{len(rows)} |")
+    old = json.load(open(os.path.join(OUT, "a2_final_size.json")))
+    allw = [x["diff"] for key, rr in old.items() if not key.endswith("|ctrl") for x in rr] + [x["diff"] for x in rows]
+    s3 = [x["diff"] for key, rr in old.items() if key.startswith("S3|") and not key.endswith("|ctrl") for x in rr] \
+        + [x["diff"] for x in rows]
+    log(f"prediction 1 (|S_inf - final S| <= 0.02 in every run) with arm 2's S3 runs added: "
+        f"{sum(abs(d) <= TOL for d in allw)}/{len(allw)} arm runs; S3 {sum(abs(d) <= TOL for d in s3)}/{len(s3)}, "
+        f"largest miss {max(abs(d) for d in s3):.4f}")
+    json.dump({"S3|arm2": rows}, open(os.path.join(OUT, "a2_final_size_S3arm2.json"), "w"), indent=1)
+
+
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     if arg == "--a1":
         section_a1()
     elif arg == "--a2":
         section_a2()
+    elif arg == "--a2-s3":
+        section_a2_s3()
     else:
         print(__doc__)

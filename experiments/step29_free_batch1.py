@@ -1,6 +1,8 @@
 """
 Free analysis batch 1 (register C90-C93; A86 item 4). EXPLORATORY. NO API CALLS.
 
+  --s2-s3 | --s3b-s3 | --s3a-s3   arm 2's S3 additions to C91 and C92 (18 Dec 2026, after all three S3 seeds
+               finished): the same code with arm 2's S3 runs included, from the saved runs; own _S3arm2 logs/JSON
   --s1         C90 thinning check: controls, S1 vs S3, seeds 0-9 (C55's cache; no runs)
   --s2         C91 per-arm figures (cached runs only; arm 2's S3 figures wait for its S3 runs)
   --s3b        C92 3b what-if runs (checks first, then W1 / W2 / stand-in (a) in S2-S3) and their report
@@ -9,8 +11,8 @@ Free analysis batch 1 (register C90-C93; A86 item 4). EXPLORATORY. NO API CALLS.
   --s4         C93 re-decide-rate runs (resumable) and their report
   --s4-report  C93 report only, from the saved runs
 
-Never opens results/arm2/S3_N15000_seed*: arm 2 is read only for S1 and S2 (step21.make_get), and any request
-for arm 2 in S3 raises. Nothing the arm-2 runner uses is edited; step18/step22's classes are imported unchanged.
+Arm 2's S3 runs (results/arm2/S3_N15000_seed*) are opened only by the -s3 modes; without them any request for arm 2
+in S3 raises. Nothing the arm-2 runner uses is edited; step18/step22's classes are imported unchanged.
 Pools use at most WORKERS processes (6-core / 12-thread PC; at least 2 cores left for arm 2's S3 run).
 
 Usage:  py -3.14 experiments/step29_free_batch1.py --s1 | --s2 | --s3b | --s3a | --s4-timing | --s4
@@ -47,6 +49,7 @@ CMP_FIELDS = ("incidence", "prevalence", "exposed", "S", "awareness_signal", "re
 NAME = {"ctrl": "control", "arm1": "arm 1", "arm2": "arm 2", **{f"q{k}": f"rule {k}" for k in s19.RULES},
         "na": "stand-in (a)", "nb": "stand-in (b)", "W1": "W1", "W2": "W2"}
 _G = {}
+A2S3 = False                                      # True only in the -s3 modes (arm 2's S3 runs finished 18 Dec 2026)
 
 
 class Tee:
@@ -95,7 +98,7 @@ class Data:
         if kind.startswith("q"):
             return np.array([self.q[f"{kind}|{sc}|{s}#{f}"] for s in seeds])
         if kind == "arm2":
-            if sc not in ("S1", "S2"):
+            if sc not in ("S1", "S2") and not A2S3:
                 raise RuntimeError("arm 2's S3 runs are not opened until all three S3 seeds have finished")
             if sc not in self.a2:
                 import step21_arm2_s1 as s21
@@ -210,18 +213,19 @@ def _csv(path, cols):
             w.writerow([("" if not np.isfinite(cols[c][i]) else f"{cols[c][i]:.6g}") for c in names])
 
 
-def section2():
+def section2(scs=SCS, logname="s2_figures.log"):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import step26_methods as m26
-    log = Tee(os.path.join(OUT, "s2_figures.log"))
+    log = Tee(os.path.join(OUT, logname))
     D = Data()
     days = np.arange(600)
-    log("C91 - per-arm figures. Arm 2's S3 figures and the S3 comparison figures wait for arm 2's S3 runs.")
+    log("C91 - per-arm figures. " + ("S3 redrawn with arm 2 included, and the S3 comparison figures." if A2S3 else
+        "Arm 2's S3 figures and the S3 comparison figures wait for arm 2's S3 runs."))
     written = 0
-    for sc in SCS:
-        kinds = [k for k in ORDER2 if not (k == "arm2" and sc == "S3")]
+    for sc in scs:
+        kinds = [k for k in ORDER2 if not (k == "arm2" and sc == "S3" and not A2S3)]
         seedsets = {k: ([SEEDS3] if k == "arm2" else [SEEDS3, SEEDS10]) for k in kinds}
         ser = {(k, len(sd)): {f: D.get(k, f, sc, sd) for f in ("prevalence", "caution", "awareness_signal", "deaths",
                                                                  "exposed") + (("stay_share",) if k in STAY_KINDS else ())}
@@ -278,7 +282,7 @@ def section2():
             plt.close(fig)
             _csv(stem + ".csv", cols)
             written += 1
-        if sc == "S3":
+        if sc == "S3" and not A2S3:
             continue                                                   # the comparison figures include arm 2
         for xmax in (600, 120):
             fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 6.4), dpi=150, sharex=True,
@@ -295,7 +299,7 @@ def section2():
             a1.set_ylim(0, 1)
             a2.set_ylim(0, None)
             a1.set_ylabel("Share of never-ill people being careful\n(mean of seeds 0-2)", color=INK2, fontsize=9)
-            a2.set_ylabel("Reported deaths per day,\n7-day average (mean of seeds 0-2)", color=INK2, fontsize=9)
+            a2.set_ylabel("Reported deaths per day\n(7-day average)", color=INK2, fontsize=9)
             a2.set_xlabel("Day", color=INK2, fontsize=9)
             for ax in (a1, a2):
                 _style(ax, xmax)
@@ -410,7 +414,7 @@ def report3b(log):
         log(f"=== {sc}")
         for k in kinds:
             for seeds in ([SEEDS3] if k == "arm2" else [SEEDS3, SEEDS10]):
-                if k == "arm2" and sc == "S3":
+                if k == "arm2" and sc == "S3" and not A2S3:
                     continue
                 pr = per_run(D, k, sc, seeds)
                 PR[(sc, k, len(seeds))] = pr
@@ -432,7 +436,7 @@ def report3b(log):
                 f"t(0.975, {n - 1}) = {tdist.ppf(0.975, n - 1):.2f}) -> {'HOLDS' if ok else 'FAILS'}")
     log("\nDECOMPOSITION of the arm 1 -> arm 2 gap in peak reduction (mean per-run values; points; share of the gap):")
     dec = {}
-    for sc in ("S1", "S2"):
+    for sc in (SCS if A2S3 else ("S1", "S2")):
         for n in (3, 10):
             steps = ["arm1", "W1", "W2", "na", "nb", "arm2"]
             v = {k: float(np.mean(PR[(sc, k, 3 if k == "arm2" else n)]["peak_red"])) for k in steps}
@@ -448,10 +452,10 @@ def report3b(log):
                 log(f"      {a}: {100 * d:+.1f} points ({100 * d / gap:+.1f}% of the gap)")
             if n == 3:
                 pred[f"{sc}|early + stay home > half of the gap"] = dict(share=share_w2, holds=bool(share_w2 > 0.5))
-                log(f"    PREDICTION starting early + stay home (arm 1 -> W2) explain > half: {100 * share_w2:.1f}% -> "
+                log(f"    {'INFORMATION (C92 predicts S1 and S2 only):' if sc == 'S3' else 'PREDICTION'} starting early + stay home (arm 1 -> W2) explain > half: {100 * share_w2:.1f}% -> "
                     f"{'HOLDS' if share_w2 > 0.5 else 'FAILS'}")
     out.update(predictions=pred, decomposition=dec)
-    json.dump(out, open(os.path.join(OUT, "s3b_whatif.json"), "w"), indent=1,
+    json.dump(out, open(os.path.join(OUT, f"s3b_whatif{'_S3arm2' if A2S3 else ''}.json"), "w"), indent=1,
               default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
 
 
@@ -473,7 +477,7 @@ def _run_c55(task):
 
 
 def section3a():
-    log = Tee(os.path.join(OUT, "s3a_protection.log"))
+    log = Tee(os.path.join(OUT, f"s3a_protection{'_S3arm2' if A2S3 else ''}.log"))
     log("C92 3a - protection(t) = 1 - mean susceptibility multiplier among S + E deciders (stay 0, precautions 0.5, "
         "normal 1; arm 1's S^B 0.5)")
     if not os.path.exists(RUNS3A):
@@ -524,7 +528,7 @@ def section3a():
         cpk = D.get("ctrl", "prevalence", sc, SEEDS10).argmax(1)
         for k in kinds:
             for seeds in ([SEEDS3] if k == "arm2" else [SEEDS3, SEEDS10]):
-                if k == "arm2" and sc == "S3":
+                if k == "arm2" and sc == "S3" and not A2S3:
                     continue
                 P = prot(k, sc, seeds)
                 dth = D.get(k, "deaths", sc, seeds)
@@ -538,7 +542,43 @@ def section3a():
                 out[f"{sc}|{k}|{len(seeds)}"] = {a: [float(x) for x in v] for a, v in w.items()}
                 log(f"  {NAME[k]:13s} seeds 0-{seeds[-1]}: (i) {fms(w['i'])} | (ii) {fms(w['ii'])} | "
                     f"(iii) {fms(w['iii'])}")
-    json.dump(out, open(os.path.join(OUT, "s3a_protection.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(OUT, f"s3a_protection{'_S3arm2' if A2S3 else ''}.json"), "w"), indent=1)
+
+
+def _old_rows_same(log, name, pick):
+    """The S3 additions recompute every earlier row from the same saved runs; each must equal the earlier JSON."""
+    a = json.load(open(os.path.join(OUT, f"{name}.json")))
+    b = json.load(open(os.path.join(OUT, f"{name}_S3arm2.json")))
+    a, b = pick(a), pick(b)
+    same_ = all(json.dumps(b.get(k)) == json.dumps(v) for k, v in a.items())
+    log(f"CHECK every earlier row ({len(a)}) unchanged in the recomputation: {same_}; rows added: "
+        f"{sorted(set(b) - set(a))}")
+    if not same_:
+        log("STOP: an earlier row changed.")
+        sys.exit(1)
+
+
+def s3_figures():
+    global A2S3
+    A2S3 = True
+    section2(("S3",), "s2_figures_S3arm2.log")
+
+
+def s3_whatif():
+    global A2S3
+    A2S3 = True
+    log = Tee(os.path.join(OUT, "s3b_whatif_S3arm2.log"))
+    log("C92 3b with arm 2's S3 runs, from the saved what-if runs (s3b_runs.npz); no new runs.")
+    report3b(log)
+    for part in ("measures", "decomposition", "predictions"):
+        _old_rows_same(log, "s3b_whatif", lambda d, part=part: d[part])
+
+
+def s3_protection():
+    global A2S3
+    A2S3 = True
+    section3a()
+    _old_rows_same(print, "s3a_protection", lambda d: d)
 
 
 # ------------------------------------------------------------------ re-decide-rate test (C93)
@@ -726,7 +766,8 @@ def report4():
 if __name__ == "__main__":
     mp.freeze_support()
     os.makedirs(OUT, exist_ok=True)
-    for flag, fn in (("--s1", section1), ("--s2", section2), ("--s3b", section3b), ("--s3a", section3a), ("--s4-timing", s4_timing),
+    for flag, fn in (("--s2-s3", s3_figures), ("--s3b-s3", s3_whatif), ("--s3a-s3", s3_protection),
+                     ("--s1", section1), ("--s2", section2), ("--s3b", section3b), ("--s3a", section3a), ("--s4-timing", s4_timing),
                      ("--s4", section4), ("--s4-report", report4)):
         if flag in sys.argv:
             fn()

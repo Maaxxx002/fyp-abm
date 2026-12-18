@@ -6665,6 +6665,128 @@ interpreted". The failure is recorded as a finding: with 3 runs this test cannot
 deaths; with 10 runs it can (2.74 SE).] Parts B–D are unchanged.
 
 
+*Results, part 2: arm 2 (computed after all three S3 seeds finished and C88's seed 2 note was pushed, f249962), 18 Dec
+2026. [Measured facts, except where labelled.]*
+- *Run:* `experiments/step28_s3_arm2.py --replay`, then `--score`; output in `results/arm2/s3_plan/partD_replay.log`,
+  `score.{log,json}`. 0 requests.
+- *Code:* Part B is C81's (`step23.parts_bcd`, which now takes the scenario), E24/E26 under both signals are C87's,
+  Part D is C76/C81's regression. After the step23 change, its S2 scores and printed output are byte-identical to C81's.
+- *Bar:* step23 prints grades against a fixed 4.30. `--score` grades again with the bar set by n, as C89 asks. Every
+  graded comparison below has n = 3, so no grade differs.
+- *Checks:*
+  - run settings as C88 set them, 0 fallbacks (3/3);
+  - every S3 run replayed from its stored answers reproduces `outputs.npz` bit for bit (3/3), and every stored answer is
+    used once (747,954 / 516,256 / 524,477);
+  - arm 1's and stand-in (b)'s Δ from this code equal part 1's exactly;
+  - the 7-day signal rebuilt from deaths equals the stored signal on every active day (8 arms, seeds 0–2).
+
+**Part A, arm 2: NOT INTERPRETED (Max's note above: the positive control failed on seeds 0–2).** Seeds 0 / 1 / 2, n = 3,
+0 days without deciders:
+
+| Window | Arm | Δ per seed | mean Δ ± SE | \|mean\|/SE → grade |
+|---|---|---|---|---|
+| days 0–60 | arm 2 | +0.0047 / −0.0029 / −0.0066 | −0.0016 ± 0.0034 | 0.48 → no evidence either way |
+| days 0–60 | arm 1 | −0.2013 / −0.0249 / −0.0231 | −0.0831 ± 0.0591 | 1.41 → no evidence either way |
+| days 0–120 (information) | arm 2 | +0.0124 / −0.0013 / −0.0019 | +0.0031 ± 0.0047 | 0.66 → no evidence either way |
+| days 0–120 (information) | arm 1 | −0.1042 / −0.0017 / −0.0055 | −0.0371 ± 0.0336 | 1.11 → no evidence either way |
+
+- Arm 2's mean Δ as a share of arm 1's: +1.9% (days 0–60); −8.3% (days 0–120, opposite sign).
+- Prediction (|Δ| < 0.05 and within 2 SE of zero): holds, not interpreted.
+- *Plot:* S3 − S1 caution by day, days 0–200, mean over seeds 0–2 for every arm (the rules too, so that all lines use the
+  same seeds): `results/arm2/s3_plan/partA_S3_minus_S1_caution.{png,csv}`.
+  - Arm 1 falls to −0.300 on day 34 and rises to +0.103 on day 149. Arm 2 stays between −0.010 and +0.019.
+    Stand-in (b) is 0 on every day.
+- [Fact] Unlike arm 1 and the stand-in, arm 2's S1 and S3 runs of one seed are not identical before the first death:
+  each run asked the model afresh (seed 0's infections already differ on day 0). Arm 2's Δ therefore also contains
+  answer-sampling noise.
+
+**Part B — standard measures, S3 (columns as C81; arms 1 and 3 on seeds 0–2):**
+
+| arm (n = 3) | stretch [CI] | runs > ×1.5 | peak red % | final S (SD) | attack | active d600 | waves | E24 28-day | E24 7-day | E26 28-day | E26 7-day | mean caution | C42 mark |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **arm 2** | **×4.85 [4.25, 5.21]** | 3/3 | **85.9** | **0.5031 (0.0069)** | 0.497 | 0/3 | 1.67 | **+0.709** | **+0.662** | **PASS 3/3** | **PASS 3/3** | 0.779 | not met |
+| arm 1 | ×1.17 [0.92, 1.33] | 0/3 | 23.3 | 0.2245 (0.0593) | 0.776 | 0/3 | 1.00 | +0.912 | +0.690 | PASS 3/3 | PASS 3/3 | 0.687 | not met |
+| rule 1 | ×3.40 [3.21, 3.62] | 3/3 | 82.2 | 0.4883 (0.0357) | 0.512 | 0/3 | 1.00 | +0.392 | +0.245 | PASS 3/3 | PASS 2/3 | 0.787 | not met |
+| rule 2 | ×5.07 [4.04, 6.08] | 3/3 | 98.9 | 0.9701 (0.0162) | 0.030 | 0/3 | 2.00 | +0.213 | +0.076 | FAIL 0/3 | FAIL 0/3 | 0.864 | not met |
+| rule 3 | ×1.03 [1.00, 1.04] | 0/3 | 1.6 | 0.0640 (0.0047) | 0.936 | 0/3 | 1.00 | +0.132 | +0.420 | FAIL 0/3 | FAIL 0/3 | 0.023 | not met |
+| rule 4 | ×1.93 [1.88, 2.04] | 3/3 | 51.4 | 0.2196 (0.0092) | 0.780 | 0/3 | 1.00 | −0.103 | +0.162 | FAIL 1/3 | FAIL 1/3 | 0.417 | not met |
+| rule 5 | ×1.10 [1.08, 1.12] | 0/3 | 4.6 | 0.0895 (0.0058) | 0.911 | 0/3 | 1.00 | +0.048 | +0.422 | PASS 3/3 | PASS 3/3 | 0.034 | not met |
+
+- E24 is defined in 3/3 runs for every arm under both signals. Seeds 0–9 for arms 1 and 3 are in the log.
+- Rule 1's 7-day E26 passes here on seeds 0–2 (2/3), but C87 has it failing on seeds 0–9 (5/10).
+- *Arm 2 per seed (0 / 1 / 2):*
+  - stretch ×5.21 / ×4.25 / ×5.08; peak reduction 86.8 / 83.5 / 87.5%; peak I 423 / 559 / 402 on day 152 / 67 / 87;
+  - final S 0.5004 / 0.4979 / 0.5109; last day with infection 448 / 314 / 305;
+  - E24 28-day +0.735 / +0.715 / +0.677; 7-day +0.597 / +0.711 / +0.679; caution SD 0.071 / 0.079 / 0.081.
+- **Pass mark (a), arm 2 against the same-seed S3 controls: PASS.** Peak I −2,814.3 ± 13.2 (−212 SEM); final S
+  +0.4445 ± 0.0022 (+206 SEM); n = 3. Arm 1 and rules 1–5 pass too; arm 1's peak I only just on seeds 0–2 (−2.05 SEM).
+
+*Paired on seeds 0–2, arm 2 minus X (mean, SE, |mean|/SE, grade; n = 3 everywhere; **C** clear, **W** weak, **N** no
+evidence either way):*
+
+| measure | − arm 1 | − rule 1 | − rule 2 | − rule 3 | − rule 4 | − rule 5 |
+|---|---|---|---|---|---|---|
+| peak reduction | +0.629 (0.117) 5.35 C | +0.037 (0.009) 4.39 C | −0.130 (0.012) 11.3 C | +0.844 (0.015) 55.8 C | +0.346 (0.024) 14.6 C | +0.813 (0.008) 102 C |
+| final S | +0.279 (0.033) 8.46 C | +0.015 (0.020) 0.74 N | −0.467 (0.008) 61.2 C | +0.439 (0.001) 294 C | +0.284 (0.002) 118 C | +0.414 (0.001) 418 C |
+| stretch | +3.68 (0.37) 9.83 C | +1.44 (0.20) 7.06 C | −0.22 (0.70) 0.32 N | +3.82 (0.31) 12.5 C | +2.92 (0.28) 10.3 C | +3.75 (0.30) 12.7 C |
+| E24, 28-day | −0.203 (0.018) 11.2 C | +0.318 (0.116) 2.74 W | +0.497 (0.114) 4.35 C | +0.578 (0.091) 6.34 C | +0.812 (0.069) 11.8 C | +0.662 (0.122) 5.42 C |
+| E24, 7-day | −0.028 (0.026) 1.05 N | +0.418 (0.083) 5.03 C | +0.586 (0.075) 7.79 C | +0.242 (0.066) 3.66 W | +0.500 (0.072) 6.97 C | +0.241 (0.071) 3.37 W |
+
+- *Where the two signals disagree (A84):* arm 2 − arm 1 (C against N), − rule 1 (W against C), − rules 3 and 5 (C against
+  W). The 28-day comparison with arm 1 is the first clear E24 difference between arms 1 and 2 (S1 1.52 SE, S2 0.60 SE).
+- *Ranks of the seven, seeds 0–2:* arm 2 is 2nd on stretch and on peak reduction (behind rule 2), and 2nd on E24 under
+  both signals (behind arm 1).
+
+| Prediction (Part B) | Result |
+|---|---|
+| pass mark (a) passes (high) | **Holds** |
+| peak reduction within 10 points of S1's 84.9% (medium) | **Holds:** 85.9%, +1.0 points |
+| E26 passes under both signals (medium) | **Holds:** 3/3 and 3/3 |
+
+**Part C — placebo comparison, paired on seeds 0–2:**
+
+| Comparison | per seed | mean ± SE (n = 3) | \|mean\|/SE → grade |
+|---|---|---|---|
+| E24 28-day, stand-in (b) − arm 2 | +0.169 / −0.047 / +0.189 | +0.104 ± 0.075 | 1.37 → no evidence either way |
+| E24 7-day, stand-in (b) − arm 2 | +0.220 / −0.037 / −0.029 | +0.051 ± 0.084 | 0.61 → no evidence either way |
+| peak reduction, arm 2 − stand-in (b) | +0.196 / +0.130 / +0.195 | +0.174 ± 0.022 | 8.00 → clear |
+| final S, arm 2 − stand-in (b) | +0.151 / +0.152 / +0.167 | +0.157 ± 0.005 | 29.7 → clear |
+
+- **Prediction (E24 difference within 2 SE under both signals, medium): holds.** At n = 3 this does not show that the two
+  are equal.
+- **Prediction (arm 2 beats stand-in (b) on peak reduction and final S, medium-high): holds,** clear on both.
+- So a stand-in that cannot see deaths again passes E26, and its E24 is not separated from arm 2's. Its mean E24 is above
+  arm 2's here; in S1 it was slightly below (arm 2 ahead by 0.043, 0.42 SE; C74).
+
+**Part D — answer-level slope, S3 (1,788,687 stored answers, each counted once; 30 cells; 3 seed clusters):**
+
+| | S3 | S1 + S2 (C81) |
+|---|---|---|
+| slope per death in the past week (CR1 SE) | **+0.0118 (0.0023), 5.25 SE → clear** | +0.0147 (0.0015), 9.77 SE |
+| stated caution at zero deaths, raw mean | **0.7242** (768,567 answers, 43.0%; per seed 0.7220 / 0.7254 / 0.7275) | 0.7196 (2,442,510 answers, 62.3%) |
+| slope with the prompt's other numbers added | +0.0089 (0.0009), 10.3 SE | +0.0120 (0.0005) |
+| information: highest-death tenth − zero, raw / cell-adjusted | +0.0745 / +0.0362 (0.0019) | +0.0539 / +0.0280 (0.0027) |
+
+- *x (the weekly figure shown):* mean 0.916, median 1, max 6; 39,692 answers on days 0–6. No undefined outcome.
+- *Level contrast:* the 90th percentile of x is 2, so the top group is x ≥ 2 (351,805 answers, 19.7%, not a tenth; mean
+  0.7988). In C81 it was x ≥ 1, so the two contrasts are not like for like.
+- *The other numbers' coefficients:* previous week's figure +0.0020; cumulative deaths −0.00009 (1.15 SE); social norm
+  −0.0005 per point; day −0.0001; occupation flexibility +0.0005 per point; response efficacy +0.0271 per point (0–10).
+- With 3 clusters the SEs are fragile (C89's caveat).
+
+| Prediction (Part D) | Result |
+|---|---|
+| slope +0.010 to +0.025 (medium) | **Holds:** +0.0118, near the lower end |
+| zero-death caution 0.70–0.74 (medium-high) | **Holds:** 0.7242 |
+| slope shrinks but stays positive with the other numbers (medium) | **Holds:** +0.0118 → +0.0089 |
+
+*Reading:*
+- [Fact] All of arm 2's C89 predictions hold; Part A's is not interpreted. C89's only failed prediction is arm 1's
+  positive control (part 1).
+- [Speculation, medium] Together, B–D repeat S1's picture when deaths come later. Arm 2's answers rise with the shown
+  deaths, but slightly, on a level of about 0.72 that needs no deaths. Its E24 and E26 do not separate it from a
+  stand-in that ignores deaths.
+
 **C90 — Thinning check: when do deaths come in S3 against S1? EXPLORATORY (Max, 16 Dec 2026; follow-up to C89's
 results, part 1). Design written 16 Dec 2026 before anything in it was computed.** Free analysis batch 1 (A86 item
 4), section 1. Script `experiments/step29_free_batch1.py --s1`. No API calls; no runs; nothing under
@@ -6822,6 +6944,17 @@ The y-axes are the same for every arm within a scenario.
 - Colours follow the dataviz reference palette's eight categorical slots in a fixed order: arm 1, arm 2, rules 1–5,
   stand-in (b). The control is grey.
 - Seeds share their arm's colour; the stay-home share is dashed.
+
+*Addition, 18 Dec 2026: arm 2's S3 figures (the pending items above).* `py -3.14 experiments/step29_free_batch1.py
+--s2-s3`, log `results/free_batch1/s2_figures_S3arm2.log`. No runs, no requests.
+- *Checks:* every S3 series, arm 2's included, has 600 days; the signal panel equals the 7-day mean of 0.7 × deaths on
+  every active day. Both hold.
+- *Written to `results/figures_c91/S3/`:* 19 figures with CSVs. Three are new: arm 2's per-arm figure (seeds 0–2) and the
+  comparison figures for days 0–600 and 0–120. The other 16 are redrawn. C91 now has 57 figures.
+- [Fact] The redrawn figures' shared y-axes are unchanged: arm 2's largest S3 values (559 infectious; a signal of 0.9 a
+  day) are below the control's, which set the axes.
+- *Label change:* the comparison figures' lower y-label is shortened, because it ran into the upper panel's. S1's and
+  S2's comparison figures keep the old label until `--s2` is run again.
 
 **C92 — Why the arms differ: protection over time and what-if runs. EXPLORATORY (Max, 16 Dec 2026). Design written
 16 Dec 2026 before any of its runs or computations.** Section 3 of free batch 1. Script
@@ -6987,6 +7120,42 @@ information, arm 2 on 0–2):**
 - In S2 arm 2 is near the 100% ceiling (97.9%), so little is left for the last steps.
 - The steps depend on the order chosen; another order would split the gap differently.
 - W1 and W2 are what-if runs, not models of any arm.
+
+*Addition, 18 Dec 2026: arm 2's S3 rows. EXPLORATORY; information, because C92 made no S3 prediction that involves arm
+2. [Measured facts.]* `py -3.14 experiments/step29_free_batch1.py --s3a-s3` and `--s3b-s3`, output
+`results/free_batch1/s3a_protection_S3arm2.{log,json}` and `s3b_whatif_S3arm2.{log,json}`. No new runs, no requests.
+- *Check:* the same code recomputed every earlier row from the saved runs, and all are unchanged (3a 68 rows; 3b 32
+  measure rows, 4 decompositions, 11 predictions).
+
+*3a, mean protection, S3, seeds 0–2 (mean ± SE, n = 3):*
+
+| Arm | (i) up to the first death | (ii) up to the control's peak day | (iii) all days with infection |
+|---|---|---|---|
+| arm 2 | 0.372 ± 0.016 | 0.453 ± 0.010 | 0.493 ± 0.007 |
+| arm 1 | 0 | 0.097 ± 0.024 | 0.350 ± 0.017 |
+| W2 | 0.385 ± 0.007 | 0.406 ± 0.001 | 0.426 ± 0.000 |
+
+- Arm 2's S3 values are close to its S1 ones (0.353 / 0.457 / 0.476). Arm 1's window (ii) falls from 0.154 in S1 to
+  0.097 (seeds 0–2).
+
+*3b, arm 2 in S3 (seeds 0–2, n = 3):* peak reduction 86.0 ± 1.2%, final S 0.5031 ± 0.0040, stretch ×4.85 ± 0.30.
+
+*Decomposition of the arm 1 → arm 2 gap in peak reduction, S3 (C92's text covered S1 and S2 only):*
+
+| Step | seeds 0–2 | seeds 0–9 (arm 2 on 0–2) |
+|---|---|---|
+| arm 1 → W1 (starting early) | +28.8 points (45.7%) | +21.8 (39.4%) |
+| W1 → W2 (stay home at the same level) | +14.5 (23.1%) | +15.0 (27.0%) |
+| W2 → stand-in (a) (level) | −1.9 (−3.0%) | −1.0 (−1.8%) |
+| (a) → (b) (habits) | +4.1 (6.5%) | +3.9 (7.0%) |
+| (b) → arm 2 (the rest) | +17.4 (27.7%) | +15.7 (28.3%) |
+| gap (arm 1 → arm 2) | 62.9 (23.1% → 86.0%) | 55.4 (30.6% → 86.0%) |
+
+- Starting early and stay home together explain 68.9% of the gap (S1 60.7%, S2 96.2%): more than half, as the S1 and S2
+  prediction said for those scenarios.
+- The gap is wider than in S1 (42.7 points) because arm 1 does worse in S3 (23.1% against 42.2%), not because arm 2 does
+  better (86.0% against 84.9%). The extra falls mostly in "starting early" (+28.8 against +11.1 points).
+- As before, the steps depend on the order chosen.
 
 **C93 — Re-decide-rate test (A41's E2) with arm 3, plus a placebo check of the measures. EXPLORATORY (Max, 16 Dec
 2026). Design written 16 Dec 2026 before any of its runs.** Section 4 of free batch 1. Script
@@ -7579,6 +7748,20 @@ No API calls.
     0.03 for every arm, arm 2 included. That suggests, for those scenarios, that the final-S differences between the
     arms come mainly from their average protection while people are infectious, not from its timing. This is not
     tested further.
+
+*Addition, 18 Dec 2026: arm 2 in S3 (seeds 0–2). EXPLORATORY. [Measured facts.]* `py -3.14
+experiments/step31_batch3.py --a2-s3`, output `results/batch3/a2_final_size_S3arm2.{log,json}`. 3 replays, 0 requests; all
+three reproduce `outputs.npz` bit for bit.
+
+| Scenario | Arm | 1 − m̄ | S∞ (formula) | final S | S∞ − final S | largest \|diff\| | within 0.02 |
+|---|---|---|---|---|---|---|---|
+| S3 | arm 2 | 0.539 ± 0.006 | 0.503 ± 0.015 | 0.503 ± 0.004 | +0.000 ± 0.013 | −0.027 | 2/3 |
+
+- Per seed, S∞ − final S is −0.0269 / +0.0152 / +0.0118: the means agree because the misses cancel, not because each run
+  fits. R0 × m̄ is 1.42 / 1.37 / 1.36.
+- *Prediction 1 (within 0.02 in every run)* had already failed; with these runs it is 111/159 arm runs, and S3 is 47/53
+  with every miss ≤ 0.027. Predictions 2 and 3 concern S1 only.
+- Arm 2's 1 − m̄ in S3 (0.539) is about its S1 value (0.536), and so is its final S (0.503 against 0.493).
 
 **C100 — One-fact-at-a-time test of Qwen (A75 item 2; A86 item 1). EXPLORATORY (Max, 16 Dec 2026). Design written 16
 Dec 2026, 13:56 (+08:00), before any check or request.** Batch 3, Part B. `experiments/step32_onefact.py`. **Spends
