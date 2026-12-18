@@ -7232,6 +7232,8 @@ information, arm 2 on 0–2):**
 with numbers at the end of C74). It is **not read as evidence of a reaction to deaths.** The same holds for 3a's protection of
 arm 2 against the stand-ins.
 
+*Note 19 Dec 2026 (Max):* in 3b, the S2 stretches of W2, stand-ins (a) and (b) and arm 2 are TRUNCATED under A35; see the note at the end of C81.
+
 **C93 — Re-decide-rate test (A41's E2) with arm 3, plus a placebo check of the measures. EXPLORATORY (Max, 16 Dec
 2026). Design written 16 Dec 2026 before any of its runs.** Section 4 of free batch 1. Script
 `experiments/step29_free_batch1.py --s4`. No API calls.
@@ -7361,6 +7363,8 @@ the log.
 [Speculation, medium-low] Lower p makes actions stickier, so who stays among the S + E deciders depends more on
 earlier actions, the "who is left" effect of C74. That would raise E24 for every rule that does not react, and would
 also explain stand-in (b)'s fall above p 0.2. The rise from 0.1 to 0.2 is not explained by it. Not tested.
+
+*Note 19 Dec 2026 (Max):* rule 2's S3 stretches at p = 0.2 and 0.5, and its 1st place there, are TRUNCATED under A35; see the note at the end of C81.
 
 **C94 — What the Qwen rules' code does at zero deaths. EXPLORATORY, a reading, no predictions (Max, 16 Dec 2026;
 supervisor's question 1, A86 item 4). Design written 16 Dec 2026 before the rule files were opened for this
