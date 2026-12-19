@@ -8,7 +8,10 @@ Few-shot rules for arm 3 ("arm 3, few-shot"; register A88, C112). EXPLORATORY: a
   --check5    FREE: check 5 (C66's 150 runs again); writes check5_passed.json only if it passes. Can run beside --check
   --plan      FREE: the number of requests, the cost and the time
   --generate  SPENDS CREDITS: at most 15 requests (only after --check passed); freezes the 5 rules
-  --match     FREE: score (a), match to arm 2
+  --extend    SPENDS CREDITS (C112's note of 19 Dec 2026): up to 45 more requests (60 in the ledger), at most $0.20 in
+              total; keeps rules 1 and 2 and the next 3 passes; freezes the 5 rules. Resumable
+  --match     FREE: score (a), match to arm 2 (scoring code: step39_score.py)
+  --side      FREE: the side check on the 7 percent-format replies, score (a) only; information
   --profile   FREE: score (b), C100's one-fact situations; and C94's values at zero deaths for (d)
   --runs      FREE: score (c), 150 epidemic runs
   --report    FREE: score (c) measures, comparisons and C112's predictions
@@ -37,7 +40,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path[:0] = [os.path.join(ROOT, "src"), HERE]
-GEN = "--generate" in sys.argv
+GEN = "--generate" in sys.argv or "--extend" in sys.argv
 if not GEN:                                        # the free modes cannot reach any API path
     sys.modules["openai"] = None
     sys.modules["qwen_client"] = None
@@ -53,7 +56,7 @@ CHECK5 = os.path.join(OUT, "check5_passed.json")
 GEN_DIR = os.path.join(OUT, "generation")
 RUNS = os.path.join(OUT, "runs.npz")
 SCS, SEEDS3, SEEDS10, RULES = ("S1", "S2", "S3"), [0, 1, 2], list(range(10)), (1, 2, 3, 4, 5)
-SEED, N_SAMPLE, N_EXTRA, CAP, WORKERS = 1219, 1000, 3, 15, 8
+SEED, N_SAMPLE, N_EXTRA, CAP, CAP_TOTAL, WORKERS = 1219, 1000, 3, 15, 60, 8
 PRICE_IN, PRICE_OUT, BUDGET = 0.15e-6, 0.47e-6, 0.20
 LEAD = ("Examples of decisions in this town. Each line shows a situation and the split between A, B and C (in %) chosen "
         "for it.")
@@ -441,36 +444,110 @@ def generate():
         print(f"STOP (C112): rules {pending} still fail after {q.n_requests} requests; {len(done)} passed; nothing is frozen, "
               f"scored or simulated")
         sys.exit(2)
+    freeze(q.settings, done, {k: os.path.join(stage, f"rule_{k}") for k in RULES}, alog, len(pts))
+
+
+def freeze(settings, done, stem, alog, n_pts):
+    """Copies the 5 passing replies (stem[k] + .py / _reply.txt) into RULE_DIR and writes the manifest (A54)."""
+    instr = read(INSTR)
     man = dict(variant="arm 3, few-shot (A88, C112): EXPLORATORY, not arm 3", rules=[],
                prompt_file=f"{REL_DIR}/arm3_instruction_fewshot.txt", prompt_sha256=sha(instr),
-               examples_file=f"{REL_DIR}/examples.json", examples_sha256=sha(read(EXAMPLES)), model_requested=qc.MODEL,
-               settings=q.settings, system_prompt=None, grid_points=len(pts), generation_log=alog,
+               examples_file=f"{REL_DIR}/examples.json", examples_sha256=sha(read(EXAMPLES)),
+               model_requested=settings["model"], settings=settings, system_prompt=None, grid_points=n_pts,
+               requests=len(alog), passes=sum(e["ok"] for e in alog), generation_log=alog,
                frozen_utc=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
     for k in RULES:
         for suf in (".py", "_reply.txt"):
             dst = os.path.join(RULE_DIR, f"rule_{k}{suf}")
             assert not os.path.exists(dst), f"{dst} exists: frozen rules are never rewritten"
-            shutil.copyfile(os.path.join(stage, f"rule_{k}{suf}"), dst)
+            shutil.copyfile(stem[k] + suf, dst)
         code, e = read(os.path.join(RULE_DIR, f"rule_{k}.py")), done[k]
         assert sha(code) == e["code_sha256"]
         man["rules"].append(dict(rule=k, file=f"{REL_DIR}/rule_{k}.py", code_sha256=sha(code),
                                  reply_file=f"{REL_DIR}/rule_{k}_reply.txt", reply_sha256=e["reply_sha256"],
-                                 attempts=e["attempt"], utc=e["utc"], model_served=e["model_served"],
+                                 request=e["i"], utc=e["utc"], model_served=e["model_served"],
                                  response_id=e["response_id"], usage=e["usage"], finish_reason=e["finish_reason"]))
-        print(f"rule {k}: attempt {e['attempt']}, code SHA-256 {sha(code)}")
+        print(f"rule {k}: request {e['i']}, code SHA-256 {sha(code)}")
     with open(os.path.join(RULE_DIR, "manifest.json"), "w", encoding="utf-8", newline="") as f:
         json.dump(man, f, indent=2)
     print(f"frozen 5 rules in {REL_DIR}/")
 
 
+def extend():
+    """C112's note: rounds of as many requests as passes are still needed, same instruction, settings and checks."""
+    import qwen_client as qc
+    import step17_pilot3 as s17
+    from concurrent.futures import ThreadPoolExecutor
+    instr, first = read(INSTR), json.load(open(os.path.join(GEN_DIR, "run.json")))
+    assert sha(instr) == json.load(open(CHECKS))["instruction_sha256"] and sorted(first["done"]) == ["1", "2"]
+    assert not os.path.exists(os.path.join(RULE_DIR, "manifest.json")), "rules already frozen"
+    stage, state_path = os.path.join(GEN_DIR, "staged"), os.path.join(GEN_DIR, "run_extend.json")
+    S = json.load(open(state_path)) if os.path.exists(state_path) else dict(attempts=[], cost=first["cost"], n=CAP)
+    q = qc.QwenArm2(qc.make_client(), max_requests=CAP_TOTAL, ledger_path=os.path.join(GEN_DIR, "requests.jsonl"),
+                    max_tokens=s17.ARM3_MAX_TOKENS)
+    assert q.n_requests == S["n"] and q.settings == first["settings"], "ledger and stored state differ"
+    g5, pts, _ = s17.arm3_checker()
+    tin = max(e["usage"]["prompt_tokens"] for e in first["attempts"])
+    worst = tin * PRICE_IN + s17.ARM3_MAX_TOKENS * PRICE_OUT
+    print(f"PLAN: up to {CAP_TOTAL - q.n_requests} more requests (cap {CAP_TOTAL}); spent so far ${S['cost']:.4f}, stop at "
+          f"${BUDGET:.2f}; about ${first['cost'] / CAP:.4f} per request, at most ${worst:.4f}; about 1 min per round", flush=True)
+    t0, why = time.time(), None
+    while True:
+        need = 3 - sum(e["ok"] for e in S["attempts"])
+        n = min(need, CAP_TOTAL - q.n_requests, int((BUDGET - S["cost"]) / worst))
+        if n <= 0:
+            why = "3 more passes" if need == 0 else ("request cap" if q.n_requests >= CAP_TOTAL else "budget")
+            break
+        base = q.n_requests
+        with ThreadPoolExecutor(max_workers=n) as ex:
+            recs = list(ex.map(lambda j: q._attempt(instr, key=f"extra|round{base}|{j}"), range(n)))
+        for rec in sorted(recs, key=lambda r: r["i"]):
+            u = rec.get("usage") or {}
+            e = dict(i=rec["i"], utc=datetime.datetime.fromtimestamp(rec["t_start"], datetime.timezone.utc).isoformat(
+                timespec="seconds"), http_status=rec.get("http_status"), finish_reason=rec.get("finish_reason"),
+                model_served=rec.get("model"), response_id=rec.get("response_id"), usage=rec.get("usage"), error=rec.get("error"))
+            if rec.get("error"):
+                ok, checks = False, dict(transport_error=rec["error"])
+            elif rec["finish_reason"] != "stop":
+                ok, checks = False, dict(finish_reason=f"{rec['finish_reason']} (failed generation)")
+            else:
+                code = g5.extract_code(rec["text"])
+                ok, checks = g5.mechanical_checks(code, pts)
+                e.update(code_sha256=sha(code), reply_sha256=sha(rec["text"]))
+            e.update(ok=ok, checks=checks)
+            stem = os.path.join(stage, f"extra_{rec['i']:02d}")
+            if rec.get("text") is not None:
+                with open(stem + "_reply.txt", "w", encoding="utf-8", newline="") as f:
+                    f.write(rec["text"])
+            if ok:
+                with open(stem + ".py", "w", encoding="utf-8", newline="") as f:
+                    f.write(code)
+            S["attempts"].append(e)
+            print(f"request {rec['i']}: {'PASS' if ok else 'FAIL ' + str({k: v for k, v in checks.items() if v not in (None, 'pass')})[:110]}"
+                  f" tokens {u.get('prompt_tokens')}/{u.get('completion_tokens')}", flush=True)
+        # a request without token counts (an error) is charged at the worst case
+        S["cost"] += sum((r["usage"]["prompt_tokens"] * PRICE_IN + r["usage"]["completion_tokens"] * PRICE_OUT)
+                         if r.get("usage") else worst for r in q.requests if r["i"] > base)
+        S["n"] = q.n_requests
+        json.dump(S, open(state_path, "w"), indent=1)
+        print(f"  {q.n_requests} requests, ${S['cost']:.4f}, {sum(e['ok'] for e in S['attempts'])} of 3 more passes, "
+              f"{(time.time() - t0) / 60:.1f} min", flush=True)
+    p = [e for e in S["attempts"] if e["ok"]]
+    print(f"stopped: {why}; {q.n_requests} requests in all (cap {CAP_TOTAL}), {2 + len(p)} passes; about ${S['cost']:.4f} in all")
+    if len(p) < 3:
+        print(f"STOP (C112): {2 + len(p)} of 5 rules; nothing is frozen, scored or simulated")
+        sys.exit(2)
+    done = {**{k: first["done"][str(k)] for k in (1, 2)}, **{k: e for k, e in zip((3, 4, 5), p)}}
+    stem = {**{k: os.path.join(stage, f"rule_{k}") for k in (1, 2)},
+            **{k: os.path.join(stage, f"extra_{e['i']:02d}") for k, e in zip((3, 4, 5), p)}}
+    freeze(q.settings, done, stem, first["attempts"] + S["attempts"], len(pts))
+
+
 if __name__ == "__main__":
     mp.freeze_support()
-    modes = {"--replay": replay, "--pick": pick, "--check": check, "--check5": check5, "--plan": plan, "--generate": generate}
-    try:
-        from step39_score import match, profile, report, runs
-        modes.update({"--match": match, "--profile": profile, "--runs": runs, "--report": report})
-    except ImportError:
-        pass
+    modes = {"--replay": replay, "--pick": pick, "--check": check, "--check5": check5, "--plan": plan, "--generate": generate, "--extend": extend}
+    from step39_score import match, profile, report, runs, side
+    modes.update({"--match": match, "--side": side, "--profile": profile, "--runs": runs, "--report": report})
     run = [fn for flag, fn in modes.items() if flag in sys.argv]
     if len(run) != 1:
         raise SystemExit(__doc__)
