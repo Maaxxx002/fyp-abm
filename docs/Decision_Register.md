@@ -101,6 +101,7 @@ Last updated: after the shape-metric investigation and the N decision.
 | A85 | **Arm 2 runs in S3, seeds 0–2, as originally planned. This reverses C75's cost-based drop of S3** (C75 ran arm 2 in S1 and S2 only, following Scenario_Spec §3's pre-stated choice of S3 as the scenario to drop). Setup as S2's (C75), with R0 = 3 and T_H = 28 (Scenario_Spec §3); runner change, tests, estimate and caps in C88. **Budget:** the professor checked the lab key's balance; no specific budget is set, the instruction is to finish S3 | [Decision, supervisor, 14 Dec 2026; reported by Max 15 Dec 2026. Budget: Max, 16 Dec 2026] Recorded 16 Dec 2026 |
 | A86 | **Further analyses, plans only. Each design gets its own register entry before it runs:** (1) a one-input-at-a-time test of Qwen's answers: change prompt inputs one at a time and read the answers, with arms 1 and 3 on the same situations (finishes A75 item 2); (2) a separate stated-reasons test on fixed situations, **not** a re-run of arm 2; (3) qwen3.8-max vs qwen3.8-flash on about 1,000 real situations taken from the arm-2 runs; (4) no-API analyses: why caution rises before any death, why the arms differ, a re-decide-rate sweep with arm 3 and stand-in (b) (the E2 sweep of A41), and per-arm time-series figures; (5) the report states that deaths-only perception is a design-level limitation and that flash was chosen for cost. **Not chosen:** small max/flash runs, and the Beta-shape sweep | [Decision, Max, 16 Dec 2026] [Note, Claude Code] E2 as updated by A41 says the sweep runs with arm 3 and "NOT with a stand-in rule"; item (4) adds stand-in (b), C74's matched resampling of arm 2's answers. Left for (4)'s design entry |
 | A87 | **No settled-start run of arm 2** (C108's variant B). The stricter check would be E26 after the start-up ramp is removed. Arm 2's reaction to deaths is measured directly at the answer level instead: C89 Part D, C100 and C107 | [Decision, Max, 18 Dec 2026] Reason: Qwen's caution also drifts with the day number, so even after a settled start a pass or fail could not be put down to deaths. Evidence: C100 (the day alone moves flash's caution by 0.105–0.188, beyond 2 SE in all four base prompts); C96 (a day effect of −0.05 to −0.08 before any death, not separable from % normal) |
+| A88 | **"Arm 3, few-shot": a separate EXPLORATORY variant.** Qwen sees 30 worked examples (a situation and arm 2's answer to it) before it writes its rule. The 5 resulting rules are compared with the 5 zero-shot Qwen rules (C62). **Arm 3 itself does not change, and A49 still holds for it:** the few-shot rules are never reported as arm 3. Design: C112 | [Decision, Max, 19 Dec 2026, after the results of arms 1–3 were seen] Suggested by the prof at the 14 Dec 2026 meeting (recalled by Max on 19 Dec). The prof did not say which examples to use or what "better" means. The choice of examples and the scoring in C112 are Max's |
 
 ## B. Sources — extraction status
 
@@ -9537,6 +9538,113 @@ infections equal its stored run):*
 caveat at the end of C74 applies. The differences between arm 2 and (c) in peak reduction, final S and protection mix any
 reaction to deaths with the pool's timing mismatch, and are **not read as evidence of a reaction to deaths.** The E24 and E26
 results are unaffected. So is (c) − (b), because both draw from the same pool.
+
+**C112 — Few-shot rules for arm 3 ("arm 3, few-shot"; A88). EXPLORATORY, decided after the earlier results were seen (Max, 19
+Dec 2026). Design written 19 Dec 2026, 11:28 (+08:00), before anything was drawn or sent.** `experiments/step39_fewshot.py`.
+**Step 2 spends API credits** (approved: up to 15 requests and $0.20).
+- *Question:* does Qwen write a rule closer to its own direct answers (arm 2) when it first sees 30 of those answers?
+- *Not changed:* the zero-shot rules, the frozen v2 arm-3 instruction, `prompts/`, the runner and every stored answer.
+- *Marked (CC):* details Max left open, chosen by Claude Code and fixed here.
+
+*1. The 30 examples:*
+- **Source:** arm 2's S1 runs, seeds 0–2, replayed from stored answers (0 requests; each replay must reproduce its
+  `outputs.npz` bit for bit).
+- **Situations:** one from each of C104's 27 strata (phase × current action × age group, C104's definitions, on the S1 runs
+  only), plus 3 at random.
+  - (CC) Within a stratum: one distinct prompt, uniformly. The 3 extra: uniformly from the S1 prompts not yet picked.
+  - (CC) Seed `default_rng([1219, 0])`; prompts sorted by SHA-256 before each draw. The same generator then shuffles the 30
+    lines, so that their order carries no pattern.
+- **Fields shown:** all 11 perception fields, under the names the frozen instruction uses (`p.day`, …), as raw values.
+  - (CC) Where one prompt was shown to several agents, the raw values are those of the first agent asked (as C104).
+  - (CC) Values have 4 significant digits, and more only if the line would otherwise render to a different prompt.
+- **Answer shown:** the mean of arm 2's stored S1 answers to that prompt, in whole percents summing to 100 (CC: largest
+  remainder). The number of answers behind each mean is recorded but not shown.
+- **Not shown:** infections, outcomes, curves, or any label of stratum, seed or run.
+- The set and its SHA-256 are committed before generation. All 5 rules see the same set.
+
+*2. The instruction:* the frozen v2 arm-3 instruction word for word, plus one block.
+- (CC) The block goes between the list of attributes of `p` and "Rules for the function:", because it uses the names that the
+  list defines.
+- Exact wording (Max's lead-in on one line, then 30 lines of this form, then one blank line):
+
+```
+Examples of decisions in this town. Each line shows a situation and the split between A, B and C (in %) chosen for it.
+p.population=…, p.day=…, p.deaths_7day_mean=…, p.deaths_7day_mean_7d_ago=…, p.deaths_cumulative=…, p.social_norm=…, p.age_band=…, p.vulnerability=…, p.occupation_flex=…, p.response_efficacy=…, p.current_action="…": A=…, B=…, C=…
+```
+
+- The disease stays unnamed.
+
+*3. Generation, as C62 step 3b:*
+- qwen3.8-flash, A79 settings, thinking off, max_tokens 8192, the same A53 checks on the same grid, at most 15 requests (its own
+  ledger). Rules 1–5 are generated in parallel, then each failed one again, round by round.
+- Every rule that passes is kept. None is picked or dropped because of its results.
+- Frozen with hashes in `src/arm3_rules/qwen_v2_fewshot/` before any simulation, beside the example set and the instruction.
+- **If fewer than 5 pass within 15 requests: stop and report. Nothing is simulated or scored.**
+- *Known in advance:* in C62, 10 of 15 generations failed a check, and the 15th request gave the fifth rule. At that pass rate
+  (1 in 3) the chance of 5 passes in 15 requests is about 60% [computed, assuming independent attempts]. Five of those failures
+  returned sums of 100 instead of 1; examples in percent may make that more common [Speculation, medium].
+
+*4. Scoring, fixed before generation:*
+
+**(a) Main score: match to arm 2.**
+- *Situations:* distinct prompts from arm 2's runs (seeds 0–2), one sample per scenario: S1-unseen, S2 and S3. The 30 example
+  prompts are left out of all three.
+  - (CC) 1,000 per scenario, with C104's strata, allocation and weights applied within each scenario. A prompt's weight is its
+    share of the askings. Seeds `default_rng([1219, k])`, k = 1, 2, 3 for S1, S2, S3.
+- *Target:* the mean of arm 2's stored answers to that prompt in that scenario.
+- *Gaps:* (CC) **caution gap** = |rule's caution − target's caution|, where caution = stay home + precautions; **stay-home gap**
+  = the same for stay home. Each is averaged over situations with the weights. Signed differences are reported too.
+- *SE:* C104's stratified linearisation, with the situation as the unit.
+- *Reported:* per rule and per scenario, for the 5 few-shot and the 5 zero-shot Qwen rules, and for each set's average (the 5
+  rules' gaps averaged within each situation first).
+- *Reference 1, arm 2 against its own repeat answers (the noise floor):* (CC) on the sampled situations with at least 2 stored
+  answers, each answer against the mean of the others, averaged.
+  - That sets one noisy answer against a mean, so it is larger than what a perfect copy would score against the mean of n
+    answers. Multiplying by √(n − 1)/n corrects this (exact if the gaps scale with the noise SD). Both are reported, next to
+    the rules' gaps on the same situations.
+- *Reference 2, placebo (b)'s cells:* the mean answer of C74's cell (current action × age band). This is a copy that knows only
+  those two facts. Its pool is S1 answers, so it has seen S1's answers too.
+
+**(b) One-fact profile.** The few-shot rules on C100's 174 distinct prompts, with effects computed as in C100 (highest minus
+lowest level, and the signed difference), next to flash's direct answers and the zero-shot rules.
+
+**(c) Epidemic runs.** S1–S3, seeds 0–9 (150 runs), in C66's world. Peak reduction, final S, stretch (flagged TRUNCATED under A35
+if any run is active at day 600), E24 and E26 under both signals (A84), and mean caution. Next to arm 1, the zero-shot rules,
+placebo (b) and arm 2 (seeds 0–2).
+- *Grading (C70):* paired by seed; N within 2 SE, W beyond 2 SE, C beyond t(0.975, n − 1), which is 4.30 at n = 3 and 2.26 at
+  n = 10.
+- (CC) *Comparisons:* each few-shot rule against arm 2 (n = 3), arm 1 and placebo (b) (n = 10); and the few-shot average
+  against the zero-shot average (n = 10). Rule k few-shot and rule k zero-shot are not a pair.
+
+**(d) Reading the code.** For each few-shot rule: which inputs it uses and how, as in C94, with C94's computed values at zero
+deaths.
+
+*5. Predictions (Max), written before generation. The readings (CC) are fixed now:*
+
+| Prediction | Confidence | Read as |
+|---|---|---|
+| P1. The few-shot rules match arm 2 better than the zero-shot rules in S1-unseen, S2 and S3 | medium-high | the few-shot average's mean caution gap minus the zero-shot average's is below 0 beyond 2 SE (same situations), in all three |
+| P2. They react less to deaths | medium | caution at 25 past-week deaths minus caution at 0, absolute value, averaged over the 5 rules: smaller for few-shot in all four of C100's bases |
+| P3. They are more alike | medium | the range (highest − lowest rule) of mean S1 peak reduction, seeds 0–9, is smaller for few-shot |
+| P4. Their average S1 peak reduction is closer to arm 2's 84.9% | low-medium | the distance of the 5-rule mean (seeds 0–9) from 84.9% is smaller for few-shot. Seeds 0–2 for both are information |
+
+*Limits known now:*
+- **Five rules per set.** The SEs over situations or seeds say nothing about which rules Qwen would write next time. The spread
+  over the 5 rules is reported beside every average.
+- **The main score favours this variant by design:** the examples come from the same runs that S1-unseen is drawn from, and S2
+  and S3 share the population. It measures how well examples teach a rule to copy arm 2, not which arm is closer to the
+  referent.
+- **The few-shot rules break A49's rule that arm 3 sees no simulation data.** That is why they are a separate variant.
+
+*Step 1, checks before any request (a failure stops the test):*
+1. the replays are bit for bit, and the picker gives the same set when re-run in a new process;
+2. every example line renders to the prompt whose answers it carries;
+3. the instruction differs from the frozen v2 instruction only by the examples block (the diff is printed);
+4. arm 2's mean answers scored against themselves give a gap of exactly 0;
+5. the zero-shot rules, run through this test's own run code, reproduce C66's 150 runs bit for bit.
+
+*Order:* this design is committed; examples drawn; checks; examples and instruction committed; plan printed; generation; rules
+frozen and committed; scoring and runs; results. Pools use at most 8 workers.
 
 ## D. Reversals and corrections
 
