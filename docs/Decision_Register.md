@@ -9668,6 +9668,32 @@ frozen and committed; scoring and runs; results. Pools use at most 8 workers.
      strata).
   5. The zero-shot rules reproduce C66's 150 runs bit for bit (11 series each).
 
+**C112 generation result: STOPPED. 2 of 5 rules passed within the 15 requests. [Measured facts, except where labelled.]** Run 19
+Dec 2026, `py -3.14 experiments/step39_fewshot.py --plan`, then `--generate`. Output: `results/fewshot/generation/` (ledger,
+replies, `run.json`) and `generate_console.log`.
+- **Per the design, nothing is frozen, scored or simulated, and P1–P4 are not graded.** The scoring code is not written yet.
+- *Requests:* 15, which is the cap; all HTTP 200; 0 transport errors; 0 reasoning characters; 74,295 tokens in and 67,356 out;
+  about $0.043; 308 s.
+
+| Rule | Attempts | Outcome |
+|---|---|---|
+| 1 | 1 | PASS (code SHA-256 `0efde8d34a440f30…`) |
+| 2 | 1 | PASS (code SHA-256 `3214cdb5b6408906…`) |
+| 3 | 5 | FAIL: sums of 100 (attempts 1, 3, 5), reply cut off at 8,192 tokens (2, 4) |
+| 4 | 4 | FAIL: syntax error, closing code fence missing (1), sums of 100 (2, 3, 4) |
+| 5 | 4 | FAIL: sums of 100 (1, 3), syntax error, unterminated docstring (2, 4) |
+
+- **Why they failed:** 8 of the 13 failures return percents (summing to 100) instead of probabilities (summing to 1). In C62
+  the same mistake was 5 of 10 failures. The other 5 are 3 syntax errors and 2 replies that were cut off.
+  - The replies are longer than in C62: 4,490 output tokens on average against 2,116. Some work through the examples by hand in
+    code comments, and the two that were cut off were still doing so.
+  - [Speculation, medium] The examples' "A=14, B=28, C=58" leads Qwen to return percents.
+- *Checked after the stop, format only* (`results/fewshot/diagnose.py`): 7 of the 8 "sum 100" replies would pass every check if
+  their three numbers were rescaled to sum to 1. The eighth (rule 5, attempt 1) also has an overflow error.
+- No rule's behaviour has been looked at, neither of the two that passed nor of the rejected ones. Both passing replies are kept
+  in `results/fewshot/generation/staged/`.
+- **Open for Max:** how to get the remaining 3 rules, if at all.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
