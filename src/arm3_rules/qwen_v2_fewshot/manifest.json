@@ -1,0 +1,1728 @@
+{
+  "variant": "arm 3, few-shot (A88, C112): EXPLORATORY, not arm 3",
+  "rules": [
+    {
+      "rule": 1,
+      "file": "src/arm3_rules/qwen_v2_fewshot/rule_1.py",
+      "code_sha256": "0efde8d34a440f30e8c4ef1b7af0210e1ddeb1b7e2c0f7ba9e886af83367384d",
+      "reply_file": "src/arm3_rules/qwen_v2_fewshot/rule_1_reply.txt",
+      "reply_sha256": "e21b97d5b3bd7e25f8bbc8bd0987282a644d973ca48a4078fa5b9964d370adfa",
+      "request": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-caa3a3a6-d289-9abb-9f1e-65b17ed2f7a6",
+      "usage": {
+        "completion_tokens": 7847,
+        "prompt_tokens": 4953,
+        "total_tokens": 12800,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 7847
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "rule": 2,
+      "file": "src/arm3_rules/qwen_v2_fewshot/rule_2.py",
+      "code_sha256": "3214cdb5b6408906a26b625ec5cc1a2ea5dd3dedcfa49931be88ad62b6660079",
+      "reply_file": "src/arm3_rules/qwen_v2_fewshot/rule_2_reply.txt",
+      "reply_sha256": "ae03048013226a5ffeb5a0ca649de23d05f926938176ba103b07d8732d74186f",
+      "request": 2,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-8fff02bb-4c1d-937e-86f7-d117d14e90c2",
+      "usage": {
+        "completion_tokens": 3613,
+        "prompt_tokens": 4953,
+        "total_tokens": 8566,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3613
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "rule": 3,
+      "file": "src/arm3_rules/qwen_v2_fewshot/rule_3.py",
+      "code_sha256": "7865b0c19ff9b4470c4ce90906faf68eb82365238fd1cb53e3466f4bbedac65f",
+      "reply_file": "src/arm3_rules/qwen_v2_fewshot/rule_3_reply.txt",
+      "reply_sha256": "8cacd5d4796a7fb848ed10bd8a5ace297492d44fdb45b9d490baeb1dd7012de7",
+      "request": 31,
+      "utc": "2026-12-19T04:03:39+00:00",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-7fdabe05-1460-9443-a68f-c55fa775ef6c",
+      "usage": {
+        "completion_tokens": 2296,
+        "prompt_tokens": 4953,
+        "total_tokens": 7249,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2296
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "rule": 4,
+      "file": "src/arm3_rules/qwen_v2_fewshot/rule_4.py",
+      "code_sha256": "96d9a315cab57b933f770505a7f1570ade17118e1dc09cd5955573ae42c5bc2a",
+      "reply_file": "src/arm3_rules/qwen_v2_fewshot/rule_4_reply.txt",
+      "reply_sha256": "459b2a839fb4c82bc384ba223e618ccd11148eaebc2b476a0d45dd627be85b83",
+      "request": 32,
+      "utc": "2026-12-19T04:03:39+00:00",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-d2042d84-15e7-90f7-a9aa-fdb1d260462c",
+      "usage": {
+        "completion_tokens": 1833,
+        "prompt_tokens": 4953,
+        "total_tokens": 6786,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1833
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "rule": 5,
+      "file": "src/arm3_rules/qwen_v2_fewshot/rule_5.py",
+      "code_sha256": "117f4ecae2851b4fcfb2a52e571bf558cda1240209d1d2cbb5ca4d82c5a921c4",
+      "reply_file": "src/arm3_rules/qwen_v2_fewshot/rule_5_reply.txt",
+      "reply_sha256": "fc67b58243b697b42e6b42c32bc61d35329b0799fc3b809e42cb1f3c34503d9c",
+      "request": 40,
+      "utc": "2026-12-19T04:07:46+00:00",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-2d9b5043-9671-98bf-a7f8-24970e60fef6",
+      "usage": {
+        "completion_tokens": 1811,
+        "prompt_tokens": 4953,
+        "total_tokens": 6764,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1811
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "prompt_file": "src/arm3_rules/qwen_v2_fewshot/arm3_instruction_fewshot.txt",
+  "prompt_sha256": "0b48083998614cf4ccff3e8c198d0e69509d6e19141f411ce570f4aaa7b9b535",
+  "examples_file": "src/arm3_rules/qwen_v2_fewshot/examples.json",
+  "examples_sha256": "2042c11abbcb9d31769d46963c703ffdea1f5ccb164bdf6ae4e413f2ca56d48d",
+  "model_requested": "qwen3.8-flash",
+  "settings": {
+    "model": "qwen3.8-flash",
+    "max_tokens": 8192,
+    "temperature": 0.7,
+    "top_p": 0.8,
+    "presence_penalty": 1.5,
+    "extra_body": {
+      "enable_thinking": false,
+      "top_k": 20
+    }
+  },
+  "system_prompt": null,
+  "grid_points": 82208,
+  "requests": 40,
+  "passes": 5,
+  "generation_log": [
+    {
+      "rule": 1,
+      "attempt": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "i": 1,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-caa3a3a6-d289-9abb-9f1e-65b17ed2f7a6",
+      "usage": {
+        "completion_tokens": 7847,
+        "prompt_tokens": 4953,
+        "total_tokens": 12800,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 7847
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "0efde8d34a440f30e8c4ef1b7af0210e1ddeb1b7e2c0f7ba9e886af83367384d",
+      "reply_sha256": "e21b97d5b3bd7e25f8bbc8bd0987282a644d973ca48a4078fa5b9964d370adfa",
+      "fenced": true,
+      "ok": true,
+      "checks": {
+        "static": "pass",
+        "runs": "pass",
+        "probs": "pass",
+        "fields": "pass",
+        "deterministic": "pass"
+      }
+    },
+    {
+      "rule": 2,
+      "attempt": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "i": 2,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-8fff02bb-4c1d-937e-86f7-d117d14e90c2",
+      "usage": {
+        "completion_tokens": 3613,
+        "prompt_tokens": 4953,
+        "total_tokens": 8566,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3613
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "3214cdb5b6408906a26b625ec5cc1a2ea5dd3dedcfa49931be88ad62b6660079",
+      "reply_sha256": "ae03048013226a5ffeb5a0ca649de23d05f926938176ba103b07d8732d74186f",
+      "fenced": true,
+      "ok": true,
+      "checks": {
+        "static": "pass",
+        "runs": "pass",
+        "probs": "pass",
+        "fields": "pass",
+        "deterministic": "pass"
+      }
+    },
+    {
+      "rule": 3,
+      "attempt": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "i": 3,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-cbb36505-988a-9935-90a1-c313b27f9ac7",
+      "usage": {
+        "completion_tokens": 2335,
+        "prompt_tokens": 4953,
+        "total_tokens": 7288,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2335
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "8159d1a3474bc2009fa408d1b7d7cb26d46255229203c9672c2eb44e4857e323",
+      "reply_sha256": "476cadb9236dc26b94d218341999273731f6f11995f45ec4ed0ac7adb785f986",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 4,
+      "attempt": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "i": 4,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-cfbe3d6a-10b1-96bb-88ac-0e96eb23b47a",
+      "usage": {
+        "completion_tokens": 7966,
+        "prompt_tokens": 4953,
+        "total_tokens": 12919,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 7966
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "3101d3fd0c36d4c4002018de7f1258f0c8e5332f88cc015ad57c84af85ee32d4",
+      "reply_sha256": "3b1ea11442bfc33ae2c8d5e20b83fabb5af2f8657078e482d0444b0c93318970",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "syntax error: invalid syntax (<unknown>, line 1)",
+        "runs": null,
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 5,
+      "attempt": 1,
+      "utc": "2026-12-19T03:35:45+00:00",
+      "i": 5,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-e43a4ba2-02d4-9e91-82e7-37e95fc707e9",
+      "usage": {
+        "completion_tokens": 2222,
+        "prompt_tokens": 4953,
+        "total_tokens": 7175,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2222
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "a1f2a8922a20d45ab17d544266127445efc94af4f75ac25beff3bb9209d1be85",
+      "reply_sha256": "ea79d22c72d8fd5a6ec9e184648878a8ebf89ea9fc7d54b56c23856d2aa0a16e",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 3,
+      "attempt": 2,
+      "utc": "2026-12-19T03:37:06+00:00",
+      "i": 6,
+      "http_status": 200,
+      "finish_reason": "length",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-afd8c907-fa4e-9593-879a-d7972c5dc5a9",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 4953,
+        "total_tokens": 13145,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 8192
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "ok": false,
+      "checks": {
+        "finish_reason": "length (failed generation, C59)"
+      }
+    },
+    {
+      "rule": 4,
+      "attempt": 2,
+      "utc": "2026-12-19T03:37:06+00:00",
+      "i": 7,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-5d8960d8-06e9-9778-94ea-c2c22a9ae6c1",
+      "usage": {
+        "completion_tokens": 1999,
+        "prompt_tokens": 4953,
+        "total_tokens": 6952,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1999
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "3bc8884e53946fd6202755f44e84f3288bc972008caf66c5259a979e837ebc71",
+      "reply_sha256": "05506eb1e6a272f1b1c54aee53fcaffe19986ce28cc62ac2c7193c497b1fe7c2",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 5,
+      "attempt": 2,
+      "utc": "2026-12-19T03:37:06+00:00",
+      "i": 8,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-8fd7c954-7b52-9217-b377-c09a2d4dcc95",
+      "usage": {
+        "completion_tokens": 2860,
+        "prompt_tokens": 4953,
+        "total_tokens": 7813,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2860
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "6b93159f9e1aed7621e084c802a41c57b001b96889a683aca15eb0d9995d6878",
+      "reply_sha256": "0ef0763b61bd72b0fe663d1c06d7d690f78e1f286ea882d5de455a36567121e6",
+      "fenced": true,
+      "ok": false,
+      "checks": {
+        "static": "syntax error: unterminated triple-quoted string literal (detected at line 188) (<unknown>, line 4)",
+        "runs": null,
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 3,
+      "attempt": 3,
+      "utc": "2026-12-19T03:38:26+00:00",
+      "i": 9,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-33c9a94d-91f9-931f-a9fc-dd9fc3015306",
+      "usage": {
+        "completion_tokens": 2957,
+        "prompt_tokens": 4953,
+        "total_tokens": 7910,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2957
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "2a6582def6f004486d8eedf0317b7107dbf0ecd9595fdfdd4fe9eb620e0a6535",
+      "reply_sha256": "c197aed808793a7d73e11aa5167a69b86b8e74df24ec4a0d6eafe60434a3a9f1",
+      "fenced": true,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 4,
+      "attempt": 3,
+      "utc": "2026-12-19T03:38:26+00:00",
+      "i": 10,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-e694ecbc-9262-921f-8345-8d048ebe2842",
+      "usage": {
+        "completion_tokens": 1987,
+        "prompt_tokens": 4953,
+        "total_tokens": 6940,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1987
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "7ae8b94b708d5c09e93b8f5f00fc4c220eb54587ff77532003423e365683d42a",
+      "reply_sha256": "74e84485a6c0076ba4e9ba08b894546973f407e55d32bb3eaf99fe72b3326612",
+      "fenced": true,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 5,
+      "attempt": 3,
+      "utc": "2026-12-19T03:38:26+00:00",
+      "i": 11,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-c01d0790-2833-95d0-a566-f5c1bf995f6a",
+      "usage": {
+        "completion_tokens": 3186,
+        "prompt_tokens": 4953,
+        "total_tokens": 8139,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3186
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "66e19e9690e09ce32b426e79eefd3815657914cfeca7ccf39916b24cc79e187a",
+      "reply_sha256": "706b68a834040c281830a2a1b0e4ade25912195451b08f67344dea6fab2e8b60",
+      "fenced": true,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 3,
+      "attempt": 4,
+      "utc": "2026-12-19T03:39:00+00:00",
+      "i": 12,
+      "http_status": 200,
+      "finish_reason": "length",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-fc44941f-669a-9606-b7c0-cab51391efba",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 4953,
+        "total_tokens": 13145,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 8192
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "ok": false,
+      "checks": {
+        "finish_reason": "length (failed generation, C59)"
+      }
+    },
+    {
+      "rule": 4,
+      "attempt": 4,
+      "utc": "2026-12-19T03:39:00+00:00",
+      "i": 13,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-45936fd3-f42f-9ca9-b9db-6d3b31d8ca2d",
+      "usage": {
+        "completion_tokens": 2805,
+        "prompt_tokens": 4953,
+        "total_tokens": 7758,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2805
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "16f6769f0f43bf1a2a4823f916ee3cf11b0b2d60d773418b620088e3c2f3e61e",
+      "reply_sha256": "c3f63d0e4ab21ad0fa5aa795d10e0d06774fe796be78ade442f0f0563b23e7d1",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 5,
+      "attempt": 4,
+      "utc": "2026-12-19T03:39:00+00:00",
+      "i": 14,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-319c509b-40fd-9246-a567-91f5fa5ec139",
+      "usage": {
+        "completion_tokens": 7631,
+        "prompt_tokens": 4953,
+        "total_tokens": 12584,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 7631
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "9039585ed554a505908ee75013694403c807bd7635b3f5d538c38f1ef30aa697",
+      "reply_sha256": "b21ebcb7fa76620ff40f47948f86becaced7febd8659f5e987a51a843c5bbe29",
+      "fenced": true,
+      "ok": false,
+      "checks": {
+        "static": "syntax error: unterminated triple-quoted string literal (detected at line 489) (<unknown>, line 4)",
+        "runs": null,
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "rule": 3,
+      "attempt": 5,
+      "utc": "2026-12-19T03:40:18+00:00",
+      "i": 15,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-89216920-2a13-9b8e-821b-1825131529e7",
+      "usage": {
+        "completion_tokens": 3564,
+        "prompt_tokens": 4953,
+        "total_tokens": 8517,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3564
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "d11bc41857ab5809be5e079202a537f95ae940a392189633ac4cb975611af0c9",
+      "reply_sha256": "a20cfe50c3d35074c818805d0e4ceb5941f715cf91e70d78f174003f92103cb7",
+      "fenced": false,
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 16,
+      "utc": "2026-12-19T03:59:54+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-052b419a-0bf8-9a4d-92ac-7cb82ce24e9e",
+      "usage": {
+        "completion_tokens": 2165,
+        "prompt_tokens": 4953,
+        "total_tokens": 7118,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2165
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 3328,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "39ba3d3373b8efd05ce8e204342829dc5ccdbfc88573647f1573d102142e8b6f",
+      "reply_sha256": "1a1a324793d2ebe15b910b5c8d1897f321ff0ef4f60d4761345b22452dfbad1c",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 17,
+      "utc": "2026-12-19T03:59:54+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-8a75eaaa-3741-9265-8822-d83c5fe3d766",
+      "usage": {
+        "completion_tokens": 4117,
+        "prompt_tokens": 4953,
+        "total_tokens": 9070,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 4117
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "2bd8657398b2c42073501695c660fc2431fb95fee251a505e35170224041d044",
+      "reply_sha256": "0a8fc0eb927ef4e1daed796eeabdc005df712487f8ac835ffa138d97c74c97de",
+      "ok": false,
+      "checks": {
+        "static": "syntax error: unexpected indent (<unknown>, line 200)",
+        "runs": null,
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 18,
+      "utc": "2026-12-19T03:59:54+00:00",
+      "http_status": 200,
+      "finish_reason": "length",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-47d1b5a3-7400-9106-b18d-9ee4567c9307",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 4953,
+        "total_tokens": 13145,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 8192
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "ok": false,
+      "checks": {
+        "finish_reason": "length (failed generation)"
+      }
+    },
+    {
+      "i": 19,
+      "utc": "2026-12-19T04:01:08+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-b0f35d4c-01ff-973f-a932-e44a13973768",
+      "usage": {
+        "completion_tokens": 3810,
+        "prompt_tokens": 4953,
+        "total_tokens": 8763,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3810
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "133d2205ddc07fb3c28ef1e13bf8ff1d2abf2fde14fdc7bb8f07ff40a0e4c80f",
+      "reply_sha256": "50f0594e34b5c7ce95e1ed72192cf4fc7aca9c05e7b5e14568046b5824636185",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 20,
+      "utc": "2026-12-19T04:01:08+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-7202b286-731a-962c-b3ba-ae3843c2d986",
+      "usage": {
+        "completion_tokens": 2382,
+        "prompt_tokens": 4953,
+        "total_tokens": 7335,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2382
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "5bf00e6fa94f96c8d5dbe2d758b726a7584443130d8b9bb4e5079fc797622833",
+      "reply_sha256": "834895e9e371bd5c373e15f538f6e9f8f50a6804e9bef72b75f3767778788390",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 21,
+      "utc": "2026-12-19T04:01:08+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-6bf33669-0fb6-97e5-8751-16d6b90a7cc5",
+      "usage": {
+        "completion_tokens": 1768,
+        "prompt_tokens": 4953,
+        "total_tokens": 6721,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1768
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "6a1920b4609b20882ca484ffad093ff92bc126a919aee6a5e71fe36438118b54",
+      "reply_sha256": "34f8203a00460ac40e5419b05e4f611c547088e38b9ca649a4988f6309bcc40f",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 22,
+      "utc": "2026-12-19T04:01:48+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-ab78e9cb-c7e7-99d9-9961-e106dc573cd7",
+      "usage": {
+        "completion_tokens": 4012,
+        "prompt_tokens": 4953,
+        "total_tokens": 8965,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 4012
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "4146442743f2fb20fdecc3bcff00e3fbd713c7df92a9378ada6221c0edeab566",
+      "reply_sha256": "1cabc1bc44de1a1ebebcbacfff127c1266147df7027472be39f6dd1f04ff5b24",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 23,
+      "utc": "2026-12-19T04:01:48+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-6be35954-76ef-995b-9776-f8385445049f",
+      "usage": {
+        "completion_tokens": 2347,
+        "prompt_tokens": 4953,
+        "total_tokens": 7300,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2347
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "f19bdf49e52f4cad15776142555d51a590a7468509b517a7d2d5d5ca4a4452d8",
+      "reply_sha256": "c07f66c14916e8f073ab4d7ab5422b2ed0a6b50dcd106ef3d43d8d68fd9efe6f",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": "NameError: name 'deaths_cumulative' is not defined at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 24,
+      "utc": "2026-12-19T04:01:48+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-0b20b1e5-5b18-9eef-894e-71da493f1aae",
+      "usage": {
+        "completion_tokens": 2324,
+        "prompt_tokens": 4953,
+        "total_tokens": 7277,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2324
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "7ef5ea83b76ca40c17c18afe3b6198a6156fe4153f38b07419107ad3cd4bf38c",
+      "reply_sha256": "649eef9a088d964cf34bcaac8899cbc81b0f56189fa5dba788c97908253b8c8a",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 25,
+      "utc": "2026-12-19T04:02:29+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-18ec3110-69cd-9082-8ef0-4be314ea63ca",
+      "usage": {
+        "completion_tokens": 3576,
+        "prompt_tokens": 4953,
+        "total_tokens": 8529,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3576
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "0ca17dbbd539a6879a978461c96238b890024dc30a2cbdac9119cdfe76f4248f",
+      "reply_sha256": "de5f9b0a7f8bf7e2d0e8dc72e3829c2358407ef96e436f4c66f945d2eab2e3dc",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 26,
+      "utc": "2026-12-19T04:02:29+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-3144684e-a91a-9a82-b663-f45f50f153e1",
+      "usage": {
+        "completion_tokens": 2000,
+        "prompt_tokens": 4953,
+        "total_tokens": 6953,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2000
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "c8b866dc3e4f84b1bbbf80585a2524dcbe73a0c074a9b2b5adb63fc3fbe4964d",
+      "reply_sha256": "a91b7063b1783c3174193320a866daa3cdb56118f047b706e70353e307736143",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 27,
+      "utc": "2026-12-19T04:02:29+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-565142da-7feb-97a4-9cc2-223318f5d1fc",
+      "usage": {
+        "completion_tokens": 4470,
+        "prompt_tokens": 4953,
+        "total_tokens": 9423,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 4470
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "a1ee9f3052fcc722c9d536885337b43fd945f1e44251c62351848a9c70b830a4",
+      "reply_sha256": "5e2bfc6c4514772830b79e45336bf003dd4f80a79673f196a5bdf98d2cab7745",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 28,
+      "utc": "2026-12-19T04:03:17+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-31c2eda1-c57c-99f3-bf27-f782f117a375",
+      "usage": {
+        "completion_tokens": 1428,
+        "prompt_tokens": 4953,
+        "total_tokens": 6381,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1428
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "92e32773fe9a11b5080648f7e1315d2d5beaa3d51dd9ad8f85df891af15064e7",
+      "reply_sha256": "656acb2ecc9d6e6dc5d38e4caa0260e5da7cf080ef0d429bd3a28b1c7d73882e",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 29,
+      "utc": "2026-12-19T04:03:17+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-b27b3af3-b7d9-9b8c-a61b-d9aa31659a48",
+      "usage": {
+        "completion_tokens": 2072,
+        "prompt_tokens": 4953,
+        "total_tokens": 7025,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2072
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "8fd6a13eb89ea97d426d036b0737b5c27d8155ddbc97d33eff7f6f81d217e0cc",
+      "reply_sha256": "c390c8ec027c137201e824d5882ebda2ec4ce8ec664f362a1998426dc561abba",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 30,
+      "utc": "2026-12-19T04:03:17+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-a345b608-3799-9c8f-a6e9-0d1b9d1b3d3a",
+      "usage": {
+        "completion_tokens": 1928,
+        "prompt_tokens": 4953,
+        "total_tokens": 6881,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1928
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "ccb89c5cefd982c6e26014c6a905c61598cecd636b541210fc68cf9ce1b67751",
+      "reply_sha256": "2420131862d25e0085e4effa51d1927cfe86e9fc0445421d37ab5a7b947bd855",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 31,
+      "utc": "2026-12-19T04:03:39+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-7fdabe05-1460-9443-a68f-c55fa775ef6c",
+      "usage": {
+        "completion_tokens": 2296,
+        "prompt_tokens": 4953,
+        "total_tokens": 7249,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2296
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "7865b0c19ff9b4470c4ce90906faf68eb82365238fd1cb53e3466f4bbedac65f",
+      "reply_sha256": "8cacd5d4796a7fb848ed10bd8a5ace297492d44fdb45b9d490baeb1dd7012de7",
+      "ok": true,
+      "checks": {
+        "static": "pass",
+        "runs": "pass",
+        "probs": "pass",
+        "fields": "pass",
+        "deterministic": "pass"
+      }
+    },
+    {
+      "i": 32,
+      "utc": "2026-12-19T04:03:39+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-d2042d84-15e7-90f7-a9aa-fdb1d260462c",
+      "usage": {
+        "completion_tokens": 1833,
+        "prompt_tokens": 4953,
+        "total_tokens": 6786,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1833
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "96d9a315cab57b933f770505a7f1570ade17118e1dc09cd5955573ae42c5bc2a",
+      "reply_sha256": "459b2a839fb4c82bc384ba223e618ccd11148eaebc2b476a0d45dd627be85b83",
+      "ok": true,
+      "checks": {
+        "static": "pass",
+        "runs": "pass",
+        "probs": "pass",
+        "fields": "pass",
+        "deterministic": "pass"
+      }
+    },
+    {
+      "i": 33,
+      "utc": "2026-12-19T04:03:39+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-b7e056ec-b3e1-9b4f-9437-662fbf27a890",
+      "usage": {
+        "completion_tokens": 3006,
+        "prompt_tokens": 4953,
+        "total_tokens": 7959,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3006
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "de0ca3fa6417a0c2229fa28a83e3c7c20b6e4fdb9f08448c0301f83afda32a65",
+      "reply_sha256": "a21ad5c25c92c977fbf4614422e4b7a8430e9313f2496a902cbebc0916d5d418",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 34,
+      "utc": "2026-12-19T04:04:13+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-53941555-10b1-9a2f-b7da-88916e41fa40",
+      "usage": {
+        "completion_tokens": 2074,
+        "prompt_tokens": 4953,
+        "total_tokens": 7027,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 2074
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "3e8e9de5538cbe3154140bedfdba8af5951f5622c50b10af771a5383b0d871c5",
+      "reply_sha256": "3ea04f9d1b284037bf5e6715355c8d6363c8cbd54e1bff4d7fd0d061fad0fd4d",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": "NameError: name 'effic_score' is not defined at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "probs": null,
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 35,
+      "utc": "2026-12-19T04:04:34+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-d5f3a326-99c9-96b6-b675-9322649e9e03",
+      "usage": {
+        "completion_tokens": 4355,
+        "prompt_tokens": 4953,
+        "total_tokens": 9308,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 4355
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "53c8018207fc84036e9f088613b963c6318a519d926c0461e368deee06011640",
+      "reply_sha256": "1f86cfd5bde4908c146a699f44a6e3ae7866e5c77304fa36ab44f58d315a4ed9",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 0.9999 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 36,
+      "utc": "2026-12-19T04:05:20+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-a9c20e96-1177-9ce6-b371-fe08f916ac35",
+      "usage": {
+        "completion_tokens": 1967,
+        "prompt_tokens": 4953,
+        "total_tokens": 6920,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1967
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "0bc43a4c6cc42292b13e6ee971f108fd518244356930162593fdf3ea17633132",
+      "reply_sha256": "8c5afde7b2c90fd3788c7a592b022b83f70cd904622a44daf5ac6781810e9cc3",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 37,
+      "utc": "2026-12-19T04:05:42+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-24f77738-e3f0-97ac-be04-7e4db488abe8",
+      "usage": {
+        "completion_tokens": 1977,
+        "prompt_tokens": 4953,
+        "total_tokens": 6930,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1977
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "0da535aa6ea7a72e63822ca5fa1fda9b1ef9d00f2089a82ed3a5b44082815105",
+      "reply_sha256": "6029e70f74568c5cb77675639f0847e0ca997b86e3eb4b668b8fa5bf01841040",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 38,
+      "utc": "2026-12-19T04:06:03+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-74e8f5cc-b359-9407-ae26-9bdb3bd20cb5",
+      "usage": {
+        "completion_tokens": 3894,
+        "prompt_tokens": 4953,
+        "total_tokens": 8847,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 3894
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "169c5e5a1e122779ca8c8b31f3d7570501e79cf7f83a40631a34e8b00b91425e",
+      "reply_sha256": "4b4b4fd6ef2298facdaf5ba5e1115d843e85ac29fd55cb81fb924f883b850ccb",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 39,
+      "utc": "2026-12-19T04:06:47+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-679259ce-fe40-92fd-8c98-df0cddcd8477",
+      "usage": {
+        "completion_tokens": 6103,
+        "prompt_tokens": 4953,
+        "total_tokens": 11056,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 6103
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "020f567f38dc6e31db0927bf8a809e37c7b4c43f63a10917b077fa5f6d21b4a3",
+      "reply_sha256": "84965b4330f2e01b1282948510ef54e07ad5eddf013716e23ddd85a1940b4bfb",
+      "ok": false,
+      "checks": {
+        "static": "pass",
+        "runs": null,
+        "probs": "sum = 100.0 at {'deaths_7day_mean': 0.0, 'deaths_cumulative': 0.0, 'deaths_7day_mean_7d_ago': 0.0, 'current_action': 'stay_home', 'social_norm': 0.0, 'age_band': 0, 'vulnerability': 1.61e-05, 'occupation_flex': 0.0, 'response_efficacy': 0.0, 'population': 15000, 'day': 0}",
+        "fields": null,
+        "deterministic": null
+      }
+    },
+    {
+      "i": 40,
+      "utc": "2026-12-19T04:07:46+00:00",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "model_served": "qwen3.8-flash",
+      "response_id": "chatcmpl-2d9b5043-9671-98bf-a7f8-24970e60fef6",
+      "usage": {
+        "completion_tokens": 1811,
+        "prompt_tokens": 4953,
+        "total_tokens": 6764,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": null,
+          "rejected_prediction_tokens": null,
+          "text_tokens": 1811
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 4096,
+          "image_tokens": null,
+          "text_tokens": 4953
+        }
+      },
+      "error": null,
+      "code_sha256": "117f4ecae2851b4fcfb2a52e571bf558cda1240209d1d2cbb5ca4d82c5a921c4",
+      "reply_sha256": "fc67b58243b697b42e6b42c32bc61d35329b0799fc3b809e42cb1f3c34503d9c",
+      "ok": true,
+      "checks": {
+        "static": "pass",
+        "runs": "pass",
+        "probs": "pass",
+        "fields": "pass",
+        "deterministic": "pass"
+      }
+    }
+  ],
+  "frozen_utc": "2026-12-19T04:08:07+00:00"
+}
