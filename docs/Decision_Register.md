@@ -9646,6 +9646,28 @@ deaths.
 *Order:* this design is committed; examples drawn; checks; examples and instruction committed; plan printed; generation; rules
 frozen and committed; scoring and runs; results. Pools use at most 8 workers.
 
+**C112 examples and check results. EXPLORATORY. [Measured facts.]** Run 19 Dec 2026, `py -3.14 experiments/step39_fewshot.py
+--replay`, `--pick`, `--check`, `--check5`. 0 requests. Output: `results/fewshot/{replay,pick,check,check5}.log`.
+- **Example set:** `src/arm3_rules/qwen_v2_fewshot/examples.json`, SHA-256
+  `2042c11abbcb9d31769d46963c703ffdea1f5ccb164bdf6ae4e413f2ca56d48d`.
+- **Instruction:** `src/arm3_rules/qwen_v2_fewshot/arm3_instruction_fewshot.txt`, SHA-256
+  `0b48083998614cf4ccff3e8c198d0e69509d6e19141f411ce570f4aaa7b9b535` (3,280 → 11,501 characters).
+- *Drawn from* 1,097,465 distinct S1 prompts; the smallest of the 27 strata has 1,315.
+- *Answers behind the 30 means:* 71 in all. 13 examples rest on 1 answer, 5 on 2, 8 on 3 and 4 on 6, so many of the means
+  shown are noisy.
+- *Deaths in the examples:* the past-week mean is at most 0.5 a day (3 or 4 people a week). The examples cannot show how arm 2
+  would answer at the higher death levels of C100 (10 and 25).
+- *Two lines have long decimals* (for example `p.deaths_7day_mean=0.4999999999999999`): the renderer shows 3 deaths for that
+  value and 4 for 0.5, so the design's rule kept the digits for the whole line.
+- **Checks (all pass):**
+  1. All nine replays of arm 2 (S1–S3, seeds 0–2) are bit for bit, and every stored answer is matched to its prompt. The picker
+     gives the same set in a new process.
+  2. All 30 lines render to the prompt whose answers they carry.
+  3. The diff removes nothing and adds only the examples block.
+  4. Arm 2's mean answers scored against themselves give a gap of exactly 0 in each scenario (1,000 situations each, 27 of 27
+     strata).
+  5. The zero-shot rules reproduce C66's 150 runs bit for bit (11 series each).
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

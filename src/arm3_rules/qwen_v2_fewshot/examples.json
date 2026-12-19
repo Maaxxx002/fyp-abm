@@ -1,0 +1,1479 @@
+{
+ "source": "arm 2, S1, N = 15,000, seeds 0-2, stored answers",
+ "seed": [
+  1219,
+  0
+ ],
+ "examples": [
+  {
+   "prompt_sha256": "07829572aa16a8bd7e6f38a82784da458e9f35719f3c00d3b01d94a379ff608b",
+   "picked_by": "rising_high|normal|7-9",
+   "stratum": "rising_high|normal|7-9",
+   "seeds": [
+    2
+   ],
+   "askings": 3,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.05,
+     0.1,
+     0.85
+    ],
+    [
+     0.15,
+     0.35,
+     0.5
+    ],
+    [
+     0.2,
+     0.4,
+     0.4
+    ]
+   ],
+   "mean": [
+    0.13333333333333333,
+    0.2833333333333333,
+    0.5833333333333334
+   ],
+   "percents": [
+    14,
+    28,
+    58
+   ],
+   "digits": 16,
+   "fields": {
+    "deaths_7day_mean": 0.49999999999999994,
+    "deaths_cumulative": 22.399999999999995,
+    "deaths_7day_mean_7d_ago": 0.29999999999999993,
+    "current_action": "normal",
+    "social_norm": 0.3726,
+    "age_band": 9,
+    "vulnerability": 0.078,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.4351207434749537,
+    "population": 15000,
+    "day": 118
+   },
+   "line": "p.population=15000, p.day=118, p.deaths_7day_mean=0.4999999999999999, p.deaths_7day_mean_7d_ago=0.2999999999999999, p.deaths_cumulative=22.4, p.social_norm=0.3726, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.4351207434749537, p.current_action=\"normal\": A=14, B=28, C=58"
+  },
+  {
+   "prompt_sha256": "70825f7dacce3373fa7eb22d18c4e1969e92b72bc002a62e4bca3d0c37179fae",
+   "picked_by": "pre_death|precautions|0-3",
+   "stratum": "pre_death|precautions|0-3",
+   "seeds": [
+    1,
+    2
+   ],
+   "askings": 80,
+   "n_answers": 6,
+   "answers": [
+    [
+     0.15,
+     0.6,
+     0.25
+    ],
+    [
+     0.1,
+     0.75,
+     0.15
+    ],
+    [
+     0.1,
+     0.8,
+     0.1
+    ],
+    [
+     0.2,
+     0.75,
+     0.05
+    ],
+    [
+     0.2,
+     0.75,
+     0.05
+    ],
+    [
+     0.2,
+     0.65,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.15833333333333333,
+    0.7166666666666668,
+    0.12500000000000003
+   ],
+   "percents": [
+    16,
+    72,
+    12
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.24046666666666666,
+    "age_band": 0,
+    "vulnerability": 1.61e-05,
+    "occupation_flex": 0.5,
+    "response_efficacy": 0.3938439995796103,
+    "population": 15000,
+    "day": 17
+   },
+   "line": "p.population=15000, p.day=17, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2405, p.age_band=0, p.vulnerability=1.61e-05, p.occupation_flex=0.5, p.response_efficacy=0.3938, p.current_action=\"precautions\": A=16, B=72, C=12"
+  },
+  {
+   "prompt_sha256": "5db269ce2fd96c51070e0df292e28a72b7086094f561335537d9090b0ed4fd51",
+   "picked_by": "tail|normal|7-9",
+   "stratum": "tail|normal|7-9",
+   "seeds": [
+    0
+   ],
+   "askings": 2,
+   "n_answers": 2,
+   "answers": [
+    [
+     0.05,
+     0.15,
+     0.8
+    ],
+    [
+     0.05,
+     0.2,
+     0.75
+    ]
+   ],
+   "mean": [
+    0.05,
+    0.175,
+    0.775
+   ],
+   "percents": [
+    5,
+    18,
+    77
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 40.599999999999994,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.6733333333333333,
+    "age_band": 9,
+    "vulnerability": 0.078,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.2738603487874981,
+    "population": 15000,
+    "day": 439
+   },
+   "line": "p.population=15000, p.day=439, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=40.6, p.social_norm=0.6733, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.2739, p.current_action=\"normal\": A=5, B=18, C=77"
+  },
+  {
+   "prompt_sha256": "1b1b210f6515274c2fad1a2e90a8c0abd73323a0fed261fe3b14d4ddf1affff6",
+   "picked_by": "tail|normal|0-3",
+   "stratum": "tail|normal|0-3",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.05,
+     0.3,
+     0.65
+    ]
+   ],
+   "mean": [
+    0.05,
+    0.3,
+    0.65
+   ],
+   "percents": [
+    5,
+    30,
+    65
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.09999999999999999,
+    "deaths_cumulative": 39.199999999999996,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.6444,
+    "age_band": 3,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.2341142285941561,
+    "response_efficacy": 0.3703452152834519,
+    "population": 15000,
+    "day": 380
+   },
+   "line": "p.population=15000, p.day=380, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=39.2, p.social_norm=0.6444, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.2341, p.response_efficacy=0.3703, p.current_action=\"normal\": A=5, B=30, C=65"
+  },
+  {
+   "prompt_sha256": "8b862f323a9da7f95eaae45fc13bacec9896e675f0a70850eafc8b6768989812",
+   "picked_by": "tail|precautions|0-3",
+   "stratum": "tail|precautions|0-3",
+   "seeds": [
+    1
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.1,
+     0.75,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.1,
+    0.75,
+    0.15
+   ],
+   "percents": [
+    10,
+    75,
+    15
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 45.5,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.6375333333333333,
+    "age_band": 3,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.9547150136640193,
+    "response_efficacy": 0.5670089319756954,
+    "population": 15000,
+    "day": 346
+   },
+   "line": "p.population=15000, p.day=346, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=45.5, p.social_norm=0.6375, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.9547, p.response_efficacy=0.567, p.current_action=\"precautions\": A=10, B=75, C=15"
+  },
+  {
+   "prompt_sha256": "790818df5fa2321c582da01223a21ab0500268c7579975f4a0d7392cfa608ae1",
+   "picked_by": "random",
+   "stratum": "tail|precautions|4-6",
+   "seeds": [
+    2
+   ],
+   "askings": 5,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.2,
+     0.75,
+     0.05
+    ],
+    [
+     0.1,
+     0.85,
+     0.05
+    ],
+    [
+     0.1,
+     0.85,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.13333333333333333,
+    0.8166666666666668,
+    0.05000000000000001
+   ],
+   "percents": [
+    13,
+    82,
+    5
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 44.099999999999994,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.6319333333333333,
+    "age_band": 4,
+    "vulnerability": 0.000844,
+    "occupation_flex": 0.6760875005111273,
+    "response_efficacy": 0.8334945853607622,
+    "population": 15000,
+    "day": 416
+   },
+   "line": "p.population=15000, p.day=416, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.1, p.social_norm=0.6319, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.6761, p.response_efficacy=0.8335, p.current_action=\"precautions\": A=13, B=82, C=5"
+  },
+  {
+   "prompt_sha256": "823a655426d1fadcbe88ad5a9f4029164cbc03111f90b0954896a657e8bceb98",
+   "picked_by": "pre_death|precautions|7-9",
+   "stratum": "pre_death|precautions|7-9",
+   "seeds": [
+    1,
+    2
+   ],
+   "askings": 58,
+   "n_answers": 6,
+   "answers": [
+    [
+     0.6,
+     0.35,
+     0.05
+    ],
+    [
+     0.1,
+     0.85,
+     0.05
+    ],
+    [
+     0.4,
+     0.5,
+     0.1
+    ],
+    [
+     0.4,
+     0.5,
+     0.1
+    ],
+    [
+     0.1,
+     0.85,
+     0.05
+    ],
+    [
+     0.6,
+     0.35,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.3666666666666667,
+    0.5666666666666668,
+    0.06666666666666667
+   ],
+   "percents": [
+    37,
+    57,
+    6
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.32853333333333334,
+    "age_band": 8,
+    "vulnerability": 0.0428,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.58422637146858,
+    "population": 15000,
+    "day": 10
+   },
+   "line": "p.population=15000, p.day=10, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.3285, p.age_band=8, p.vulnerability=0.0428, p.occupation_flex=1, p.response_efficacy=0.5842, p.current_action=\"precautions\": A=37, B=57, C=6"
+  },
+  {
+   "prompt_sha256": "9057248fe08419ed03f7b08dadf5d1ee97d455dfcc2568b1ce098b8d5459eeba",
+   "picked_by": "tail|precautions|4-6",
+   "stratum": "tail|precautions|4-6",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.1,
+     0.6,
+     0.3
+    ]
+   ],
+   "mean": [
+    0.1,
+    0.6,
+    0.3
+   ],
+   "percents": [
+    10,
+    60,
+    30
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 40.599999999999994,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.6728,
+    "age_band": 5,
+    "vulnerability": 0.00161,
+    "occupation_flex": 0.9392358833941405,
+    "response_efficacy": 0.26716865015115104,
+    "population": 15000,
+    "day": 442
+   },
+   "line": "p.population=15000, p.day=442, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=40.6, p.social_norm=0.6728, p.age_band=5, p.vulnerability=0.00161, p.occupation_flex=0.9392, p.response_efficacy=0.2672, p.current_action=\"precautions\": A=10, B=60, C=30"
+  },
+  {
+   "prompt_sha256": "11a218adb6164f873d82ff8f2a8f0d97135b198ad63dc80b61be73b2dc9ce387",
+   "picked_by": "tail|stay_home|0-3",
+   "stratum": "tail|stay_home|0-3",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.15,
+     0.7,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.15,
+    0.7,
+    0.15
+   ],
+   "percents": [
+    15,
+    70,
+    15
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.09999999999999999,
+    "deaths_cumulative": 37.099999999999994,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.6160666666666667,
+    "age_band": 2,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.5224773484221443,
+    "response_efficacy": 0.624881270574178,
+    "population": 15000,
+    "day": 272
+   },
+   "line": "p.population=15000, p.day=272, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=37.1, p.social_norm=0.6161, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.5225, p.response_efficacy=0.6249, p.current_action=\"stay_home\": A=15, B=70, C=15"
+  },
+  {
+   "prompt_sha256": "ef55e4b6f9f85c0619a3d2c7c2701e981f7f0bccd055e07408e8f8bc93cd8dbe",
+   "picked_by": "pre_death|normal|0-3",
+   "stratum": "pre_death|normal|0-3",
+   "seeds": [
+    1,
+    2
+   ],
+   "askings": 2,
+   "n_answers": 2,
+   "answers": [
+    [
+     0.05,
+     0.1,
+     0.85
+    ],
+    [
+     0.01,
+     0.24,
+     0.75
+    ]
+   ],
+   "mean": [
+    0.030000000000000002,
+    0.16999999999999998,
+    0.8
+   ],
+   "percents": [
+    3,
+    17,
+    80
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.9358,
+    "age_band": 2,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.4626191242749794,
+    "response_efficacy": 0.22835571837757696,
+    "population": 15000,
+    "day": 1
+   },
+   "line": "p.population=15000, p.day=1, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.9358, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.4626, p.response_efficacy=0.2284, p.current_action=\"normal\": A=3, B=17, C=80"
+  },
+  {
+   "prompt_sha256": "5c230df851df0082ed0cfe0d4f4b92706f85c397b09218c92cc597f6efbd40ba",
+   "picked_by": "rising_high|normal|0-3",
+   "stratum": "rising_high|normal|0-3",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.05,
+     0.1,
+     0.85
+    ]
+   ],
+   "mean": [
+    0.05,
+    0.1,
+    0.85
+   ],
+   "percents": [
+    5,
+    10,
+    85
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.09999999999999999,
+    "deaths_cumulative": 3.5,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.23293333333333333,
+    "age_band": 2,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.7435836100450116,
+    "response_efficacy": 0.10006937982862782,
+    "population": 15000,
+    "day": 68
+   },
+   "line": "p.population=15000, p.day=68, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=3.5, p.social_norm=0.2329, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.7436, p.response_efficacy=0.1001, p.current_action=\"normal\": A=5, B=10, C=85"
+  },
+  {
+   "prompt_sha256": "5523ea10561e011ba58d0034e76c54e7f80ceee4ba37877acb0c6374a5b84f52",
+   "picked_by": "rising_high|stay_home|4-6",
+   "stratum": "rising_high|stay_home|4-6",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.5,
+     0.45,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.5,
+    0.45,
+    0.05
+   ],
+   "percents": [
+    50,
+    45,
+    5
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 5.6,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.24906666666666666,
+    "age_band": 4,
+    "vulnerability": 0.000844,
+    "occupation_flex": 0.15242770172275744,
+    "response_efficacy": 0.859218500482928,
+    "population": 15000,
+    "day": 108
+   },
+   "line": "p.population=15000, p.day=108, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=5.6, p.social_norm=0.2491, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.1524, p.response_efficacy=0.8592, p.current_action=\"stay_home\": A=50, B=45, C=5"
+  },
+  {
+   "prompt_sha256": "462d1c67759d341c1b6f2f05be3bb72c67498a116a69a6191393b29734c57de4",
+   "picked_by": "random",
+   "stratum": "tail|precautions|0-3",
+   "seeds": [
+    1
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.1,
+     0.75,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.1,
+    0.75,
+    0.15
+   ],
+   "percents": [
+    10,
+    75,
+    15
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 44.8,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.6379333333333334,
+    "age_band": 3,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.1478109654140399,
+    "response_efficacy": 0.3692048469478888,
+    "population": 15000,
+    "day": 288
+   },
+   "line": "p.population=15000, p.day=288, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.8, p.social_norm=0.6379, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.1478, p.response_efficacy=0.3692, p.current_action=\"precautions\": A=10, B=75, C=15"
+  },
+  {
+   "prompt_sha256": "03a36570f569b8de5f92f1da38252e0a5525ba2958d07cb0323006b13e53b3b6",
+   "picked_by": "tail|normal|4-6",
+   "stratum": "tail|normal|4-6",
+   "seeds": [
+    0
+   ],
+   "askings": 2,
+   "n_answers": 2,
+   "answers": [
+    [
+     0.05,
+     0.15,
+     0.8
+    ],
+    [
+     0.05,
+     0.1,
+     0.85
+    ]
+   ],
+   "mean": [
+    0.05,
+    0.125,
+    0.825
+   ],
+   "percents": [
+    5,
+    13,
+    82
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.19999999999999998,
+    "deaths_cumulative": 34.99999999999999,
+    "deaths_7day_mean_7d_ago": 0.19999999999999998,
+    "current_action": "normal",
+    "social_norm": 0.5933333333333334,
+    "age_band": 6,
+    "vulnerability": 0.00595,
+    "occupation_flex": 0.48513323689208837,
+    "response_efficacy": 0.2102220800950008,
+    "population": 15000,
+    "day": 233
+   },
+   "line": "p.population=15000, p.day=233, p.deaths_7day_mean=0.2, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=35, p.social_norm=0.5933, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.4851, p.response_efficacy=0.2102, p.current_action=\"normal\": A=5, B=13, C=82"
+  },
+  {
+   "prompt_sha256": "3a0d99d2cada851adb5be6c3d9f4747261736b3bf3ebd40cc0ab1912430bf19f",
+   "picked_by": "rising_high|precautions|0-3",
+   "stratum": "rising_high|precautions|0-3",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.25,
+     0.65,
+     0.1
+    ]
+   ],
+   "mean": [
+    0.25,
+    0.65,
+    0.1
+   ],
+   "percents": [
+    25,
+    65,
+    10
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.39999999999999997,
+    "deaths_cumulative": 13.299999999999997,
+    "deaths_7day_mean_7d_ago": 0.39999999999999997,
+    "current_action": "precautions",
+    "social_norm": 0.3304,
+    "age_band": 2,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.6121371445014308,
+    "response_efficacy": 0.8386337293881104,
+    "population": 15000,
+    "day": 141
+   },
+   "line": "p.population=15000, p.day=141, p.deaths_7day_mean=0.4, p.deaths_7day_mean_7d_ago=0.4, p.deaths_cumulative=13.3, p.social_norm=0.3304, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.6121, p.response_efficacy=0.8386, p.current_action=\"precautions\": A=25, B=65, C=10"
+  },
+  {
+   "prompt_sha256": "6eed2f4532f50f13d5fb426717d2793e122136ef25973c363fcebf2ba98e96a3",
+   "picked_by": "tail|stay_home|4-6",
+   "stratum": "tail|stay_home|4-6",
+   "seeds": [
+    1
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.3,
+     0.6,
+     0.1
+    ]
+   ],
+   "mean": [
+    0.3,
+    0.6,
+    0.1
+   ],
+   "percents": [
+    30,
+    60,
+    10
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 44.8,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.632,
+    "age_band": 6,
+    "vulnerability": 0.00595,
+    "occupation_flex": 0.1568383051935777,
+    "response_efficacy": 0.6436057724975597,
+    "population": 15000,
+    "day": 295
+   },
+   "line": "p.population=15000, p.day=295, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.8, p.social_norm=0.632, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.1568, p.response_efficacy=0.6436, p.current_action=\"stay_home\": A=30, B=60, C=10"
+  },
+  {
+   "prompt_sha256": "70284221c0b17f72b78aea5305e1bd403e726b48194e42e8ceb6efd1fb1030dc",
+   "picked_by": "rising_high|precautions|4-6",
+   "stratum": "rising_high|precautions|4-6",
+   "seeds": [
+    2
+   ],
+   "askings": 3,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.1,
+     0.8,
+     0.1
+    ],
+    [
+     0.2,
+     0.75,
+     0.05
+    ],
+    [
+     0.15,
+     0.7,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.15000000000000002,
+    0.75,
+    0.10000000000000002
+   ],
+   "percents": [
+    15,
+    75,
+    10
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.29999999999999993,
+    "deaths_cumulative": 13.999999999999998,
+    "deaths_7day_mean_7d_ago": 0.09999999999999999,
+    "current_action": "precautions",
+    "social_norm": 0.3002666666666667,
+    "age_band": 4,
+    "vulnerability": 0.000844,
+    "occupation_flex": 0.7999243949533351,
+    "response_efficacy": 0.2281463945803285,
+    "population": 15000,
+    "day": 96
+   },
+   "line": "p.population=15000, p.day=96, p.deaths_7day_mean=0.3, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=14, p.social_norm=0.3003, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.7999, p.response_efficacy=0.2281, p.current_action=\"precautions\": A=15, B=75, C=10"
+  },
+  {
+   "prompt_sha256": "1e29e74108b0139426bf73e7c792d6e39596ac1b49305dc92b05bd477da164ff",
+   "picked_by": "rising_high|stay_home|0-3",
+   "stratum": "rising_high|stay_home|0-3",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.1,
+     0.65,
+     0.25
+    ]
+   ],
+   "mean": [
+    0.1,
+    0.65,
+    0.25
+   ],
+   "percents": [
+    10,
+    65,
+    25
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.19999999999999998,
+    "deaths_cumulative": 5.6,
+    "deaths_7day_mean_7d_ago": 0.09999999999999999,
+    "current_action": "stay_home",
+    "social_norm": 0.20753333333333332,
+    "age_band": 2,
+    "vulnerability": 0.000309,
+    "occupation_flex": 0.3073206889309136,
+    "response_efficacy": 0.2536615290316324,
+    "population": 15000,
+    "day": 84
+   },
+   "line": "p.population=15000, p.day=84, p.deaths_7day_mean=0.2, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=5.6, p.social_norm=0.2075, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.3073, p.response_efficacy=0.2537, p.current_action=\"stay_home\": A=10, B=65, C=25"
+  },
+  {
+   "prompt_sha256": "45be27ee5ce7cb2298bd31386522160a995ab265e4e35cc2b2914ce4bedce90d",
+   "picked_by": "rising_high|stay_home|7-9",
+   "stratum": "rising_high|stay_home|7-9",
+   "seeds": [
+    2
+   ],
+   "askings": 40,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.7,
+     0.25,
+     0.05
+    ],
+    [
+     0.85,
+     0.14,
+     0.01
+    ],
+    [
+     0.8,
+     0.15,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.7833333333333332,
+    0.18000000000000002,
+    0.036666666666666674
+   ],
+   "percents": [
+    78,
+    18,
+    4
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.29999999999999993,
+    "deaths_cumulative": 3.5,
+    "deaths_7day_mean_7d_ago": 0.19999999999999998,
+    "current_action": "stay_home",
+    "social_norm": 0.17166666666666666,
+    "age_band": 7,
+    "vulnerability": 0.0193,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.6396258370401583,
+    "population": 15000,
+    "day": 31
+   },
+   "line": "p.population=15000, p.day=31, p.deaths_7day_mean=0.3, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=3.5, p.social_norm=0.1717, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.6396, p.current_action=\"stay_home\": A=78, B=18, C=4"
+  },
+  {
+   "prompt_sha256": "24e8feb6cf1ed8f48c59d2486e1e114a995eff6ecb965c7c2a4e23f0d186683b",
+   "picked_by": "random",
+   "stratum": "tail|precautions|4-6",
+   "seeds": [
+    1
+   ],
+   "askings": 2,
+   "n_answers": 2,
+   "answers": [
+    [
+     0.1,
+     0.85,
+     0.05
+    ],
+    [
+     0.15,
+     0.8,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.125,
+    0.825,
+    0.05
+   ],
+   "percents": [
+    13,
+    82,
+    5
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.09999999999999999,
+    "deaths_cumulative": 41.3,
+    "deaths_7day_mean_7d_ago": 0.19999999999999998,
+    "current_action": "precautions",
+    "social_norm": 0.5804,
+    "age_band": 6,
+    "vulnerability": 0.00595,
+    "occupation_flex": 0.5691936108326184,
+    "response_efficacy": 0.7901295546292485,
+    "population": 15000,
+    "day": 187
+   },
+   "line": "p.population=15000, p.day=187, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=41.3, p.social_norm=0.5804, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.5692, p.response_efficacy=0.7901, p.current_action=\"precautions\": A=13, B=82, C=5"
+  },
+  {
+   "prompt_sha256": "990ee9c314cd08d5681bffa60a736b8096ee2d6d49c356ff460deb36788f7f69",
+   "picked_by": "pre_death|precautions|4-6",
+   "stratum": "pre_death|precautions|4-6",
+   "seeds": [
+    2
+   ],
+   "askings": 2,
+   "n_answers": 2,
+   "answers": [
+    [
+     0.05,
+     0.8,
+     0.15
+    ],
+    [
+     0.1,
+     0.85,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.07500000000000001,
+    0.825,
+    0.1
+   ],
+   "percents": [
+    8,
+    82,
+    10
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.5375333333333333,
+    "age_band": 4,
+    "vulnerability": 0.000844,
+    "occupation_flex": 0.09309113910687132,
+    "response_efficacy": 0.3623008798609614,
+    "population": 15000,
+    "day": 5
+   },
+   "line": "p.population=15000, p.day=5, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.5375, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.09309, p.response_efficacy=0.3623, p.current_action=\"precautions\": A=8, B=82, C=10"
+  },
+  {
+   "prompt_sha256": "4c8458ba454c91a407c4a3593d00c85e192bf50407c4ea77a9594fbdc2583e4b",
+   "picked_by": "pre_death|stay_home|4-6",
+   "stratum": "pre_death|stay_home|4-6",
+   "seeds": [
+    1
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.4,
+     0.5,
+     0.1
+    ]
+   ],
+   "mean": [
+    0.4,
+    0.5,
+    0.1
+   ],
+   "percents": [
+    40,
+    50,
+    10
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.2868,
+    "age_band": 6,
+    "vulnerability": 0.00595,
+    "occupation_flex": 0.28425434598652644,
+    "response_efficacy": 0.43752632951509635,
+    "population": 15000,
+    "day": 12
+   },
+   "line": "p.population=15000, p.day=12, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2868, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.2843, p.response_efficacy=0.4375, p.current_action=\"stay_home\": A=40, B=50, C=10"
+  },
+  {
+   "prompt_sha256": "99c9fdcf19245bac83bdbbac98a993ddf8f43a9096a4e1d90717a9b32d508910",
+   "picked_by": "rising_high|precautions|7-9",
+   "stratum": "rising_high|precautions|7-9",
+   "seeds": [
+    2
+   ],
+   "askings": 4,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.6,
+     0.35,
+     0.05
+    ],
+    [
+     0.15,
+     0.8,
+     0.05
+    ],
+    [
+     0.05,
+     0.8,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.26666666666666666,
+    0.65,
+    0.08333333333333333
+   ],
+   "percents": [
+    27,
+    65,
+    8
+   ],
+   "digits": 16,
+   "fields": {
+    "deaths_7day_mean": 0.49999999999999994,
+    "deaths_cumulative": 27.299999999999997,
+    "deaths_7day_mean_7d_ago": 0.19999999999999998,
+    "current_action": "precautions",
+    "social_norm": 0.42206666666666665,
+    "age_band": 9,
+    "vulnerability": 0.078,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.34114234562786433,
+    "population": 15000,
+    "day": 132
+   },
+   "line": "p.population=15000, p.day=132, p.deaths_7day_mean=0.4999999999999999, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=27.3, p.social_norm=0.4220666666666666, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.3411423456278643, p.current_action=\"precautions\": A=27, B=65, C=8"
+  },
+  {
+   "prompt_sha256": "e6e0c6c90b175740c7c5dd8a9a86ecec7c6ddde885343e3db04c100c44b47fde",
+   "picked_by": "pre_death|normal|7-9",
+   "stratum": "pre_death|normal|7-9",
+   "seeds": [
+    1
+   ],
+   "askings": 3,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.2,
+     0.6,
+     0.2
+    ],
+    [
+     0.05,
+     0.3,
+     0.65
+    ],
+    [
+     0.15,
+     0.6,
+     0.25
+    ]
+   ],
+   "mean": [
+    0.13333333333333333,
+    0.5,
+    0.3666666666666667
+   ],
+   "percents": [
+    13,
+    50,
+    37
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.22706666666666667,
+    "age_band": 9,
+    "vulnerability": 0.078,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.6048484007375502,
+    "population": 15000,
+    "day": 27
+   },
+   "line": "p.population=15000, p.day=27, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2271, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.6048, p.current_action=\"normal\": A=13, B=50, C=37"
+  },
+  {
+   "prompt_sha256": "a1b0da9386365b8f18539a140ee84791013b0faaf0ea3de3afdc990248389ff2",
+   "picked_by": "pre_death|normal|4-6",
+   "stratum": "pre_death|normal|4-6",
+   "seeds": [
+    2
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.1,
+     0.55,
+     0.35
+    ]
+   ],
+   "mean": [
+    0.1,
+    0.55,
+    0.35
+   ],
+   "percents": [
+    10,
+    55,
+    35
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.2562,
+    "age_band": 4,
+    "vulnerability": 0.000844,
+    "occupation_flex": 0.10116251159006219,
+    "response_efficacy": 0.7733664799756224,
+    "population": 15000,
+    "day": 15
+   },
+   "line": "p.population=15000, p.day=15, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2562, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.1012, p.response_efficacy=0.7734, p.current_action=\"normal\": A=10, B=55, C=35"
+  },
+  {
+   "prompt_sha256": "f8ef8cba0805df2c1a28cb7c88b06dfd3e7e3431802f6193440d92f2b4a145c0",
+   "picked_by": "pre_death|stay_home|0-3",
+   "stratum": "pre_death|stay_home|0-3",
+   "seeds": [
+    1,
+    2
+   ],
+   "askings": 28,
+   "n_answers": 6,
+   "answers": [
+    [
+     0.4,
+     0.55,
+     0.05
+    ],
+    [
+     0.3,
+     0.55,
+     0.15
+    ],
+    [
+     0.4,
+     0.5,
+     0.1
+    ],
+    [
+     0.1,
+     0.6,
+     0.3
+    ],
+    [
+     0.2,
+     0.75,
+     0.05
+    ],
+    [
+     0.1,
+     0.75,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.25000000000000006,
+    0.6166666666666667,
+    0.13333333333333336
+   ],
+   "percents": [
+    25,
+    62,
+    13
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.32853333333333334,
+    "age_band": 1,
+    "vulnerability": 6.95e-05,
+    "occupation_flex": 0.5,
+    "response_efficacy": 0.5781130333120437,
+    "population": 15000,
+    "day": 10
+   },
+   "line": "p.population=15000, p.day=10, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.3285, p.age_band=1, p.vulnerability=6.95e-05, p.occupation_flex=0.5, p.response_efficacy=0.5781, p.current_action=\"stay_home\": A=25, B=62, C=13"
+  },
+  {
+   "prompt_sha256": "db20fd0fd16c0826c72b3e66017816d54941b0beed42794dc4942bde97a4b6c3",
+   "picked_by": "tail|stay_home|7-9",
+   "stratum": "tail|stay_home|7-9",
+   "seeds": [
+    0
+   ],
+   "askings": 6,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.3,
+     0.65,
+     0.05
+    ],
+    [
+     0.6,
+     0.35,
+     0.05
+    ],
+    [
+     0.5,
+     0.4,
+     0.1
+    ]
+   ],
+   "mean": [
+    0.4666666666666666,
+    0.4666666666666666,
+    0.06666666666666667
+   ],
+   "percents": [
+    47,
+    47,
+    6
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 39.2,
+    "deaths_7day_mean_7d_ago": 0.09999999999999999,
+    "current_action": "stay_home",
+    "social_norm": 0.6511333333333333,
+    "age_band": 7,
+    "vulnerability": 0.0193,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.508545337112123,
+    "population": 15000,
+    "day": 386
+   },
+   "line": "p.population=15000, p.day=386, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=39.2, p.social_norm=0.6511, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.5085, p.current_action=\"stay_home\": A=47, B=47, C=6"
+  },
+  {
+   "prompt_sha256": "5f036e53f805946604073e39419aa652de4e993355230955e1fc661e01295888",
+   "picked_by": "rising_high|normal|4-6",
+   "stratum": "rising_high|normal|4-6",
+   "seeds": [
+    0
+   ],
+   "askings": 1,
+   "n_answers": 1,
+   "answers": [
+    [
+     0.05,
+     0.1,
+     0.85
+    ]
+   ],
+   "mean": [
+    0.05,
+    0.1,
+    0.85
+   ],
+   "percents": [
+    5,
+    10,
+    85
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 5.6,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "normal",
+    "social_norm": 0.2508,
+    "age_band": 6,
+    "vulnerability": 0.00595,
+    "occupation_flex": 0.9782604997217178,
+    "response_efficacy": 0.13650887670906617,
+    "population": 15000,
+    "day": 109
+   },
+   "line": "p.population=15000, p.day=109, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=5.6, p.social_norm=0.2508, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.9783, p.response_efficacy=0.1365, p.current_action=\"normal\": A=5, B=10, C=85"
+  },
+  {
+   "prompt_sha256": "8a6bb0d8e01d9e9deb0675f69490048bce149b1a326c0160be0c9e875cd8c688",
+   "picked_by": "pre_death|stay_home|7-9",
+   "stratum": "pre_death|stay_home|7-9",
+   "seeds": [
+    1,
+    2
+   ],
+   "askings": 16,
+   "n_answers": 6,
+   "answers": [
+    [
+     0.95,
+     0.04,
+     0.01
+    ],
+    [
+     0.9,
+     0.1,
+     0.0
+    ],
+    [
+     0.95,
+     0.04,
+     0.01
+    ],
+    [
+     0.8,
+     0.15,
+     0.05
+    ],
+    [
+     0.8,
+     0.15,
+     0.05
+    ],
+    [
+     0.7,
+     0.25,
+     0.05
+    ]
+   ],
+   "mean": [
+    0.85,
+    0.12166666666666666,
+    0.028333333333333335
+   ],
+   "percents": [
+    85,
+    12,
+    3
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 0.0,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "stay_home",
+    "social_norm": 0.47546666666666665,
+    "age_band": 8,
+    "vulnerability": 0.0428,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.9005573141751397,
+    "population": 15000,
+    "day": 6
+   },
+   "line": "p.population=15000, p.day=6, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.4755, p.age_band=8, p.vulnerability=0.0428, p.occupation_flex=1, p.response_efficacy=0.9006, p.current_action=\"stay_home\": A=85, B=12, C=3"
+  },
+  {
+   "prompt_sha256": "bacfb6023147a8ed594d5cad01d952b9da48f09dfb4732097690ce0bab694c26",
+   "picked_by": "tail|precautions|7-9",
+   "stratum": "tail|precautions|7-9",
+   "seeds": [
+    1
+   ],
+   "askings": 24,
+   "n_answers": 3,
+   "answers": [
+    [
+     0.15,
+     0.7,
+     0.15
+    ],
+    [
+     0.2,
+     0.65,
+     0.15
+    ],
+    [
+     0.15,
+     0.7,
+     0.15
+    ]
+   ],
+   "mean": [
+    0.16666666666666666,
+    0.6833333333333332,
+    0.15
+   ],
+   "percents": [
+    17,
+    68,
+    15
+   ],
+   "digits": 4,
+   "fields": {
+    "deaths_7day_mean": 0.0,
+    "deaths_cumulative": 45.5,
+    "deaths_7day_mean_7d_ago": 0.0,
+    "current_action": "precautions",
+    "social_norm": 0.6340666666666667,
+    "age_band": 7,
+    "vulnerability": 0.0193,
+    "occupation_flex": 1.0,
+    "response_efficacy": 0.4483991318147685,
+    "population": 15000,
+    "day": 338
+   },
+   "line": "p.population=15000, p.day=338, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=45.5, p.social_norm=0.6341, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.4484, p.current_action=\"precautions\": A=17, B=68, C=15"
+  }
+ ]
+}

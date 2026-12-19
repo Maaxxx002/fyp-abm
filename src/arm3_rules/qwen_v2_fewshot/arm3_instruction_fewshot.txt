@@ -1,0 +1,94 @@
+Below is a description that is shown to people living in a town where an infectious disease
+is spreading. Each person reads it with the parts in curly brackets filled in for their own
+situation, and replies with the probability that they choose each option.
+
+--- DESCRIPTION (template) ---
+You live in a town of {population} people. An infectious disease has been spreading in your town for {day} days.
+
+{deaths_recent} {deaths_earlier} In total, {deaths_cumulative} people in your town have died of it so far.
+
+About {social_norm} of people in your town are going about their lives normally.
+
+You are {age_band}. For someone your age, this disease is fatal in {vulnerability} cases.
+
+How easily you could stay at home if you chose to: {occupation_flex} on a scale from 0 (not at all) to 10 (completely).
+How much you believe that taking precautions protects you: {response_efficacy} on a scale from 0 (not at all) to 10 (completely).
+
+Lately you have been {current_action}.
+
+What will you do from today? The options are:
+A) Stay at home.
+B) Go out, but take precautions.
+C) Go out and carry on as normal.
+
+Give the probability, in percent, that you choose each option. Use whole numbers that add up to 100. Reply in exactly this form and nothing else:
+A=<number>, B=<number>, C=<number>
+--- END ---
+
+Write a Python function that, for any one person, gives the probability that they choose each
+option.
+
+def decide(p):
+    ...
+    return {"stay_home": ..., "precautions": ..., "normal": ...}
+
+"stay_home" is option A, "precautions" is option B, "normal" is option C.
+
+`p` has these attributes (raw values, before they are written into the description):
+- p.population (int): number of people in the town; {population}.
+- p.day (int, >= 0): days the disease has been spreading; {day}.
+- p.deaths_7day_mean (float, >= 0): deaths per day, averaged over the past 7 days (over the
+  days so far, if fewer than 7). {deaths_recent} shows this as a whole-number total: the
+  average times min(7, day), rounded.
+- p.deaths_7day_mean_7d_ago (float, >= 0): the same average as it was 7 days ago (0 before
+  day 7). {deaths_earlier} shows this as a whole-number total: the average times
+  min(7, day - 7), rounded.
+- p.deaths_cumulative (float, >= 0): total deaths so far; {deaths_cumulative}, rounded.
+- p.social_norm (float, 0 to 1): {social_norm} is 100 * p.social_norm, rounded, then "%".
+- p.age_band (int, 0 to 9): 0 = under 10, 1 = 10-19, 2 = 20-24, 3 = 25-29, 4 = 30s, 5 = 40s,
+  6 = 50s, 7 = 60s, 8 = 70s, 9 = 80 or over; {age_band}.
+- p.vulnerability (float, 0 to 1): the chance the disease is fatal for someone this age;
+  {vulnerability} writes it as "about k in M".
+- p.occupation_flex (float, 0 to 1): {occupation_flex} is 10 * p.occupation_flex, rounded.
+- p.response_efficacy (float, 0 to 1): {response_efficacy} is 10 * p.response_efficacy, rounded.
+- p.current_action (str): "stay_home", "precautions" or "normal"; {current_action}.
+
+Examples of decisions in this town. Each line shows a situation and the split between A, B and C (in %) chosen for it.
+p.population=15000, p.day=118, p.deaths_7day_mean=0.4999999999999999, p.deaths_7day_mean_7d_ago=0.2999999999999999, p.deaths_cumulative=22.4, p.social_norm=0.3726, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.4351207434749537, p.current_action="normal": A=14, B=28, C=58
+p.population=15000, p.day=17, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2405, p.age_band=0, p.vulnerability=1.61e-05, p.occupation_flex=0.5, p.response_efficacy=0.3938, p.current_action="precautions": A=16, B=72, C=12
+p.population=15000, p.day=439, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=40.6, p.social_norm=0.6733, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.2739, p.current_action="normal": A=5, B=18, C=77
+p.population=15000, p.day=380, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=39.2, p.social_norm=0.6444, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.2341, p.response_efficacy=0.3703, p.current_action="normal": A=5, B=30, C=65
+p.population=15000, p.day=346, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=45.5, p.social_norm=0.6375, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.9547, p.response_efficacy=0.567, p.current_action="precautions": A=10, B=75, C=15
+p.population=15000, p.day=416, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.1, p.social_norm=0.6319, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.6761, p.response_efficacy=0.8335, p.current_action="precautions": A=13, B=82, C=5
+p.population=15000, p.day=10, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.3285, p.age_band=8, p.vulnerability=0.0428, p.occupation_flex=1, p.response_efficacy=0.5842, p.current_action="precautions": A=37, B=57, C=6
+p.population=15000, p.day=442, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=40.6, p.social_norm=0.6728, p.age_band=5, p.vulnerability=0.00161, p.occupation_flex=0.9392, p.response_efficacy=0.2672, p.current_action="precautions": A=10, B=60, C=30
+p.population=15000, p.day=272, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=37.1, p.social_norm=0.6161, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.5225, p.response_efficacy=0.6249, p.current_action="stay_home": A=15, B=70, C=15
+p.population=15000, p.day=1, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.9358, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.4626, p.response_efficacy=0.2284, p.current_action="normal": A=3, B=17, C=80
+p.population=15000, p.day=68, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=3.5, p.social_norm=0.2329, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.7436, p.response_efficacy=0.1001, p.current_action="normal": A=5, B=10, C=85
+p.population=15000, p.day=108, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=5.6, p.social_norm=0.2491, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.1524, p.response_efficacy=0.8592, p.current_action="stay_home": A=50, B=45, C=5
+p.population=15000, p.day=288, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.8, p.social_norm=0.6379, p.age_band=3, p.vulnerability=0.000309, p.occupation_flex=0.1478, p.response_efficacy=0.3692, p.current_action="precautions": A=10, B=75, C=15
+p.population=15000, p.day=233, p.deaths_7day_mean=0.2, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=35, p.social_norm=0.5933, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.4851, p.response_efficacy=0.2102, p.current_action="normal": A=5, B=13, C=82
+p.population=15000, p.day=141, p.deaths_7day_mean=0.4, p.deaths_7day_mean_7d_ago=0.4, p.deaths_cumulative=13.3, p.social_norm=0.3304, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.6121, p.response_efficacy=0.8386, p.current_action="precautions": A=25, B=65, C=10
+p.population=15000, p.day=295, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=44.8, p.social_norm=0.632, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.1568, p.response_efficacy=0.6436, p.current_action="stay_home": A=30, B=60, C=10
+p.population=15000, p.day=96, p.deaths_7day_mean=0.3, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=14, p.social_norm=0.3003, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.7999, p.response_efficacy=0.2281, p.current_action="precautions": A=15, B=75, C=10
+p.population=15000, p.day=84, p.deaths_7day_mean=0.2, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=5.6, p.social_norm=0.2075, p.age_band=2, p.vulnerability=0.000309, p.occupation_flex=0.3073, p.response_efficacy=0.2537, p.current_action="stay_home": A=10, B=65, C=25
+p.population=15000, p.day=31, p.deaths_7day_mean=0.3, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=3.5, p.social_norm=0.1717, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.6396, p.current_action="stay_home": A=78, B=18, C=4
+p.population=15000, p.day=187, p.deaths_7day_mean=0.1, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=41.3, p.social_norm=0.5804, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.5692, p.response_efficacy=0.7901, p.current_action="precautions": A=13, B=82, C=5
+p.population=15000, p.day=5, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.5375, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.09309, p.response_efficacy=0.3623, p.current_action="precautions": A=8, B=82, C=10
+p.population=15000, p.day=12, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2868, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.2843, p.response_efficacy=0.4375, p.current_action="stay_home": A=40, B=50, C=10
+p.population=15000, p.day=132, p.deaths_7day_mean=0.4999999999999999, p.deaths_7day_mean_7d_ago=0.2, p.deaths_cumulative=27.3, p.social_norm=0.4220666666666666, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.3411423456278643, p.current_action="precautions": A=27, B=65, C=8
+p.population=15000, p.day=27, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2271, p.age_band=9, p.vulnerability=0.078, p.occupation_flex=1, p.response_efficacy=0.6048, p.current_action="normal": A=13, B=50, C=37
+p.population=15000, p.day=15, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.2562, p.age_band=4, p.vulnerability=0.000844, p.occupation_flex=0.1012, p.response_efficacy=0.7734, p.current_action="normal": A=10, B=55, C=35
+p.population=15000, p.day=10, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.3285, p.age_band=1, p.vulnerability=6.95e-05, p.occupation_flex=0.5, p.response_efficacy=0.5781, p.current_action="stay_home": A=25, B=62, C=13
+p.population=15000, p.day=386, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0.1, p.deaths_cumulative=39.2, p.social_norm=0.6511, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.5085, p.current_action="stay_home": A=47, B=47, C=6
+p.population=15000, p.day=109, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=5.6, p.social_norm=0.2508, p.age_band=6, p.vulnerability=0.00595, p.occupation_flex=0.9783, p.response_efficacy=0.1365, p.current_action="normal": A=5, B=10, C=85
+p.population=15000, p.day=6, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=0, p.social_norm=0.4755, p.age_band=8, p.vulnerability=0.0428, p.occupation_flex=1, p.response_efficacy=0.9006, p.current_action="stay_home": A=85, B=12, C=3
+p.population=15000, p.day=338, p.deaths_7day_mean=0, p.deaths_7day_mean_7d_ago=0, p.deaths_cumulative=45.5, p.social_norm=0.6341, p.age_band=7, p.vulnerability=0.0193, p.occupation_flex=1, p.response_efficacy=0.4484, p.current_action="precautions": A=17, B=68, C=15
+
+Rules for the function:
+- The three probabilities must be non-negative and sum to 1, for every valid input.
+- Use only the attributes of `p` listed above. You may import `math`; no other imports.
+- No randomness, no reading or writing files, no network, no printing.
+- The same input must always give the same output.
+
+Return only the code.
