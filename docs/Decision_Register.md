@@ -9694,6 +9694,32 @@ replies, `run.json`) and `generate_console.log`.
   in `results/fewshot/generation/staged/`.
 - **Open for Max:** how to get the remaining 3 rules, if at all.
 
+*Note 19 Dec 2026, 11:59 (+08:00), on C112 (Max; the text above is unchanged). Written before any further request and before any
+rule's behaviour was looked at.*
+1. **Request cap raised from 15 to up to 60** [Decision, Max]. Reason: 13 of the first 15 replies failed on format.
+   - Rules 1 and 2 stay. The next 3 replies that pass are kept, in order, as rules 3, 4 and 5. The instruction, examples,
+     settings and checks are unchanged.
+   - *Stop at* 3 more passes, 60 requests or $0.20 in total (the first 15 cost $0.043), whichever comes first. If fewer than 5
+     rules pass, stop and report.
+   - (CC) Each round sends only as many requests as passes are still needed, so no extra rule can pass. Order = ledger number.
+     A round is sent only if it stays within $0.20 even when every reply runs to 8,192 tokens.
+   - **The zero-shot rules stay at their 15-request cap.** Pass rates for the report: **zero-shot 5 of 15; few-shot 2 of 15 so
+     far.** The final few-shot rate is recorded with the results.
+   - *Limit:* the few-shot rules get more attempts than the zero-shot rules had, and a smaller share of the replies passes.
+2. **P2, a second comparison:** the death effect from 0 to 5 deaths a week, next to 0 to 25, computed and read the same way.
+   P2's own reading (0 to 25) does not change.
+   - *Correction [Measured, Claude Code]:* the examples show **at most 3** deaths in the past week (0 in 19 examples, 1 in 6, 2 in
+     2, 3 in 3), not "3 or 4" as in the examples entry above. So 5 is just above their range. (CC) 0 to 2 is inside it, and is
+     reported too, as information.
+   - *Caveats for the report:* 13 of the 30 examples rest on a single answer, and none shows more than 3 deaths in a week.
+3. **Side check, information only, never part of the main result:** did the strict check filter out rules that follow the examples
+   more closely?
+   - Once the 5 main rules are frozen, the 7 percent-format replies from the first 15 requests that pass after dividing by 100
+     are fingerprinted: code unchanged, SHA-256 recorded, kept in their own folder.
+   - They are scored on the main score (a) only, next to the 5 main rules. No profile and no epidemic runs.
+   - (CC) They must pass all the A53 checks after division by exactly 100; any that does not is reported and left out. Percent
+     replies among the new requests are counted but not scored.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a
