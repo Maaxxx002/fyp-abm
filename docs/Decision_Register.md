@@ -9720,6 +9720,173 @@ rule's behaviour was looked at.*
    - (CC) They must pass all the A53 checks after division by exactly 100; any that does not is reported and left out. Percent
      replies among the new requests are counted but not scored.
 
+**C112 results. EXPLORATORY. [Measured facts, except where labelled.]** Run 19 Dec 2026, `py -3.14
+experiments/step39_fewshot.py --extend`, then `--match`, `--side`, `--profile`, `--runs` (150 runs, 4.6 min, 8 workers) and
+`--report` (scoring code `experiments/step39_score.py`, committed before any few-shot rule was scored). Output:
+`results/fewshot/` (`extend_console.log`, `match`, `side`, `profile`, `report`: `.log` and `.json`; `runs.npz`).
+
+*Generation:*
+- **40 requests in all (cap 60), 5 passes, about $0.097.** All HTTP 200, 0 errors; 198,120 tokens in, 143,263 out. The further
+  25 requests took 8.2 min and gave 3 passes (requests 31, 32 and 40 = rules 3, 4 and 5).
+- **Pass rates for the report: zero-shot 5 of 15 (33%); few-shot 5 of 40 (12.5%).**
+- *The 35 failures:* sums of 100: 25 (8 + 17); syntax errors: 4; cut off at 8,192 tokens: 3; undefined name: 2; sum of 0.9999: 1.
+- Rules frozen and committed before any scoring or simulation. Code SHA-256 (first 16 digits), rules 1–5: `0efde8d34a440f30`,
+  `3214cdb5b6408906`, `7865b0c19ff9b447`, `96d9a315cab57b93`, `117f4ecae2851b4f`.
+
+*Checks:* with the zero-shot rules in the few-shot slots, every few-shot minus zero-shot difference is 0. The zero-shot rules give
+C100's stored values exactly, and their rows equal C93's stored values at p = 0.3.
+
+| Prediction (Max) | Result |
+|---|---|
+| P1. Smaller caution gap to arm 2 in S1-unseen, S2 and S3 (medium-high) | **Holds as read:** −0.176 ± 0.003, −0.172 ± 0.004, −0.178 ± 0.003 (1,000 situations each). Over the 5 + 5 rules it is not clear: 1.5–1.6 SE |
+| P2. Smaller reaction to deaths, 0 to 25 (medium) | **Fails:** larger in all four bases (mean of 5 rules 0.115–0.280 against 0.073–0.112). Also larger in all four for 0 to 5 and 0 to 2 |
+| P3. Smaller range of S1 peak reduction (medium) | **Holds:** 59.3 points against 96.4 (SD 24.5 against 41.9). With 5 rules each this could be chance (F test, one-sided p = 0.16) |
+| P4. Average S1 peak reduction closer to 84.9% (low-medium) | **Holds:** 59.6% (25.3 points away) against 50.1% (34.8). Seeds 0–2: 57.9% against 49.2%. Over the rules: +9.5 ± 21.7 points, so also not clear |
+
+**(a) Match to arm 2** (weighted by askings; caution gap / stay-home gap; SE over situations ≤ 0.012):
+
+| | S1-unseen | S2 | S3 |
+|---|---|---|---|
+| few-shot 1 | 0.074 / 0.148 | 0.076 / 0.155 | 0.072 / 0.136 |
+| few-shot 2 | 0.105 / 0.110 | 0.096 / 0.108 | 0.105 / 0.126 |
+| few-shot 3 | 0.159 / 0.109 | 0.154 / 0.116 | 0.165 / 0.103 |
+| few-shot 4 | 0.337 / 0.086 | 0.284 / 0.098 | 0.339 / 0.089 |
+| few-shot 5 | 0.128 / 0.078 | 0.141 / 0.076 | 0.125 / 0.078 |
+| **few-shot average** | **0.161 / 0.106** | **0.150 / 0.111** | **0.161 / 0.107** |
+| zero-shot 1 | 0.145 / 0.165 | 0.131 / 0.171 | 0.135 / 0.172 |
+| zero-shot 2 | 0.153 / 0.207 | 0.149 / 0.243 | 0.138 / 0.196 |
+| zero-shot 3 | 0.413 / 0.107 | 0.339 / 0.093 | 0.421 / 0.119 |
+| zero-shot 4 | 0.271 / 0.112 | 0.272 / 0.118 | 0.286 / 0.109 |
+| zero-shot 5 | 0.698 / 0.190 | 0.720 / 0.186 | 0.716 / 0.211 |
+| **zero-shot average** | **0.336 / 0.156** | **0.322 / 0.162** | **0.339 / 0.161** |
+| placebo (b)'s cells | 0.063 / 0.064 | 0.068 / 0.060 | 0.067 / 0.074 |
+
+- *Noise floor, situations with at least 2 stored answers (n = 662, 700, 649):*
+
+| | S1-unseen | S2 | S3 |
+|---|---|---|---|
+| one arm-2 answer against the mean of its others | 0.071 / 0.078 | 0.063 / 0.075 | 0.060 / 0.082 |
+| a perfect copy (scaled) | 0.033 / 0.037 | 0.029 / 0.035 | 0.028 / 0.039 |
+| few-shot average, same situations | 0.157 / 0.102 | 0.147 / 0.108 | 0.158 / 0.103 |
+| zero-shot average, same situations | 0.335 / 0.156 | 0.321 / 0.162 | 0.336 / 0.162 |
+
+- **The few-shot average halves the caution gap.** A few-shot rule beats a zero-shot rule in 20, 19 and 20 of the 25 pairs (exact
+  rank test, two-sided p = 0.15, 0.22, 0.15). Much of the zero-shot average comes from rules 3 and 5, which are hardly ever
+  careful; without rule 5 it is 0.245, 0.223 and 0.245.
+- **No few-shot rule matches arm 2 as well as placebo (b)'s cells,** which know only the current action and the age band. The best,
+  rule 1, comes close on caution (0.072–0.076) but not on staying home (0.136–0.155).
+  - The cells average 1.1 million answers, so they show what those two facts can give, not what 30 examples could teach.
+- Both sets are less careful than arm 2 on average (signed: few-shot −0.107, −0.083, −0.115; zero-shot −0.257, −0.241, −0.275).
+
+**(b) One-fact profile** (highest minus lowest caution; mean over C100's bases and the 5 rules; flash = the range over bases):
+
+| Fact | flash | few-shot mean | zero-shot mean |
+|---|---|---|---|
+| belief in precautions | 0.78–0.80 | 0.360 | 0.277 |
+| current action | 0.32–0.45 | 0.429 | 0.195 |
+| % normal | 0.22–0.32 | 0.324 | 0.245 |
+| age band | 0.12–0.19 | 0.225 | 0.034 |
+| fatality line alone | 0.03–0.16 | 0.241 | 0.043 |
+| past-week deaths | 0.06–0.16 | 0.198 | 0.090 |
+| ease of staying home | 0.06–0.20 | 0.106 | 0.076 |
+| week-before deaths (M) | 0.04–0.05 | 0.062 | 0.037 |
+| total deaths (M) | 0.04–0.10 | 0.032 | 0.059 |
+| day | 0.10–0.19 | 0.000 | 0.000 |
+| town size | 0.04–0.17 | 0.000 | 0.053 |
+
+*Death effect on caution, few-shot rules 1 / 2 / 3 / 4 / 5 (signed), and the mean of absolute values:*
+
+| Base | 0 to 25 | few-shot | zero-shot | flash | 0 to 5: few-shot / zero-shot / flash | 0 to 2: few-shot / zero-shot / flash |
+|---|---|---|---|---|---|---|
+| P2 | +0.12 / 0.00 / 0.00 / +0.26 / +0.20 | 0.115 | 0.112 | +0.152 ± 0.036 | 0.072 / 0.033 / +0.117 | 0.045 / 0.014 / +0.075 |
+| P8 | +0.11 / +0.79 / 0.00 / +0.27 / +0.23 | 0.280 | 0.099 | +0.135 ± 0.055 | 0.145 / 0.034 / +0.148 | 0.076 / 0.015 / +0.160 |
+| M2 | +0.04 / +0.01 / 0.00 / +0.30 / +0.32 | 0.133 | 0.075 | +0.007 ± 0.045 | 0.072 / 0.022 / 0.000 | 0.029 / 0.009 / +0.047 |
+| M8 | +0.04 / +0.63 / 0.00 / +0.30 / +0.35 | 0.264 | 0.073 | +0.068 ± 0.054 | 0.141 / 0.020 / +0.078 | 0.053 / 0.008 / +0.078 |
+
+- What the few-shot rules share with flash is the habit: every one gives the current action a clear weight (0.15–0.80).
+- They do not pick up how strongly flash weighs belief, or its drift with the day. Three overshoot: rule 3 on age and fatality
+  (0.70–0.76), rule 2 on deaths for old people, rules 4 and 5 on deaths.
+- *Caveats (example set):* 13 of the 30 examples rest on one answer, and none shows more than 3 deaths in a week. The 0 to 25 and 0
+  to 5 effects are therefore the rules' own extrapolation.
+
+**(c) Epidemic runs** (mean ± SE; seeds 0–9, arm 2 seeds 0–2; **T** = TRUNCATED, A35; E26 = runs meeting all three):
+
+| S1 | peak reduction | final S | stretch | E24 28-day / 7-day | E26 28-day / 7-day | mean caution |
+|---|---|---|---|---|---|---|
+| few-shot 1 | 94.2% ± 0.8 | 0.724 | ×7.89 | +0.671 / +0.597 | PASS 10 / PASS 10 | 0.771 |
+| few-shot 2 | 41.1% ± 1.2 | 0.279 | ×1.54 | +0.936 / +0.822 | PASS 10 / PASS 10 | 0.470 |
+| few-shot 3 | 74.4% ± 0.7 | 0.377 | ×3.09 | +0.500 / +0.570 | PASS 10 / PASS 10 | 0.589 |
+| few-shot 4 | 34.9% ± 0.9 | 0.184 | ×1.50 | +0.775 / +0.919 | PASS 10 / PASS 10 | 0.251 |
+| few-shot 5 | 53.3% ± 3.1 | 0.350 | ×3.11 | +0.932 / +0.814 | PASS 10 / PASS 10 | 0.386 |
+| few-shot average | 59.6% | 0.383 | ×3.43 | +0.763 / +0.744 | — | 0.493 |
+| zero-shot average | 50.1% | 0.363 | ×2.77 | +0.166 / +0.315 | 1 of 5 rules passes | 0.424 |
+| arm 1 | 41.2% ± 3.7 | 0.280 | ×1.51 | +0.919 / +0.713 | PASS 10 / PASS 10 | 0.728 |
+| placebo (b) | 70.3% ± 0.6 | 0.344 | ×2.73 | +0.754 / +0.687 | PASS 10 / PASS 10 | 0.726 |
+| arm 2 | 84.9% ± 2.4 | 0.493 | ×5.18 | +0.838 / +0.728 | PASS 3 / PASS 3 | 0.761 |
+
+| | S2: peak reduction | S2: final S | S2: stretch | S2: E26 28-day / 7-day | S3: peak reduction | S3: final S | S3: stretch | S3: E26 28-day / 7-day |
+|---|---|---|---|---|---|---|---|---|
+| few-shot 1 | 98.7% | 0.991 | ×1.24 | FAIL 0 / FAIL 0 | 93.0% | 0.684 | ×7.35 | PASS 10 / PASS 10 |
+| few-shot 2 | 79.1% | 0.778 | ×1.60 | PASS 10 / PASS 10 | 38.9% | 0.261 | ×1.47 | PASS 10 / PASS 10 |
+| few-shot 3 | 94.5% | 0.834 | ×5.39 | FAIL 2 / FAIL 1 | 74.1% | 0.378 | ×3.12 | PASS 10 / PASS 10 |
+| few-shot 4 | 48.1% | 0.381 | ×1.64 | PASS 10 / PASS 10 | 32.2% | 0.169 | ×1.44 | PASS 10 / PASS 10 |
+| few-shot 5 | 72.5% | 0.565 | ×5.39 **T** (seeds 1, 7) | PASS 10 / PASS 10 | 48.6% | 0.350 | ×1.80 | PASS 10 / PASS 10 |
+| few-shot average | 78.6% | 0.710 | ×3.05 (includes a **T**) | — | 57.3% | 0.368 | ×3.04 | — |
+| zero-shot average | 58.1% | 0.591 | ×1.61 | 0 of 5 rules pass | 48.7% | 0.356 | ×2.79 | 2 of 5 / 1 of 5 |
+| arm 1 | 69.5% | 0.665 | ×2.30 | PASS 10 / PASS 10 | 30.6% | 0.243 | ×1.31 | PASS 10 / PASS 10 |
+| placebo (b) | 95.5% | 0.867 | ×4.06 **T** | FAIL 4 / FAIL 3 | 70.3% | 0.344 | ×2.73 | PASS 10 / PASS 10 |
+| arm 2 | 97.9% | 0.941 | ×4.62 **T** | FAIL 1 of 3 / 1 of 3 | 86.0% | 0.503 | ×4.85 | PASS 3 / PASS 3 |
+
+*Paired, graded as C70 (SE over seeds, the 5 rules taken as given). The full tables, every rule against arm 2, arm 1 and (b), are
+in `report.log`:*
+
+| | peak reduction, S1 / S2 / S3 | E24 28-day, S1 / S2 / S3 |
+|---|---|---|
+| few-shot − zero-shot average (n = 10) | +9.5 C / +20.5 C / +8.6 C points | +0.596 C / +0.234 C / +0.497 C |
+| few-shot average − arm 2 (n = 3) | −26.9 C / −18.4 C / −29.4 C points | −0.081 C / −0.311 W / −0.022 N |
+
+- **Matching arm 2's answers does not mean matching its epidemic.** Rule 1 has the smallest caution gap but overshoots: S1 peak
+  reduction 94.2% against 84.9% (W), stretch ×7.89 against ×5.18 (W). It sends more people home than arm 2 does (signed
+  stay-home difference +0.128 in S1).
+- The single rule closest to arm 2's S1 peak reduction is a zero-shot one (rule 1, 83.1%).
+- **All 5 few-shot rules pass E26 in S1 and S3; 1 of the 5 zero-shot rules does in S1, and 2 (28-day) or 1 (7-day) in S3.** As placebo
+  (b) also passes (C74), this alone does not show a reaction to deaths. The profile does, for four of the five.
+
+**(d) What the few-shot rules' code does** (read from the frozen code; each claim about an unused input checked by changing that
+input alone). Chance of caution at zero deaths, from normal, at 90% normal, as in C94's table:
+
+| Rule | How it works | Deaths | Careful at zero deaths |
+|---|---|---|---|
+| 1 | Three scores, divided by their sum. Lately-action +35, belief ×25 (precautions), % normal, ease, fatality ×40 (stay home). Its first scoring block is overwritten and has no effect | log of the total, ×1.2 or ×0.8 if the past week is above or below the week before | 0.263 |
+| 2 | Softmax. Lately-action ±20, belief, ease (−40 for stay home), % normal. Its first block is overwritten too; age band and town size are read but never used | only multiplied by the fatality (×1,000), so large for old people and almost nil for the young | 0.043 |
+| 3 | Starts from a fixed split per current action (60/30/10, 20/60/20, 10/20/70), then shifts it by thresholds: fatality above 1% or below 0.1%, % normal, ease, belief. Whole percents | almost none: only when ease is above 0.8, and through "fatality % + half the past week's deaths > 1" | 0.305 |
+| 4 | Softmax. Belief ×60 / −30, ease ×40, % normal ×40 for normal. Weakest habit (+9) | log(past week + 1), ×1.2 or ×0.8 by trend | 0.131 |
+| 5 | Softmax. A "danger" score, belief, ease, % normal, fatality ×5, lately-action 0.35 × (2, 0.5, −0.5) | danger = deaths per day (full at 0.5), ratio to the week before, total / 100 | 0.061 |
+
+- No rule reacts to the day or the town size. Rules 1, 2 and 4 refer to single examples in their comments, and rule 1 works
+  through several by hand (318 comment lines).
+
+**Side check. INFORMATION ONLY, not part of the main result.** The 7 percent-format replies of the first 15 requests all pass the
+A53 checks after division by exactly 100. Fingerprints: `src/arm3_rules/qwen_v2_fewshot/percent_replies/manifest.json`. The 17
+percent replies among the later requests are counted, not scored.
+
+| | S1-unseen | S2 | S3 |
+|---|---|---|---|
+| 7 percent replies, caution gap (range) / stay-home gap | 0.203 (0.095–0.380) / 0.145 | 0.203 (0.116–0.378) / 0.146 | 0.206 (0.089–0.392) / 0.148 |
+| 5 main rules | 0.161 (0.074–0.337) / 0.106 | 0.150 (0.076–0.284) / 0.111 | 0.161 (0.072–0.339) / 0.107 |
+| difference in caution gap; SE over rules | +0.043; 0.059 | +0.052; 0.050 | +0.045; 0.061 |
+
+- **No sign that the strict check filtered out rules that follow the examples more closely:** the rejected ones match arm 2
+  slightly worse, within about 1 SE over rules.
+
+*Reading:*
+- **[Fact]** In this sample, rules written after 30 examples answer more like arm 2 than rules written without them, and behave more
+  alike. They still match it less well than a table of two facts, and react to deaths more than the zero-shot rules do.
+- **[Fact]** With 5 rules per set, P1, P3 and P4 hold for these rules. They do not show that new few-shot rules would do better.
+- [Speculation, medium] The examples teach habit best because it is visible line by line, and deaths badly because 19 of the 30
+  examples show none in the past week; the weight on deaths then comes from Qwen's own ideas.
+- This variant measures copying of arm 2. It says nothing about which arm is closer to the referent.
+
 ## D. Reversals and corrections
 
 **D1 — Discretisation bug.** Setting the daily transition probability to `1 − exp(−rate)` at a

@@ -1,0 +1,54 @@
+{
+  "note": "C112 side check, information only: rejected replies that return percents. The code is unchanged; the scorer divides by 100. Not few-shot rules of the variant.",
+  "replies": [
+    {
+      "name": "rule_3_attempt_1",
+      "request": 3,
+      "code_sha256": "8159d1a3474bc2009fa408d1b7d7cb26d46255229203c9672c2eb44e4857e323",
+      "reply_sha256": "476cadb9236dc26b94d218341999273731f6f11995f45ec4ed0ac7adb785f986",
+      "passes": true
+    },
+    {
+      "name": "rule_3_attempt_3",
+      "request": 9,
+      "code_sha256": "2a6582def6f004486d8eedf0317b7107dbf0ecd9595fdfdd4fe9eb620e0a6535",
+      "reply_sha256": "c197aed808793a7d73e11aa5167a69b86b8e74df24ec4a0d6eafe60434a3a9f1",
+      "passes": true
+    },
+    {
+      "name": "rule_3_attempt_5",
+      "request": 15,
+      "code_sha256": "d11bc41857ab5809be5e079202a537f95ae940a392189633ac4cb975611af0c9",
+      "reply_sha256": "a20cfe50c3d35074c818805d0e4ceb5941f715cf91e70d78f174003f92103cb7",
+      "passes": true
+    },
+    {
+      "name": "rule_4_attempt_2",
+      "request": 7,
+      "code_sha256": "3bc8884e53946fd6202755f44e84f3288bc972008caf66c5259a979e837ebc71",
+      "reply_sha256": "05506eb1e6a272f1b1c54aee53fcaffe19986ce28cc62ac2c7193c497b1fe7c2",
+      "passes": true
+    },
+    {
+      "name": "rule_4_attempt_3",
+      "request": 10,
+      "code_sha256": "7ae8b94b708d5c09e93b8f5f00fc4c220eb54587ff77532003423e365683d42a",
+      "reply_sha256": "74e84485a6c0076ba4e9ba08b894546973f407e55d32bb3eaf99fe72b3326612",
+      "passes": true
+    },
+    {
+      "name": "rule_4_attempt_4",
+      "request": 13,
+      "code_sha256": "16f6769f0f43bf1a2a4823f916ee3cf11b0b2d60d773418b620088e3c2f3e61e",
+      "reply_sha256": "c3f63d0e4ab21ad0fa5aa795d10e0d06774fe796be78ade442f0f0563b23e7d1",
+      "passes": true
+    },
+    {
+      "name": "rule_5_attempt_3",
+      "request": 11,
+      "code_sha256": "66e19e9690e09ce32b426e79eefd3815657914cfeca7ccf39916b24cc79e187a",
+      "reply_sha256": "706b68a834040c281830a2a1b0e4ade25912195451b08f67344dea6fab2e8b60",
+      "passes": true
+    }
+  ]
+}
